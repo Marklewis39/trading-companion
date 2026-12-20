@@ -1,0 +1,39 @@
+TRADING COMPANION - FREE PERSONAL LICENCE AND RISK NOTICE
+
+Please read this before installing. By installing you accept these terms.
+
+1. WHAT THIS IS
+Trading Companion is a software tool. It shows market data, simulations and trade ideas, and it can send orders to a
+trading platform when you allow it. It is not a broker, a bank, a fund or a financial adviser.
+
+2. NOT INVESTMENT ADVICE
+Nothing in this software is investment advice or a personal recommendation. It does not know your full situation.
+You decide about every trade and every setting, including which trades the software may send by itself.
+
+3. RISK OF LOSS
+Trading forex, gold, indices, shares, crypto and other leveraged products carries a high risk. You can lose all the
+money in your account, and with some brokers more than that. Only trade money you can afford to lose.
+Backtests, simulations and odds are estimates from past or made-up data. Past results do not show future results.
+Prices can jump past a stop-loss. Connections, platforms, data feeds and this software can fail or be wrong.
+Use the practice (Paper) mode first.
+
+4. LICENCE
+You may install and use this software free of charge for your own personal trading. You may not sell it, or use it to
+trade or advise for other people, without written permission from the author.
+
+5. YOUR RESPONSIBILITY
+You are responsible for following the law where you live, the terms of your broker, exchange or funded-account
+provider, your taxes, and keeping your passwords and API keys safe. Give API keys trading permission only, never
+permission to withdraw.
+
+6. PRIVACY
+Your trades, settings and journal stay on this PC. API keys are kept in the Windows Credential Manager. The software
+contacts only the platforms, exchanges and news sources you switch on. Crash reports are saved on this PC and are not
+sent to anyone.
+
+7. NO WARRANTY
+The software is provided "as is", without any warranty. As far as the law allows, the author is not liable for trading
+losses, lost profits, lost data or other damage from using it or from not being able to use it. Nothing in these terms
+limits rights that the law does not allow to be limited.
+
+If you do not accept these terms, do not install the software.

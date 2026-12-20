@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" version="2.0">
+  <channel>
+    <atom:link href="https://www.snb.ch/en/news-publications/media-releases" rel="self" type="application/rss+xml" />
+    <title>Press releases: general topics</title>
+    <link>https://www.snb.ch/en/news-publications/media-releases</link>
+    <description>Swiss National Bank (SNB): Press releases - general topics</description>
+    <dc:publisher>SNB</dc:publisher>
+    <dc:date>2026-12-17T03:02:59Z</dc:date>
+    <dc:rights>Copyright © Swiss National Bank, Zurich (Switzerland) 2026</dc:rights>
+    <dcterms:created>2026-12-17T03:02:59Z</dcterms:created>
+    <dcterms:license>https://www.snb.ch/en/srv/disclaimer</dcterms:license>
+    <item>
+      <title>2026-12-15 - Management takeover of Landqart AG</title>
+      <link>https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20261215</link>
+      <guid>https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20261215</guid>
+      <dc:date>2026-12-15T06:15:00Z</dc:date>
+      <dc:language>en</dc:language>
+    </item>
+    <item>
+      <title>2026-12-14 - SNB adjusts remuneration of sight deposits</title>
+      <link>https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20261214</link>
+      <guid>https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20261214</guid>
+      <dc:date>2026-12-14T08:30:00Z</dc:date>
+      <dc:language>en</dc:language>
+    </item>
+    <item>
+      <title>2026-12-11 - Silvan Wildhaber nominated for election to Bank Council of Swiss National Bank</title>
+      <link>https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261211_2</link>
+      <guid>https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261211_2</guid>
+      <dc:date>2026-12-11T16:45:00Z</dc:date>
+      <dc:language>en</dc:language>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,263 @@
+# Glossary for the panel's tap-to-explain popovers (T30).
+# One plain-English sentence per term ("short"), optionally the lesson that explains it in depth ("lesson").
+# Keys are referenced by the panel (data-term) and checked by tests: every number in the Plan, Trades and Watch
+# tabs points at one of these. Never promise profit here.
+
+pip:
+  term: Pip
+  short: The usual small step a price moves in, for example 0.0001 on EURUSD; your profit or loss is counted in them.
+  lesson: lots-pips-money
+lot:
+  term: Lot
+  short: The size of a trade; 1 lot of EURUSD is 100,000 euros and 0.01 lots (a micro lot) is 1,000.
+  lesson: lots-pips-money
+lots:
+  term: Size (lots)
+  short: How big this trade is, chosen so that hitting the stop loses only the amount your risk rule allows.
+  lesson: lots-pips-money
+spread:
+  term: Spread
+  short: The gap between the buy and the sell price, which you pay on every trade, so each trade starts slightly negative.
+  lesson: orders-and-spreads
+entry:
+  term: Entry
+  short: The price the trade starts at; a buy fills at the higher (ask) price and a sell at the lower (bid) price.
+  lesson: orders-and-spreads
+stop_loss:
+  term: Stop-loss
+  short: The price where the trade closes by itself if it goes wrong, which caps what you can lose.
+  lesson: stops-and-targets
+take_profit:
+  term: Target (take-profit)
+  short: The price where the trade closes by itself with the profit you planned.
+  lesson: stops-and-targets
+distance:
+  term: Distance to a level
+  short: How far price still has to travel before the stop or the target is reached.
+  lesson: stops-and-targets
+margin:
+  term: Margin
+  short: Money the broker sets aside while a trade is open; it is not your risk, because the stop decides that.
+  lesson: lots-pips-money
+leverage:
+  term: Leverage
+  short: Borrowed buying power that lets a small deposit control a big trade, which makes losses grow just as fast as gains.
+  lesson: risk-per-trade
+r_multiple:
+  term: R (risk unit)
+  short: What you lose if the stop is hit; a result of +2R means you made twice what you risked.
+  lesson: stops-and-targets
+risk_money:
+  term: Money at risk
+  short: What this trade loses if the stop is hit, including costs; price gaps can make it a little more.
+  lesson: risk-per-trade
+risk_pct:
+  term: Risk per trade
+  short: The share of your capital one losing trade costs; small numbers like 0.5-1% let you survive losing streaks.
+  lesson: risk-per-trade
+reward_money:
+  term: Money if right
+  short: What this trade makes if the target is reached, after spread and commission.
+  lesson: stops-and-targets
+costs:
+  term: Costs
+  short: Spread, commission and overnight fees together; they are paid whether the trade wins or loses.
+  lesson: orders-and-spreads
+pnl:
+  term: Result so far
+  short: What the trade would make or lose if it were closed at the current price.
+  lesson: lots-pips-money
+price:
+  term: Price
+  short: The latest price for this market from your broker or exchange.
+  lesson: what-moves-prices
+change:
+  term: Change today
+  short: How much the price has moved since the start of today's trading session, in percent.
+  lesson: what-moves-prices
+odds:
+  term: Odds
+  short: How often the target came first in 10,000 simulated price paths; a guide from past behaviour, not a promise.
+  lesson: reading-the-odds
+odds_range:
+  term: Odds range
+  short: The odds estimate itself has some uncertainty, so the true chance is likely somewhere inside this range.
+  lesson: reading-the-odds
+expected_value:
+  term: Average result per trade
+  short: What this plan would make or lose on average if you repeated it many times, after costs.
+  lesson: reading-the-odds
+breakeven:
+  term: Break-even win rate
+  short: The share of trades you must win just to cover the losers and the costs.
+  lesson: reading-the-odds
+p_win:
+  term: Chance of a net win
+  short: How often similar past setups made money after costs, shown as a range with how many setups it is based on.
+  lesson: reading-the-odds
+price_range:
+  term: Expected range
+  short: Where price stayed 80% of the time over the same number of bars in the past; it says nothing about direction.
+  lesson: news-and-volatility
+drawdown:
+  term: Drawdown
+  short: How far the account fell from its highest point before recovering; deep drawdowns are hard to sit through.
+  lesson: risk-per-trade
+volatility:
+  term: Volatility
+  short: How much a price usually swings; high volatility means wider stops and smaller sizes for the same risk.
+  lesson: news-and-volatility
+trend:
+  term: Trend
+  short: Price making higher highs and higher lows (uptrend) or lower highs and lower lows (downtrend) on the chart.
+  lesson: trend-vs-range
+range:
+  term: Range
+  short: Price moving sideways between a floor and a ceiling instead of trending.
+  lesson: trend-vs-range
+support_resistance:
+  term: Support and resistance
+  short: Price areas where buying (support) or selling (resistance) stopped the market before.
+  lesson: support-resistance
+news_event:
+  term: News event
+  short: A scheduled release such as interest rates or jobs data that can make prices jump within seconds.
+  lesson: news-and-volatility
+swap:
+  term: Swap
+  short: A small fee or credit for holding a trade overnight, set by the interest rates of the two currencies.
+  lesson: orders-and-spreads
+time:
+  term: Time
+  short: When this happens, counted from now in your own time zone.
+  lesson: news-and-volatility
+verdict:
+  term: Verdict
+  short: Go, Caution, Warn or Blocked, summing up the odds, the costs and your risk rules for one plan.
+  lesson: reading-the-odds
+paper_trading:
+  term: Paper trading
+  short: Practice with pretend money on live prices; nothing is sent to your real account.
+  lesson: orders-and-spreads
+win_rate:
+  term: Win rate
+  short: The share of trades that made money; it means little without the size of wins and losses next to it.
+  lesson: reading-the-odds
+balance:
+  term: Balance
+  short: The money in the account from closed trades only; open trades are not counted until they close.
+  lesson: lots-pips-money
+equity:
+  term: Equity
+  short: Your balance plus or minus what the open trades would make or lose if you closed them right now.
+  lesson: lots-pips-money
+daily_result:
+  term: Today's result
+  short: Money made or lost today, from trades closed today plus the open trades' current result.
+  lesson: risk-per-trade
+loss_limit:
+  term: Daily loss limit
+  short: The most you allow yourself to lose in one day; when it is used up the bot blocks new trades until tomorrow.
+  lesson: risk-per-trade
+pip_value:
+  term: Money per pip
+  short: How much this trade makes or loses each time the price moves one pip, which follows from the size.
+  lesson: lots-pips-money
+notional:
+  term: Position value
+  short: The full value of what the trade controls; it is not your risk, because the stop decides what you can lose.
+  lesson: lots-pips-money
+moving_average:
+  term: Moving average
+  short: The average closing price of the last 50 or 200 bars, drawn as a line; price above it suggests an uptrend.
+  lesson: trend-vs-range
+sample_size:
+  term: Similar setups
+  short: How many past trades like this one the odds are based on; more past cases make the estimate more reliable.
+  lesson: reading-the-odds
+net_result:
+  term: Net result
+  short: What a closed trade made or lost after the spread, commission and swap.
+  lesson: risk-per-trade
+release:
+  term: Data release
+  short: An economic number such as inflation or jobs, published on a set day, compared with what experts expected.
+  lesson: news-and-volatility
+timeframe:
+  term: Timeframe
+  short: How much time each candle on the chart covers, for example one hour (H1) or one day (D1).
+  lesson: trend-vs-range
+no_trade_window:
+  term: No-trade window
+  short: Minutes before and after a big news release when the bot opens no new trades, because prices can jump and spreads widen.
+  lesson: news-and-volatility
+last_tick:
+  term: Last price
+  short: The time of the newest price your broker sent, to the second, so you can see whether the chart is live.
+  lesson: trend-vs-range
+importance:
+  term: Importance
+  short: How much a headline usually matters for prices, from 1 (minor) to 5 (moves markets right away).
+  lesson: news-and-volatility
+typical_reaction:
+  term: Typical reaction
+  short: Which way prices have usually moved after news like this in the past, not a prediction for this time.
+  lesson: news-and-volatility
+trader_score:
+  term: Trader score
+  short: A summary from 0 to 100 of how believable and how safe a trader's record is, where danger signs pull it down hard.
+  lesson: reading-the-odds
+track_record:
+  term: Track record
+  short: How long and how many trades the history covers, because a short record can easily be luck.
+  lesson: reading-the-odds
+total_return:
+  term: Return
+  short: How much the account grew or shrank from trading alone, with deposits and withdrawals left out.
+  lesson: risk-per-trade
+skill_odds:
+  term: Odds of real skill
+  short: The chance that the results come from skill and not luck, given how long and how steady the record is.
+  lesson: reading-the-odds
+profit_factor:
+  term: Profit factor
+  short: All the money won divided by all the money lost, so above 1 means the trades made money overall.
+  lesson: reading-the-odds
+sharpe:
+  term: Sharpe ratio
+  short: Yearly return compared with how much it swings from day to day, where higher means a smoother ride for the same profit.
+  lesson: reading-the-odds
+monthly_return:
+  term: Monthly return
+  short: How much the account grew or shrank from trading in one calendar month.
+  lesson: risk-per-trade
+danger_score:
+  term: Danger score
+  short: How clear the signs of one risky habit are, from 0 (none) to 100 (certain).
+  lesson: risk-per-trade
+copy_share:
+  term: Copy allocation
+  short: The largest part of an account that could follow this trader without risking more than a small loss overall.
+  lesson: risk-per-trade
+copied_money:
+  term: Money set aside
+  short: The part of your paper account that follows this trader and that decides how large each copy is.
+  lesson: risk-per-trade
+copy_result:
+  term: Copy result
+  short: What all copies of this trader have earned or lost so far, with costs and open trades included.
+  lesson: risk-per-trade
+entry_gap:
+  term: Entry difference
+  short: Money lost (minus) or gained (plus) because the copy got in a moment after the trader, at another price.
+  lesson: risk-per-trade
+copied_trades:
+  term: Copied trades
+  short: How many of the trader's new trades were opened in your account, while skipped ones are listed with the reason.
+  lesson: risk-per-trade
+ticket:
+  term: Trade ticket
+  short: Everything your own trading app asks for, in order; you place the trade there and then tell this app the price you got.
+markets_count:
+  term: Markets found
+  short: How many markets this platform offers that the app can read prices for.

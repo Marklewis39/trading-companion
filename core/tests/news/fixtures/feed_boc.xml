@@ -1,0 +1,62 @@
+<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:cb="http://www.cbwiki.net/wiki/index.php/Specification_1.2/" xmlns:georss="http://www.georss.org/georss" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.w3.org/1999/02/22-rdf-syntax-ns# rdf.xsd">
+<channel rdf:about="https://www.bankofcanada.ca/content_type/press-releases/feed/">
+    <title>Press Releases - Bank of Canada</title>
+    <link>https://www.bankofcanada.ca/rss-feeds/</link>
+    <description>Bank of Canada RSS Feeds</description>
+    <items>
+        <rdf:Seq>
+                        <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/12/bank-canada-announces-finalists-twelfth-annual-governors-challenge/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/11/bank-of-canada-governor-tiff-macklem-to-step-down-in-june-2027/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/11/joint-statement-of-the-government-of-canada-and-the-bank-of-canada-on-the-renewal-of-the-monetary-policy-framework-2026/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/09/bank-canada-board-launches-process-fill-external-deputy-governor-position/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/09/bank-canada-unveils-new-vertical-20-bank-note/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/09/fad-press-release-2026-09-02/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/07/g7-2026-cross-border-coordination-exercise-cbce/"/>
+                            <rdf:li rdf:resource="https://www.bankofcanada.ca/2026/07/bank-canada-publishes-2027-schedule-policy-interest-rate-announcements-other-major-publications/"/>
+                    </rdf:Seq>
+    </items>
+    <dc:language>en</dc:language>
+    <dc:date>2026-12-16T21:05:51+00:00</dc:date>
+</channel>
+<item rdf:about="https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/">
+    <title>Bank of Canada raises the policy rate by 25 basis points to 2¾%</title>
+    <link>https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/</link>
+    <description>The Bank of Canada today increased its target for the overnight rate by 25 basis points to 2.75%, with the Bank Rate at 3% and the deposit rate at 2.70%.</description>
+    <dc:date>2026-12-09T09:47:11+00:00</dc:date>
+    <dc:language>en</dc:language>
+
+        <cb:news rdf:parseType="Resource">
+            <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Announcement"/>
+            <cb:simpleTitle>Bank of Canada raises the policy rate by 25 basis points to 2¾%</cb:simpleTitle>
+            <cb:occurrenceDate>2026-12-09</cb:occurrenceDate>
+        </cb:news>
+</item>
+<item rdf:about="https://www.bankofcanada.ca/2026/12/bank-canada-announces-finalists-twelfth-annual-governors-challenge/">
+    <title>Bank of Canada announces finalists for the twelfth annual Governor’s Challenge</title>
+    <link>https://www.bankofcanada.ca/2026/12/bank-canada-announces-finalists-twelfth-annual-governors-challenge/</link>
+    <description>The Bank of Canada has announced the five finalist teams in the 2026-27 edition of The Governor’s Challenge, a competition where university students simulate the role of advisor to the Bank’s Governing Council.</description>
+    <dc:date>2026-12-01T10:00:54+00:00</dc:date>
+    <dc:language>en</dc:language>
+
+        <cb:news rdf:parseType="Resource">
+            <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Announcement"/>
+            <cb:simpleTitle>Bank of Canada announces finalists for the twelfth annual Governor’s Challenge</cb:simpleTitle>
+            <cb:occurrenceDate>2026-12-01</cb:occurrenceDate>
+        </cb:news>
+</item>
+<item rdf:about="https://www.bankofcanada.ca/2026/11/bank-of-canada-governor-tiff-macklem-to-step-down-in-june-2027/">
+    <title>Bank of Canada Governor Tiff Macklem to step down in June 2027</title>
+    <link>https://www.bankofcanada.ca/2026/11/bank-of-canada-governor-tiff-macklem-to-step-down-in-june-2027/</link>
+    <description>The Board of Directors of the Bank of Canada announced today that Governor Tiff Macklem has informed them that he will not seek a second term as Governor when his seven-year term expires on June&amp;nbsp;2, 2027.</description>
+    <dc:date>2026-11-16T10:00:04+00:00</dc:date>
+    <dc:language>en</dc:language>
+
+        <cb:news rdf:parseType="Resource">
+            <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Announcement"/>
+            <cb:simpleTitle>Bank of Canada Governor Tiff Macklem to step down in June 2027</cb:simpleTitle>
+            <cb:occurrenceDate>2026-11-16</cb:occurrenceDate>
+        </cb:news>
+</item>
+</rdf:RDF>

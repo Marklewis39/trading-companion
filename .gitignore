@@ -1,0 +1,49 @@
+# secrets — never commit
+.env
+*.env
+secrets.*
+*.key
+
+# local state and data
+*.db
+*.db-journal
+/data/
+/core/data/
+/logs/
+/core/logs/
+*.parquet
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# js / rust
+node_modules/
+dist/
+dist-extension/
+target/
+
+# MetaTrader compiled files
+*.ex4
+*.ex5
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# local Claude settings
+/.claude/
+
+# kept on this PC only: raw research material
+/research_notes/
+*.tsbuildinfo

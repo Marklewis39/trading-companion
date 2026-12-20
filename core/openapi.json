@@ -1,0 +1,5814 @@
+{
+ "components": {
+  "schemas": {
+   "AccountBody": {
+    "properties": {
+     "balance": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Balance"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z]{3,5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "leverage": {
+      "anyOf": [
+       {
+        "maximum": 3000.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Leverage"
+     }
+    },
+    "title": "AccountBody",
+    "type": "object"
+   },
+   "AfterPlan": {
+    "enum": [
+     "simulate_only",
+     "paper",
+     "live"
+    ],
+    "title": "AfterPlan",
+    "type": "string"
+   },
+   "ApprovalNote": {
+    "properties": {
+     "note": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "title": "ApprovalNote",
+    "type": "object"
+   },
+   "AutonomyLevel": {
+    "description": "Progressive autonomy. Each level includes the ones before it.",
+    "enum": [
+     "paper",
+     "suggest",
+     "approve",
+     "auto"
+    ],
+    "title": "AutonomyLevel",
+    "type": "string"
+   },
+   "BacktestBody": {
+    "properties": {
+     "balance": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: the account's balance",
+      "title": "Balance"
+     },
+     "strategy": {
+      "description": "Library id, e.g. s1_turtle",
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     },
+     "timeframe": {
+      "$ref": "#/components/schemas/Timeframe",
+      "default": "D1"
+     },
+     "years": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: a sensible default per timeframe",
+      "title": "Years"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbols"
+    ],
+    "title": "BacktestBody",
+    "type": "object"
+   },
+   "BrokerTestBody": {
+    "properties": {
+     "symbol": {
+      "maxLength": 30,
+      "minLength": 1,
+      "title": "Symbol",
+      "type": "string"
+     }
+    },
+    "required": [
+     "symbol"
+    ],
+    "title": "BrokerTestBody",
+    "type": "object"
+   },
+   "ClosedBody": {
+    "properties": {
+     "lots": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lots"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Price"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     }
+    },
+    "required": [
+     "price"
+    ],
+    "title": "ClosedBody",
+    "type": "object"
+   },
+   "CodeBody": {
+    "properties": {
+     "code": {
+      "maxLength": 10,
+      "minLength": 4,
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "CodeBody",
+    "type": "object"
+   },
+   "ContractBody": {
+    "properties": {
+     "contract_size": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Contract Size"
+     },
+     "lot_min": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Lot Min"
+     },
+     "lot_step": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Lot Step"
+     }
+    },
+    "required": [
+     "contract_size",
+     "lot_min",
+     "lot_step"
+    ],
+    "title": "ContractBody",
+    "type": "object"
+   },
+   "CopyBody": {
+    "properties": {
+     "accept_unproven": {
+      "default": false,
+      "description": "Follow a trader rated Watch anyway",
+      "title": "Accept Unproven",
+      "type": "boolean"
+     },
+     "name": {
+      "description": "Your own label for this trader",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "screened": {
+      "default": 1,
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Screened",
+      "type": "integer"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/CopySettings"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "CopyBody",
+    "type": "object"
+   },
+   "CopySettings": {
+    "additionalProperties": false,
+    "properties": {
+     "allocation": {
+      "anyOf": [
+       {
+        "maximum": 0.2,
+        "minimum": 0.01,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.05",
+      "description": "Share of the account that follows this trader",
+      "title": "Allocation"
+     },
+     "copy_existing": {
+      "default": false,
+      "title": "Copy Existing",
+      "type": "boolean"
+     },
+     "fixed_lots": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.01",
+      "title": "Fixed Lots"
+     },
+     "max_age": {
+      "default": 30,
+      "description": "Seconds",
+      "maximum": 300.0,
+      "minimum": 5.0,
+      "title": "Max Age",
+      "type": "integer"
+     },
+     "max_drawdown": {
+      "anyOf": [
+       {
+        "maximum": 0.5,
+        "minimum": 0.05,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.15",
+      "description": "Share of the copied money that may be lost before copying stops",
+      "title": "Max Drawdown"
+     },
+     "max_worse_atr": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.05,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.3",
+      "title": "Max Worse Atr"
+     },
+     "mode": {
+      "$ref": "#/components/schemas/SizeMode",
+      "default": "equity_ratio"
+     },
+     "multiplier": {
+      "anyOf": [
+       {
+        "maximum": 2.0,
+        "minimum": 0.1,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "1",
+      "title": "Multiplier"
+     },
+     "risk": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.02,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.01",
+      "description": "Risk-based: loss at the stop, as a share of the copied money",
+      "title": "Risk"
+     },
+     "synthetic_stop_atr": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 0.5,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "2",
+      "title": "Synthetic Stop Atr"
+     }
+    },
+    "title": "CopySettings",
+    "type": "object"
+   },
+   "CredentialBody": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/CredentialKind"
+     },
+     "label": {
+      "maxLength": 60,
+      "title": "Label",
+      "type": "string"
+     },
+     "value": {
+      "maxLength": 4096,
+      "minLength": 8,
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "value"
+    ],
+    "title": "CredentialBody",
+    "type": "object"
+   },
+   "CredentialKind": {
+    "enum": [
+     "exchange_api_key",
+     "exchange_api_secret",
+     "exchange_passphrase",
+     "data_api_key",
+     "notify_url",
+     "llm_api_key",
+     "cryptopanic_token",
+     "alpaca_key_id",
+     "alpaca_secret",
+     "massive_api_key",
+     "ctrader_client_id",
+     "ctrader_client_secret",
+     "ctrader_access_token",
+     "ctrader_refresh_token"
+    ],
+    "title": "CredentialKind",
+    "type": "string"
+   },
+   "Direction": {
+    "enum": [
+     "auto",
+     "buy",
+     "sell"
+    ],
+    "title": "Direction",
+    "type": "string"
+   },
+   "DoneBody": {
+    "properties": {
+     "lots": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lots"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     }
+    },
+    "title": "DoneBody",
+    "type": "object"
+   },
+   "GoalBody": {
+    "properties": {
+     "capital": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Capital"
+     },
+     "horizon_days": {
+      "maximum": 3650.0,
+      "minimum": 1.0,
+      "title": "Horizon Days",
+      "type": "integer"
+     },
+     "max_loss": {
+      "description": "Account loss limit as a fraction: 0.1 = -10%",
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Max Loss",
+      "type": "number"
+     },
+     "objective": {
+      "$ref": "#/components/schemas/Objective",
+      "default": "best_balance"
+     },
+     "precise": {
+      "default": false,
+      "title": "Precise",
+      "type": "boolean"
+     },
+     "risk_cap": {
+      "default": 0.02,
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.02,
+      "title": "Risk Cap",
+      "type": "number"
+     },
+     "strategies": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Strategies",
+      "type": "array"
+     },
+     "target": {
+      "description": "Profit target as a fraction: 0.2 = +20%",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "Target",
+      "type": "number"
+     }
+    },
+    "required": [
+     "capital",
+     "target",
+     "horizon_days",
+     "max_loss",
+     "strategies"
+    ],
+    "title": "GoalBody",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "JobBody": {
+    "properties": {
+     "strategy": {
+      "maxLength": 60,
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbol": {
+      "maxLength": 30,
+      "minLength": 1,
+      "title": "Symbol",
+      "type": "string"
+     },
+     "timeframe": {
+      "$ref": "#/components/schemas/Timeframe"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbol",
+     "timeframe"
+    ],
+    "title": "JobBody",
+    "type": "object"
+   },
+   "KillBody": {
+    "properties": {
+     "close_positions": {
+      "default": true,
+      "title": "Close Positions",
+      "type": "boolean"
+     }
+    },
+    "title": "KillBody",
+    "type": "object"
+   },
+   "NewsSettings": {
+    "additionalProperties": false,
+    "properties": {
+     "ai_tagging": {
+      "default": true,
+      "title": "Ai Tagging",
+      "type": "boolean"
+     },
+     "alpaca": {
+      "default": false,
+      "title": "Alpaca",
+      "type": "boolean"
+     },
+     "breaking_importance": {
+      "default": 4,
+      "maximum": 5.0,
+      "minimum": 3.0,
+      "title": "Breaking Importance",
+      "type": "integer"
+     },
+     "central_banks": {
+      "default": true,
+      "title": "Central Banks",
+      "type": "boolean"
+     },
+     "cryptopanic": {
+      "default": false,
+      "title": "Cryptopanic",
+      "type": "boolean"
+     },
+     "cut_intraday_risk": {
+      "default": false,
+      "title": "Cut Intraday Risk",
+      "type": "boolean"
+     },
+     "daily_ai_budget_usd": {
+      "default": 0.2,
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Daily Ai Budget Usd",
+      "type": "number"
+     },
+     "gdelt": {
+      "default": false,
+      "title": "Gdelt",
+      "type": "boolean"
+     },
+     "massive": {
+      "default": false,
+      "title": "Massive",
+      "type": "boolean"
+     },
+     "pause_minutes": {
+      "default": 20,
+      "maximum": 30.0,
+      "minimum": 15.0,
+      "title": "Pause Minutes",
+      "type": "integer"
+     },
+     "sensitive_window_hours": {
+      "default": 2.0,
+      "maximum": 6.0,
+      "minimum": 0.5,
+      "title": "Sensitive Window Hours",
+      "type": "number"
+     }
+    },
+    "title": "NewsSettings",
+    "type": "object"
+   },
+   "NoteBody": {
+    "properties": {
+     "text": {
+      "maxLength": 2000,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "NoteBody",
+    "type": "object"
+   },
+   "Objective": {
+    "enum": [
+     "max_profit",
+     "best_balance",
+     "hit_target",
+     "safest"
+    ],
+    "title": "Objective",
+    "type": "string"
+   },
+   "OrderType": {
+    "enum": [
+     "market",
+     "limit",
+     "stop"
+    ],
+    "title": "OrderType",
+    "type": "string"
+   },
+   "PairComplete": {
+    "properties": {
+     "code": {
+      "pattern": "^\\d{6}$",
+      "title": "Code",
+      "type": "string"
+     },
+     "extension_id": {
+      "pattern": "^[a-p]{32}$",
+      "title": "Extension Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "extension_id",
+     "code"
+    ],
+    "title": "PairComplete",
+    "type": "object"
+   },
+   "PairStart": {
+    "properties": {
+     "extension_id": {
+      "pattern": "^[a-p]{32}$",
+      "title": "Extension Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "extension_id"
+    ],
+    "title": "PairStart",
+    "type": "object"
+   },
+   "PermissionBody": {
+    "properties": {
+     "go_live_phrase": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Go Live Phrase"
+     },
+     "level": {
+      "$ref": "#/components/schemas/AutonomyLevel"
+     },
+     "strategy_id": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Strategy Id"
+     },
+     "typed_phrase": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Typed Phrase"
+     }
+    },
+    "required": [
+     "level"
+    ],
+    "title": "PermissionBody",
+    "type": "object"
+   },
+   "PlatformTest": {
+    "properties": {
+     "platform": {
+      "maxLength": 20,
+      "title": "Platform",
+      "type": "string"
+     },
+     "settings": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "maxProperties": 10,
+      "title": "Settings",
+      "type": "object"
+     }
+    },
+    "required": [
+     "platform"
+    ],
+    "title": "PlatformTest",
+    "type": "object"
+   },
+   "QuietBody": {
+    "properties": {
+     "quiet_end": {
+      "anyOf": [
+       {
+        "maxLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiet End"
+     },
+     "quiet_start": {
+      "anyOf": [
+       {
+        "maxLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Local time such as 22:00; null = none",
+      "title": "Quiet Start"
+     },
+     "tz": {
+      "default": "UTC",
+      "description": "Time zone name, e.g. Africa/Nairobi",
+      "maxLength": 60,
+      "title": "Tz",
+      "type": "string"
+     }
+    },
+    "title": "QuietBody",
+    "type": "object"
+   },
+   "QuizBody": {
+    "properties": {
+     "answers": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 20,
+      "title": "Answers",
+      "type": "array"
+     }
+    },
+    "required": [
+     "answers"
+    ],
+    "title": "QuizBody",
+    "type": "object"
+   },
+   "RestoreBody": {
+    "properties": {
+     "content": {
+      "description": "The backup zip, base64",
+      "maxLength": 28000000,
+      "minLength": 4,
+      "title": "Content",
+      "type": "string"
+     }
+    },
+    "required": [
+     "content"
+    ],
+    "title": "RestoreBody",
+    "type": "object"
+   },
+   "ResumeBody": {
+    "properties": {
+     "reviewed": {
+      "default": false,
+      "description": "After a drawdown pause: the user looked at the results",
+      "title": "Reviewed",
+      "type": "boolean"
+     }
+    },
+    "title": "ResumeBody",
+    "type": "object"
+   },
+   "RiskSettings": {
+    "additionalProperties": false,
+    "description": "Fractions are of account equity (or of the plan's capital in the Trade Planner).",
+    "properties": {
+     "cooldown_after_losses": {
+      "default": 2,
+      "description": "consecutive losses before cooldown",
+      "minimum": 1.0,
+      "title": "Cooldown After Losses",
+      "type": "integer"
+     },
+     "cooldown_minutes": {
+      "default": 60,
+      "minimum": 0.0,
+      "title": "Cooldown Minutes",
+      "type": "integer"
+     },
+     "correlation_threshold": {
+      "default": 0.7,
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Correlation Threshold",
+      "type": "number"
+     },
+     "daily_loss_lock": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.1,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.03",
+      "title": "Daily Loss Lock"
+     },
+     "max_cluster_heat": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.015",
+      "description": "correlated group (rho > 0.7)",
+      "title": "Max Cluster Heat"
+     },
+     "max_cost_to_reward": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.5,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.25",
+      "title": "Max Cost To Reward"
+     },
+     "max_drawdown_halt": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.5,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.15",
+      "title": "Max Drawdown Halt"
+     },
+     "max_losses_per_day": {
+      "default": 3,
+      "minimum": 1.0,
+      "title": "Max Losses Per Day",
+      "type": "integer"
+     },
+     "max_margin_share": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.30",
+      "description": "of free margin",
+      "title": "Max Margin Share"
+     },
+     "max_open_positions": {
+      "default": 5,
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "Max Open Positions",
+      "type": "integer"
+     },
+     "max_portfolio_heat": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.1,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.03",
+      "title": "Max Portfolio Heat"
+     },
+     "max_quality_multiplier": {
+      "anyOf": [
+       {
+        "maximum": 2.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "1.5",
+      "title": "Max Quality Multiplier"
+     },
+     "max_spread_to_stop": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.5,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.15",
+      "title": "Max Spread To Stop"
+     },
+     "max_stop_atr": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "5",
+      "title": "Max Stop Atr"
+     },
+     "max_stop_pct": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.05",
+      "title": "Max Stop Pct"
+     },
+     "max_stop_pct_crypto": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.10",
+      "title": "Max Stop Pct Crypto"
+     },
+     "max_trades_per_day": {
+      "default": 6,
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Max Trades Per Day",
+      "type": "integer"
+     },
+     "min_margin_level_pct": {
+      "anyOf": [
+       {
+        "minimum": 100.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "300",
+      "title": "Min Margin Level Pct"
+     },
+     "min_reward_risk": {
+      "anyOf": [
+       {
+        "maximum": 10.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "1.5",
+      "title": "Min Reward Risk"
+     },
+     "min_stop_atr": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.5",
+      "description": "stop >= N x ATR(14): noise",
+      "title": "Min Stop Atr"
+     },
+     "min_stop_pct": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.0005",
+      "title": "Min Stop Pct"
+     },
+     "min_stop_pips": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "2",
+      "title": "Min Stop Pips"
+     },
+     "min_stop_spreads": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "3",
+      "description": "stop >= N x spread",
+      "title": "Min Stop Spreads"
+     },
+     "news_block_tier1_after_min": {
+      "default": 30,
+      "minimum": 0.0,
+      "title": "News Block Tier1 After Min",
+      "type": "integer"
+     },
+     "news_block_tier1_before_min": {
+      "default": 30,
+      "minimum": 0.0,
+      "title": "News Block Tier1 Before Min",
+      "type": "integer"
+     },
+     "require_stops": {
+      "default": true,
+      "title": "Require Stops",
+      "type": "boolean"
+     },
+     "risk_per_trade": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.005",
+      "title": "Risk Per Trade"
+     },
+     "spread_backstop_multiple": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "3",
+      "description": "vs rolling median",
+      "title": "Spread Backstop Multiple"
+     },
+     "step_down_after_losses": {
+      "default": 2,
+      "description": "halve risk after N losses in a row",
+      "minimum": 1.0,
+      "title": "Step Down After Losses",
+      "type": "integer"
+     },
+     "stop_discipline_r": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": -1.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "-1.1",
+      "title": "Stop Discipline R"
+     },
+     "weekend_flatten": {
+      "default": false,
+      "title": "Weekend Flatten",
+      "type": "boolean"
+     },
+     "weekly_loss_lock": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0.06",
+      "title": "Weekly Loss Lock"
+     }
+    },
+    "title": "RiskSettings",
+    "type": "object"
+   },
+   "SendPlan": {
+    "properties": {
+     "confirmed": {
+      "default": false,
+      "title": "Confirmed",
+      "type": "boolean"
+     },
+     "paper": {
+      "default": true,
+      "title": "Paper",
+      "type": "boolean"
+     }
+    },
+    "title": "SendPlan",
+    "type": "object"
+   },
+   "SettingsBody": {
+    "properties": {
+     "settings": {
+      "$ref": "#/components/schemas/RiskSettings"
+     }
+    },
+    "required": [
+     "settings"
+    ],
+    "title": "SettingsBody",
+    "type": "object"
+   },
+   "SetupBody": {
+    "description": "Onboarding answers; only the fields sent are changed.",
+    "properties": {
+     "check_frequency": {
+      "anyOf": [
+       {
+        "pattern": "^(daily|few|often)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Check Frequency"
+     },
+     "done": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Done"
+     },
+     "experience": {
+      "anyOf": [
+       {
+        "pattern": "^(new|some|experienced)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experience"
+     },
+     "markets": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 5,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Markets"
+     },
+     "mt5_terminal": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mt5 Terminal"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
+     },
+     "platform_settings": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "maxProperties": 10,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform Settings"
+     },
+     "risk_capital_ok": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Risk Capital Ok"
+     },
+     "risk_statement_accepted": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Risk Statement Accepted"
+     }
+    },
+    "title": "SetupBody",
+    "type": "object"
+   },
+   "Side": {
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "title": "Side",
+    "type": "string"
+   },
+   "SizeMode": {
+    "enum": [
+     "equity_ratio",
+     "fixed",
+     "risk"
+    ],
+    "title": "SizeMode",
+    "type": "string"
+   },
+   "StopBody": {
+    "properties": {
+     "stop": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Stop"
+     }
+    },
+    "required": [
+     "stop"
+    ],
+    "title": "StopBody",
+    "type": "object"
+   },
+   "StopCopyBody": {
+    "properties": {
+     "close": {
+      "description": "Close our copies now; false leaves them open with their stops",
+      "title": "Close",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "close"
+    ],
+    "title": "StopCopyBody",
+    "type": "object"
+   },
+   "Timeframe": {
+    "enum": [
+     "M1",
+     "M5",
+     "M15",
+     "M30",
+     "H1",
+     "H4",
+     "D1",
+     "W1"
+    ],
+    "title": "Timeframe",
+    "type": "string"
+   },
+   "TradePlanRequest": {
+    "additionalProperties": false,
+    "description": "The Trade Planner form (T28): the user's four inputs plus options.",
+    "properties": {
+     "after": {
+      "$ref": "#/components/schemas/AfterPlan",
+      "default": "simulate_only"
+     },
+     "capital": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Money dedicated to this trade; base for risk %",
+      "title": "Capital"
+     },
+     "direction": {
+      "$ref": "#/components/schemas/Direction",
+      "default": "auto"
+     },
+     "max_risk": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Money; default from risk settings",
+      "title": "Max Risk"
+     },
+     "stop": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Use this stop instead of the chart-based one",
+      "title": "Stop"
+     },
+     "symbol": {
+      "title": "Symbol",
+      "type": "string"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Use this target instead of the profit wanted",
+      "title": "Target"
+     },
+     "target_profit": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Money wanted from the trade after costs",
+      "title": "Target Profit"
+     },
+     "time_limit": {
+      "format": "duration",
+      "title": "Time Limit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "symbol",
+     "capital",
+     "target_profit",
+     "time_limit"
+    ],
+    "title": "TradePlanRequest",
+    "type": "object"
+   },
+   "TradeRequest": {
+    "additionalProperties": false,
+    "description": "A trade idea from a strategy, the Trade Planner, copy trading or the user's own click.",
+    "properties": {
+     "atr": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ATR(14) on the signal timeframe",
+      "title": "Atr"
+     },
+     "entry": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None = market order",
+      "title": "Entry"
+     },
+     "expected_hold": {
+      "anyOf": [
+       {
+        "format": "duration",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Hold"
+     },
+     "leverage": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Perpetuals",
+      "title": "Leverage"
+     },
+     "lots": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "User's own size (still checked)",
+      "title": "Lots"
+     },
+     "order_type": {
+      "$ref": "#/components/schemas/OrderType",
+      "default": "market"
+     },
+     "origin": {
+      "default": "manual",
+      "title": "Origin",
+      "type": "string"
+     },
+     "p_target": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Planner odds of the target first",
+      "title": "P Target"
+     },
+     "p_win": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "T27: stated chance of a net win",
+      "title": "P Win"
+     },
+     "p_win_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P Win By"
+     },
+     "quality": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "1",
+      "description": "Stage B setup-quality multiplier",
+      "title": "Quality"
+     },
+     "side": {
+      "$ref": "#/components/schemas/Side"
+     },
+     "stage_b": {
+      "default": false,
+      "title": "Stage B",
+      "type": "boolean"
+     },
+     "stop": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stop"
+     },
+     "strategy_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Strategy Id"
+     },
+     "symbol": {
+      "title": "Symbol",
+      "type": "string"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "wide_stop_ok": {
+      "default": false,
+      "title": "Wide Stop Ok",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "symbol",
+     "side"
+    ],
+    "title": "TradeRequest",
+    "type": "object"
+   },
+   "TraderBody": {
+    "properties": {
+     "name": {
+      "description": "Your own label for this trader",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "screened": {
+      "default": 1,
+      "description": "How many traders you looked at before this one",
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Screened",
+      "type": "integer"
+     },
+     "start_balance": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only when the history lacks it",
+      "title": "Start Balance"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "TraderBody",
+    "type": "object"
+   },
+   "TraderFileBody": {
+    "properties": {
+     "content": {
+      "description": "The file, base64",
+      "maxLength": 28000000,
+      "minLength": 4,
+      "title": "Content",
+      "type": "string"
+     },
+     "name": {
+      "description": "Your own label for this trader",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "screened": {
+      "default": 1,
+      "description": "How many traders you looked at before this one",
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Screened",
+      "type": "integer"
+     },
+     "start_balance": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only when the history lacks it",
+      "title": "Start Balance"
+     }
+    },
+    "required": [
+     "name",
+     "content"
+    ],
+    "title": "TraderFileBody",
+    "type": "object"
+   },
+   "TrainBody": {
+    "properties": {
+     "strategy": {
+      "description": "Library id, e.g. s1_turtle",
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     },
+     "timeframes": {
+      "items": {
+       "$ref": "#/components/schemas/Timeframe"
+      },
+      "minItems": 1,
+      "title": "Timeframes",
+      "type": "array"
+     },
+     "years": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 30.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Years"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbols"
+    ],
+    "title": "TrainBody",
+    "type": "object"
+   },
+   "ValidationBody": {
+    "properties": {
+     "strategy": {
+      "description": "Library id, e.g. s1_turtle",
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     },
+     "timeframe": {
+      "$ref": "#/components/schemas/Timeframe",
+      "default": "D1"
+     },
+     "years": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 30.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: as much as the timeframe allows (15 years on D1)",
+      "title": "Years"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbols"
+    ],
+    "title": "ValidationBody",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Trading Companion local API",
+  "version": "1"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/v1/accounts": {
+   "get": {
+    "operationId": "accounts_v1_accounts_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Accounts V1 Accounts Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Accounts"
+   }
+  },
+  "/v1/alerts": {
+   "get": {
+    "operationId": "get_alerts_v1_alerts_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Alerts V1 Alerts Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Alerts"
+   },
+   "put": {
+    "operationId": "put_alerts_v1_alerts_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuietBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Alerts V1 Alerts Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Alerts"
+   }
+  },
+  "/v1/alerts/confirm": {
+   "post": {
+    "operationId": "confirm_code_v1_alerts_confirm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Confirm Code V1 Alerts Confirm Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Code"
+   }
+  },
+  "/v1/alerts/test": {
+   "post": {
+    "operationId": "send_code_v1_alerts_test_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Send Code V1 Alerts Test Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Send Code"
+   }
+  },
+  "/v1/analysis/{symbol}": {
+   "get": {
+    "description": "Chart reading, multi-timeframe context and strategy signals for one market (T10-T12).",
+    "operationId": "analysis_v1_analysis__symbol__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "timeframe",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Timeframe",
+       "default": "H1"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Analysis V1 Analysis  Symbol  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Analysis"
+   }
+  },
+  "/v1/approvals": {
+   "get": {
+    "operationId": "approvals_v1_approvals_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Approvals V1 Approvals Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Approvals"
+   }
+  },
+  "/v1/approvals/{coid}:approve": {
+   "post": {
+    "operationId": "approve_v1_approvals__coid__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "coid",
+      "required": true,
+      "schema": {
+       "title": "Coid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Approve V1 Approvals  Coid  Approve Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve"
+   }
+  },
+  "/v1/approvals/{coid}:reject": {
+   "post": {
+    "operationId": "reject_v1_approvals__coid__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "coid",
+      "required": true,
+      "schema": {
+       "title": "Coid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ApprovalNote"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Reject V1 Approvals  Coid  Reject Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject"
+   }
+  },
+  "/v1/autopilot": {
+   "get": {
+    "operationId": "running_v1_autopilot_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Running V1 Autopilot Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Running"
+   },
+   "post": {
+    "description": "Run a strategy on one market. The permission mode decides what happens with its signals.",
+    "operationId": "add_job_v1_autopilot_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Job V1 Autopilot Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Job"
+   }
+  },
+  "/v1/autopilot:remove": {
+   "post": {
+    "operationId": "remove_job_v1_autopilot_remove_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Remove Job V1 Autopilot Remove Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Job"
+   }
+  },
+  "/v1/backtests": {
+   "get": {
+    "description": "Saved backtest summaries, newest first.",
+    "operationId": "list_backtests_v1_backtests_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Backtests V1 Backtests Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Backtests"
+   },
+   "post": {
+    "description": "Backtest a library strategy on this account's history with honest costs and your risk rules (T13).\nRead-only: nothing is traded. Takes seconds on daily bars, longer on fast timeframes.",
+    "operationId": "run_backtest_v1_backtests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BacktestBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run Backtest V1 Backtests Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Backtest"
+   }
+  },
+  "/v1/bars/{symbol}": {
+   "get": {
+    "operationId": "bars_v1_bars__symbol__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "timeframe",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Timeframe",
+       "default": "H1"
+      }
+     },
+     {
+      "in": "query",
+      "name": "count",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Count",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "venue",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Venue"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Bars V1 Bars  Symbol  Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Bars"
+   }
+  },
+  "/v1/calendar": {
+   "get": {
+    "operationId": "calendar_v1_calendar_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "hours",
+      "required": false,
+      "schema": {
+       "default": 48,
+       "title": "Hours",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Calendar V1 Calendar Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Calendar"
+   }
+  },
+  "/v1/chart/{symbol}": {
+   "get": {
+    "operationId": "chart_v1_chart__symbol__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "timeframe",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Timeframe",
+       "default": "H1"
+      }
+     },
+     {
+      "in": "query",
+      "name": "count",
+      "required": false,
+      "schema": {
+       "default": 300,
+       "title": "Count",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Chart V1 Chart  Symbol  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Chart"
+   }
+  },
+  "/v1/copy/copies": {
+   "get": {
+    "description": "Traders being followed in the paper account: results, differences from the trader, and what was skipped.",
+    "operationId": "list_copies_v1_copy_copies_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Copies V1 Copy Copies Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Copies"
+   },
+   "post": {
+    "description": "Follow the trader whose account is open in MetaTrader 5, with paper money. The trader is checked again\nfirst; Avoid is refused.",
+    "operationId": "start_copy_v1_copy_copies_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CopyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Start Copy V1 Copy Copies Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Copy"
+   }
+  },
+  "/v1/copy/copies/{copy_id}": {
+   "delete": {
+    "description": "Forget a stopped copy and its log.",
+    "operationId": "remove_copy_v1_copy_copies__copy_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "copy_id",
+      "required": true,
+      "schema": {
+       "title": "Copy Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Remove Copy V1 Copy Copies  Copy Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Copy"
+   }
+  },
+  "/v1/copy/copies/{copy_id}:pause": {
+   "post": {
+    "description": "No new trades; copies that are open are still managed.",
+    "operationId": "pause_copy_v1_copy_copies__copy_id__pause_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "copy_id",
+      "required": true,
+      "schema": {
+       "title": "Copy Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Pause Copy V1 Copy Copies  Copy Id  Pause Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pause Copy"
+   }
+  },
+  "/v1/copy/copies/{copy_id}:resume": {
+   "post": {
+    "operationId": "resume_copy_v1_copy_copies__copy_id__resume_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "copy_id",
+      "required": true,
+      "schema": {
+       "title": "Copy Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Resume Copy V1 Copy Copies  Copy Id  Resume Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resume Copy"
+   }
+  },
+  "/v1/copy/copies/{copy_id}:stop": {
+   "post": {
+    "operationId": "stop_copy_v1_copy_copies__copy_id__stop_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "copy_id",
+      "required": true,
+      "schema": {
+       "title": "Copy Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StopCopyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Stop Copy V1 Copy Copies  Copy Id  Stop Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Stop Copy"
+   }
+  },
+  "/v1/copy/traders": {
+   "get": {
+    "description": "Traders you have checked, newest first: verdict, score and the main reason.",
+    "operationId": "list_traders_v1_copy_traders_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Traders V1 Copy Traders Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Traders"
+   }
+  },
+  "/v1/copy/traders/{trader_id}": {
+   "delete": {
+    "description": "Forget a trader: deletes the saved history and card from this computer.",
+    "operationId": "remove_trader_v1_copy_traders__trader_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trader_id",
+      "required": true,
+      "schema": {
+       "title": "Trader Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Remove Trader V1 Copy Traders  Trader Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Trader"
+   },
+   "get": {
+    "description": "The full card: reasons, requirements, danger checks, numbers, chart and the most you could allocate.",
+    "operationId": "trader_card_v1_copy_traders__trader_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trader_id",
+      "required": true,
+      "schema": {
+       "title": "Trader Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Trader Card V1 Copy Traders  Trader Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trader Card"
+   }
+  },
+  "/v1/copy/traders:from-account": {
+   "post": {
+    "description": "Check the account open in MetaTrader 5. To check another trader, log MetaTrader in with the investor\n(read-only) password they gave you; the app never sees it.",
+    "operationId": "trader_from_account_v1_copy_traders_from_account_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TraderBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Trader From Account V1 Copy Traders From Account Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trader From Account"
+   }
+  },
+  "/v1/copy/traders:import": {
+   "post": {
+    "description": "Check a trader from a file they shared: MT4 or MT5 HTML report, Myfxbook or another closed-trades CSV.\nRead-only: nothing is copied.",
+    "operationId": "import_trader_v1_copy_traders_import_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TraderFileBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Import Trader V1 Copy Traders Import Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Import Trader"
+   }
+  },
+  "/v1/credentials": {
+   "get": {
+    "operationId": "list_credentials_v1_credentials_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Credentials V1 Credentials Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Credentials"
+   },
+   "post": {
+    "operationId": "add_credential_v1_credentials_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CredentialBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Credential V1 Credentials Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Credential"
+   }
+  },
+  "/v1/credentials/{ref_id}": {
+   "delete": {
+    "operationId": "delete_credential_v1_credentials__ref_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ref_id",
+      "required": true,
+      "schema": {
+       "title": "Ref Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Delete Credential V1 Credentials  Ref Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Credential"
+   }
+  },
+  "/v1/feed": {
+   "get": {
+    "description": "How fresh the prices are: last tick time and age per market, ticks per minute, time per read.",
+    "operationId": "feed_v1_feed_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Feed V1 Feed Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Feed"
+   }
+  },
+  "/v1/goals": {
+   "post": {
+    "description": "T15: how likely a goal is with these strategies, the realistic range of outcomes, and the risk per\ntrade that best serves the objective within the loss limit. Uses the validation lab's out-of-sample trades\nonly. Read-only.",
+    "operationId": "goal_plan_v1_goals_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GoalBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Goal Plan V1 Goals Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Goal Plan"
+   }
+  },
+  "/v1/golive": {
+   "get": {
+    "operationId": "checklist_v1_golive_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Checklist V1 Golive Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Checklist"
+   }
+  },
+  "/v1/golive/limits": {
+   "post": {
+    "description": "The user read their limits. The daily stop is tried out with them on a made-up account first.",
+    "operationId": "review_limits_v1_golive_limits_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Review Limits V1 Golive Limits Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Review Limits"
+   }
+  },
+  "/v1/golive/test-broker": {
+   "post": {
+    "description": "Places and closes the smallest orders on a DEMO account. Refused on any other account.",
+    "operationId": "run_broker_test_v1_golive_test_broker_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BrokerTestBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run Broker Test V1 Golive Test Broker Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Broker Test"
+   }
+  },
+  "/v1/health": {
+   "get": {
+    "operationId": "health_v1_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Health V1 Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/v1/home": {
+   "get": {
+    "operationId": "home_v1_home_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Home V1 Home Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Home"
+   }
+  },
+  "/v1/ideas": {
+   "get": {
+    "operationId": "ideas_v1_ideas_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "timeframe",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Timeframe",
+       "default": "H1"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Ideas V1 Ideas Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ideas"
+   }
+  },
+  "/v1/journal": {
+   "get": {
+    "operationId": "journal_v1_journal_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Journal V1 Journal Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Journal"
+   }
+  },
+  "/v1/journal/debriefs": {
+   "get": {
+    "description": "Debrief cards of the latest closed trades (paper and real), newest first.",
+    "operationId": "debriefs_v1_journal_debriefs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 10,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Debriefs V1 Journal Debriefs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Debriefs"
+   }
+  },
+  "/v1/journal/notes/{position_id}": {
+   "put": {
+    "operationId": "note_v1_journal_notes__position_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "position_id",
+      "required": true,
+      "schema": {
+       "title": "Position Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Note V1 Journal Notes  Position Id  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Note"
+   }
+  },
+  "/v1/killswitch": {
+   "post": {
+    "operationId": "kill_v1_killswitch_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KillBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Kill V1 Killswitch Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Kill"
+   }
+  },
+  "/v1/learn/challenges": {
+   "get": {
+    "operationId": "learn_challenges_v1_learn_challenges_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Learn Challenges V1 Learn Challenges Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Learn Challenges"
+   }
+  },
+  "/v1/learn/challenges/{challenge_id}:start": {
+   "post": {
+    "operationId": "learn_challenge_start_v1_learn_challenges__challenge_id__start_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "challenge_id",
+      "required": true,
+      "schema": {
+       "title": "Challenge Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Learn Challenge Start V1 Learn Challenges  Challenge Id  Start Post",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learn Challenge Start"
+   }
+  },
+  "/v1/learn/coach": {
+   "get": {
+    "description": "Weekly coach report in plain language, with one focus for next week.",
+    "operationId": "learn_coach_v1_learn_coach_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Learn Coach V1 Learn Coach Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learn Coach"
+   }
+  },
+  "/v1/learn/glossary": {
+   "get": {
+    "description": "One plain sentence per term for the panel's tap-to-explain popovers.",
+    "operationId": "learn_glossary_v1_learn_glossary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Learn Glossary V1 Learn Glossary Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Learn Glossary"
+   }
+  },
+  "/v1/learn/lessons": {
+   "get": {
+    "operationId": "learn_lessons_v1_learn_lessons_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Learn Lessons V1 Learn Lessons Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Learn Lessons"
+   }
+  },
+  "/v1/learn/lessons/{lesson_id}": {
+   "get": {
+    "operationId": "learn_lesson_v1_learn_lessons__lesson_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lesson_id",
+      "required": true,
+      "schema": {
+       "title": "Lesson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Learn Lesson V1 Learn Lessons  Lesson Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learn Lesson"
+   }
+  },
+  "/v1/learn/lessons/{lesson_id}/quiz": {
+   "post": {
+    "operationId": "learn_quiz_v1_learn_lessons__lesson_id__quiz_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lesson_id",
+      "required": true,
+      "schema": {
+       "title": "Lesson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuizBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Learn Quiz V1 Learn Lessons  Lesson Id  Quiz Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learn Quiz"
+   }
+  },
+  "/v1/manual": {
+   "get": {
+    "operationId": "get_manual_v1_manual_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Manual V1 Manual Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Manual"
+   }
+  },
+  "/v1/manual/account": {
+   "put": {
+    "operationId": "account_v1_manual_account_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AccountBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Account V1 Manual Account Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Account"
+   }
+  },
+  "/v1/manual/contracts/{symbol}": {
+   "get": {
+    "operationId": "contract_v1_manual_contracts__symbol__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Contract V1 Manual Contracts  Symbol  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Contract"
+   },
+   "put": {
+    "operationId": "set_contract_v1_manual_contracts__symbol__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContractBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Set Contract V1 Manual Contracts  Symbol  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Contract"
+   }
+  },
+  "/v1/manual/positions/{position_id}:closed": {
+   "post": {
+    "operationId": "closed_v1_manual_positions__position_id__closed_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "position_id",
+      "required": true,
+      "schema": {
+       "title": "Position Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClosedBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Closed V1 Manual Positions  Position Id  Closed Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Closed"
+   }
+  },
+  "/v1/manual/positions/{position_id}:still_open": {
+   "post": {
+    "description": "The price touched the stop or target here, but the user's platform did not close the trade.",
+    "operationId": "still_open_v1_manual_positions__position_id__still_open_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "position_id",
+      "required": true,
+      "schema": {
+       "title": "Position Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Still Open V1 Manual Positions  Position Id  Still Open Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Still Open"
+   }
+  },
+  "/v1/manual/tickets/{ticket_id}:done": {
+   "post": {
+    "operationId": "done_v1_manual_tickets__ticket_id__done_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DoneBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Done V1 Manual Tickets  Ticket Id  Done Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Done"
+   }
+  },
+  "/v1/manual/tickets/{ticket_id}:skip": {
+   "post": {
+    "operationId": "skip_v1_manual_tickets__ticket_id__skip_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Skip V1 Manual Tickets  Ticket Id  Skip Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Skip"
+   }
+  },
+  "/v1/markets/{symbol}": {
+   "get": {
+    "operationId": "market_detail_v1_markets__symbol__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Market Detail V1 Markets  Symbol  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Market Detail"
+   }
+  },
+  "/v1/markets/{symbol}/events": {
+   "get": {
+    "description": "The next days' events that move this market, with the no-trade window each one creates.",
+    "operationId": "market_events_v1_markets__symbol__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Market Events V1 Markets  Symbol  Events Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Market Events"
+   }
+  },
+  "/v1/models": {
+   "get": {
+    "description": "Saved probability models: out-of-sample report and live reliability.",
+    "operationId": "list_models_v1_models_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Models V1 Models Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Models"
+   }
+  },
+  "/v1/models/train": {
+   "post": {
+    "description": "T27: fit the meta-label model for one strategy, pooled across these markets and timeframes, and judge\nit out of sample. Read-only. The model is used only if it beats the plain win rate.",
+    "operationId": "train_model_v1_models_train_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrainBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Train Model V1 Models Train Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Train Model"
+   }
+  },
+  "/v1/news": {
+   "get": {
+    "description": "Tagged headlines about the watched markets, newest first, with the feed status. The direction hints\nare the typical reaction to such news, not a prediction.",
+    "operationId": "news_v1_news_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "hours",
+      "required": false,
+      "schema": {
+       "default": 24,
+       "title": "Hours",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "min_importance",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "title": "Min Importance",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response News V1 News Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "News"
+   }
+  },
+  "/v1/news/features/{symbol}": {
+   "get": {
+    "description": "Event features for strategies and the probability model (T27), as of now.",
+    "operationId": "news_features_v1_news_features__symbol__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response News Features V1 News Features  Symbol  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "News Features"
+   }
+  },
+  "/v1/news/settings": {
+   "get": {
+    "operationId": "news_settings_v1_news_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response News Settings V1 News Settings Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "News Settings"
+   },
+   "put": {
+    "operationId": "put_news_settings_v1_news_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewsSettings"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put News Settings V1 News Settings Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put News Settings"
+   }
+  },
+  "/v1/orders": {
+   "get": {
+    "operationId": "orders_v1_orders_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "open_only",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Open Only",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Orders V1 Orders Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Orders"
+   },
+   "post": {
+    "operationId": "submit_v1_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TradeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Submit V1 Orders Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Submit"
+   }
+  },
+  "/v1/pairing": {
+   "get": {
+    "operationId": "pairing_v1_pairing_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Pairing V1 Pairing Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Pairing"
+   }
+  },
+  "/v1/pairing/complete": {
+   "post": {
+    "operationId": "pairing_complete_v1_pairing_complete_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PairComplete"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Pairing Complete V1 Pairing Complete Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pairing Complete"
+   }
+  },
+  "/v1/pairing/start": {
+   "post": {
+    "operationId": "pairing_start_v1_pairing_start_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PairStart"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Pairing Start V1 Pairing Start Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pairing Start"
+   }
+  },
+  "/v1/pairing/{extension_id}": {
+   "delete": {
+    "operationId": "unpair_v1_pairing__extension_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "extension_id",
+      "required": true,
+      "schema": {
+       "title": "Extension Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Unpair V1 Pairing  Extension Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Unpair"
+   }
+  },
+  "/v1/permissions": {
+   "get": {
+    "operationId": "get_permissions_v1_permissions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Permissions V1 Permissions Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Permissions"
+   },
+   "put": {
+    "operationId": "put_permissions_v1_permissions_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PermissionBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Permissions V1 Permissions Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Permissions"
+   }
+  },
+  "/v1/planner/run": {
+   "post": {
+    "operationId": "plan_v1_planner_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TradePlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Plan V1 Planner Run Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Plan"
+   }
+  },
+  "/v1/planner/{plan_id}:send": {
+   "post": {
+    "operationId": "send_plan_v1_planner__plan_id__send_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "plan_id",
+      "required": true,
+      "schema": {
+       "title": "Plan Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendPlan"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Send Plan V1 Planner  Plan Id  Send Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send Plan"
+   }
+  },
+  "/v1/positions": {
+   "get": {
+    "operationId": "positions_v1_positions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "venue",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Venue"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Positions V1 Positions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Positions"
+   }
+  },
+  "/v1/positions/{position_id}:breakeven": {
+   "post": {
+    "operationId": "breakeven_v1_positions__position_id__breakeven_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "position_id",
+      "required": true,
+      "schema": {
+       "title": "Position Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "venue",
+      "required": false,
+      "schema": {
+       "default": "live",
+       "title": "Venue",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Breakeven V1 Positions  Position Id  Breakeven Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Breakeven"
+   }
+  },
+  "/v1/positions/{position_id}:close": {
+   "post": {
+    "operationId": "close_position_v1_positions__position_id__close_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "position_id",
+      "required": true,
+      "schema": {
+       "title": "Position Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "venue",
+      "required": false,
+      "schema": {
+       "default": "live",
+       "title": "Venue",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lots",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lots"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Close Position V1 Positions  Position Id  Close Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Close Position"
+   }
+  },
+  "/v1/positions/{position_id}:stop": {
+   "post": {
+    "description": "T22: move the stop closer to the price (tighten only; the engine refuses a wider stop).",
+    "operationId": "move_stop_v1_positions__position_id__stop_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "position_id",
+      "required": true,
+      "schema": {
+       "title": "Position Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "venue",
+      "required": false,
+      "schema": {
+       "default": "live",
+       "title": "Venue",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StopBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Move Stop V1 Positions  Position Id  Stop Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Move Stop"
+   }
+  },
+  "/v1/settings": {
+   "get": {
+    "operationId": "get_settings_v1_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Settings V1 Settings Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Settings"
+   },
+   "put": {
+    "operationId": "put_settings_v1_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Settings V1 Settings Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Settings"
+   }
+  },
+  "/v1/setup": {
+   "get": {
+    "operationId": "get_setup_v1_setup_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Setup V1 Setup Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Setup"
+   },
+   "put": {
+    "operationId": "put_setup_v1_setup_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Setup V1 Setup Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Setup"
+   }
+  },
+  "/v1/setup/check": {
+   "get": {
+    "description": "Small-account explainer: can the smallest trade on each watched market stay inside the risk limit?",
+    "operationId": "setup_check_v1_setup_check_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "capital",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Capital"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Setup Check V1 Setup Check Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Check"
+   }
+  },
+  "/v1/setup/reset": {
+   "post": {
+    "description": "'Reset to safe defaults': Paper mode now; default limits (stricter ones at once, looser after 24 h).",
+    "operationId": "reset_safe_defaults_v1_setup_reset_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Reset Safe Defaults V1 Setup Reset Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Reset Safe Defaults"
+   }
+  },
+  "/v1/setup/test": {
+   "post": {
+    "description": "Connect to the chosen platform once, read what is there and disconnect. Places nothing.",
+    "operationId": "test_platform_v1_setup_test_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlatformTest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Test Platform V1 Setup Test Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Test Platform"
+   }
+  },
+  "/v1/signals": {
+   "get": {
+    "operationId": "signals_v1_signals_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Signals V1 Signals Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Signals"
+   }
+  },
+  "/v1/strategies": {
+   "get": {
+    "description": "The strategy library with each strategy's card, settings and validation status (T12).",
+    "operationId": "strategies_v1_strategies_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Strategies V1 Strategies Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Strategies"
+   }
+  },
+  "/v1/strategies/plans:check": {
+   "post": {
+    "description": "Check a Trading Plan (entry / exit / management / risk). Plans always start on paper.",
+    "operationId": "check_plan_v1_strategies_plans_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Plan",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Check Plan V1 Strategies Plans Check Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Plan"
+   }
+  },
+  "/v1/strategies/templates": {
+   "get": {
+    "description": "Starting points for the Trading Plan builder.",
+    "operationId": "strategy_templates_v1_strategies_templates_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Strategy Templates V1 Strategies Templates Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Strategy Templates"
+   }
+  },
+  "/v1/summary": {
+   "get": {
+    "description": "Everything the mini bar shows.",
+    "operationId": "summary_v1_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Summary V1 Summary Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Summary"
+   }
+  },
+  "/v1/symbols": {
+   "get": {
+    "operationId": "symbols_v1_symbols_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "venue",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Venue"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Symbols V1 Symbols Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Symbols"
+   }
+  },
+  "/v1/system": {
+   "get": {
+    "operationId": "get_system_v1_system_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get System V1 System Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get System"
+   }
+  },
+  "/v1/system/backup": {
+   "post": {
+    "description": "Journal, practice accounts and settings in one zip in the data folder. Never keys or passwords.",
+    "operationId": "make_backup_v1_system_backup_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Make Backup V1 System Backup Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Make Backup"
+   }
+  },
+  "/v1/system/check": {
+   "post": {
+    "description": "The whole pipeline on a made-up market in a throw-away folder. Says nothing about making money.",
+    "operationId": "run_system_check_v1_system_check_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run System Check V1 System Check Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Run System Check"
+   }
+  },
+  "/v1/system/restore": {
+   "post": {
+    "description": "Checks the backup and keeps it for the next start, when it replaces the data here.",
+    "operationId": "restore_backup_v1_system_restore_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RestoreBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Restore Backup V1 System Restore Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Restore Backup"
+   }
+  },
+  "/v1/trading:resume": {
+   "post": {
+    "description": "Switch trading on again after the kill switch, or after a drawdown pause the user has reviewed.\nDaily and weekly loss limits are never lifted here: they end by themselves.",
+    "operationId": "resume_trading_v1_trading_resume_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResumeBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Resume Trading V1 Trading Resume Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resume Trading"
+   }
+  },
+  "/v1/validations": {
+   "get": {
+    "description": "Every strategy approval record (status, numbers, when it must be re-validated), newest first.",
+    "operationId": "list_validations_v1_validations_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Validations V1 Validations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Validations"
+   },
+   "post": {
+    "description": "The validation lab (T14): walk-forward, kept-back test, costs x2, random entries, Deflated Sharpe,\noverfitting, robustness, related markets, paper results. Returns the report card and records the\napproval. Read-only: nothing is traded. Takes a minute or two on daily bars.",
+    "operationId": "run_validation_v1_validations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ValidationBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run Validation V1 Validations Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Validation"
+   }
+  },
+  "/v1/watchlist": {
+   "get": {
+    "operationId": "watchlist_v1_watchlist_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Watchlist V1 Watchlist Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Watchlist"
+   }
+  }
+ }
+}

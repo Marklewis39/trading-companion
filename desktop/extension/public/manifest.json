@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Trading Companion",
+  "version": "0.1.0",
+  "description": "Shows the analysis of your own Trading Companion app beside the chart you are looking at.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlMoqfuOBDAnKb7HU7C6rCisPkZhyCyZEe11mSc2ZuB25IVVdDydEXMP21OaGRz4KR34SmoolE0U9RrFh0AgPNfwX2JXWswjTtR29vGyNjkv9SGI+oD6wbFE6TPoPHtNaqG+dkTvbmF4OJP2gDwQUpT7o4SFO/hez7BEJe40zgxWn7C3cw7TlFoJlgq9Y9C0ECsZY6FOaaPUy14sqlaeILTGdAZKWAlrPEps40AOmZGjDQ2s3Ctdgc54I5xRICZbrW7yeFJxraFJVp7BtEeTkZRpUzboJBEEWLaPuhktLY5F63lGBraecRpmprAjU/8c48mCOiA806w6Ly+tK2mqCiwIDAQAB",
+  "icons": { "32": "icons/32.png", "128": "icons/128.png" },
+  "action": { "default_title": "Open Trading Companion", "default_icon": { "32": "icons/32.png" } },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": [
+    "https://*.tradingview.com/*",
+    "https://*.binance.com/*",
+    "https://*.bybit.com/*",
+    "https://*.okx.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src http://127.0.0.1:* ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'"
+  }
+}

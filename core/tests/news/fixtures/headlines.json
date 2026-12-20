@@ -1,0 +1,2153 @@
+[
+ {
+  "title": "Fed holds rates steady at 4.25%-4.50%, signals two cuts this year",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T08:00:00+00:00",
+  "url": "https://news.example/0"
+ },
+ {
+  "title": "Federal Reserve raises interest rates by 25 basis points",
+  "source": "AP",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T08:37:00+00:00",
+  "url": "https://news.example/1"
+ },
+ {
+  "title": "FOMC statement: committee leaves federal funds rate unchanged",
+  "source": "Fed",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T09:14:00+00:00",
+  "url": "https://news.example/2"
+ },
+ {
+  "title": "Powell says the Fed is in no hurry to lower borrowing costs",
+  "source": "Bloomberg",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T09:51:00+00:00",
+  "url": "https://news.example/3"
+ },
+ {
+  "title": "Fed's Waller backs a December rate cut as labour market cools",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T10:28:00+00:00",
+  "url": "https://news.example/4"
+ },
+ {
+  "title": "Fed minutes show officials split over pace of easing",
+  "source": "CNBC",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T11:05:00+00:00",
+  "url": "https://news.example/5"
+ },
+ {
+  "title": "Federal Reserve cuts rates by half a point in surprise move",
+  "source": "WSJ",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T11:42:00+00:00",
+  "url": "https://news.example/6"
+ },
+ {
+  "title": "Powell testimony: inflation progress 'encouraging but incomplete'",
+  "source": "MarketWatch",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T12:19:00+00:00",
+  "url": "https://news.example/7"
+ },
+ {
+  "title": "Fed's Williams: monetary policy is well positioned",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T12:56:00+00:00",
+  "url": "https://news.example/8"
+ },
+ {
+  "title": "Fed officials see higher for longer rates as inflation sticks",
+  "source": "FT",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T13:33:00+00:00",
+  "url": "https://news.example/9"
+ },
+ {
+  "title": "US central bank keeps policy rate on hold for third meeting",
+  "source": "AFP",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T14:10:00+00:00",
+  "url": "https://news.example/10"
+ },
+ {
+  "title": "Fed Governor Bowman warns against cutting too soon",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-02T14:47:00+00:00",
+  "url": "https://news.example/11"
+ },
+ {
+  "title": "ECB cuts deposit rate to 2.25%, Lagarde keeps door open",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T15:24:00+00:00",
+  "url": "https://news.example/12"
+ },
+ {
+  "title": "ECB holds rates, says disinflation is on track",
+  "source": "Bloomberg",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T16:01:00+00:00",
+  "url": "https://news.example/13"
+ },
+ {
+  "title": "Lagarde: euro zone inflation to reach target next year",
+  "source": "CNBC",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T16:38:00+00:00",
+  "url": "https://news.example/14"
+ },
+ {
+  "title": "ECB raises interest rates for the tenth time in a row",
+  "source": "FT",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T17:15:00+00:00",
+  "url": "https://news.example/15"
+ },
+ {
+  "title": "ECB's Schnabel says further rate cuts are not a given",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T17:52:00+00:00",
+  "url": "https://news.example/16"
+ },
+ {
+  "title": "ECB policymakers debate pausing easing in March",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T18:29:00+00:00",
+  "url": "https://news.example/17"
+ },
+ {
+  "title": "European Central Bank leaves key rates unchanged",
+  "source": "ECB",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T19:06:00+00:00",
+  "url": "https://news.example/18"
+ },
+ {
+  "title": "ECB account shows concern over sticky services inflation",
+  "source": "Bloomberg",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-02T19:43:00+00:00",
+  "url": "https://news.example/19"
+ },
+ {
+  "title": "Bank of England holds Bank Rate at 4.0% in 6-3 vote",
+  "source": "BoE",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-02T20:20:00+00:00",
+  "url": "https://news.example/20"
+ },
+ {
+  "title": "BoE cuts interest rates to 3.75% as inflation eases",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-02T20:57:00+00:00",
+  "url": "https://news.example/21"
+ },
+ {
+  "title": "Bailey says UK rates will fall gradually",
+  "source": "Sky News",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-02T21:34:00+00:00",
+  "url": "https://news.example/22"
+ },
+ {
+  "title": "Bank of England raises rates to 5.25%, highest since 2008",
+  "source": "BBC",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-02T22:11:00+00:00",
+  "url": "https://news.example/23"
+ },
+ {
+  "title": "BoE's Mann warns of persistent wage pressures",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-02T22:48:00+00:00",
+  "url": "https://news.example/24"
+ },
+ {
+  "title": "Bank of England minutes: MPC split on timing of next cut",
+  "source": "FT",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-02T23:25:00+00:00",
+  "url": "https://news.example/25"
+ },
+ {
+  "title": "BoJ raises policy rate to 0.75%, highest in three decades",
+  "source": "Nikkei",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T00:02:00+00:00",
+  "url": "https://news.example/26"
+ },
+ {
+  "title": "Bank of Japan keeps rates on hold, Ueda hints at hike",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T00:39:00+00:00",
+  "url": "https://news.example/27"
+ },
+ {
+  "title": "Ueda: BOJ will keep raising rates if outlook is met",
+  "source": "Bloomberg",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T01:16:00+00:00",
+  "url": "https://news.example/28"
+ },
+ {
+  "title": "BoJ ends negative interest rate policy in historic shift",
+  "source": "Kyodo",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T01:53:00+00:00",
+  "url": "https://news.example/29"
+ },
+ {
+  "title": "Bank of Japan board member flags yen weakness risks to prices",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T02:30:00+00:00",
+  "url": "https://news.example/30"
+ },
+ {
+  "title": "BOJ trims bond purchases, leaves short-term rate unchanged",
+  "source": "Nikkei",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T03:07:00+00:00",
+  "url": "https://news.example/31"
+ },
+ {
+  "title": "Fed rate decision: policymakers lower target range to 3.75%-4%",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T03:44:00+00:00",
+  "url": "https://news.example/32"
+ },
+ {
+  "title": "Fed's Goolsbee says rate path depends on incoming data",
+  "source": "CNBC",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T04:21:00+00:00",
+  "url": "https://news.example/33"
+ },
+ {
+  "title": "Federal Reserve Board announces discount rate meeting minutes",
+  "source": "Fed",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T04:58:00+00:00",
+  "url": "https://news.example/34"
+ },
+ {
+  "title": "Powell press conference: tariffs complicate inflation outlook",
+  "source": "Bloomberg",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T05:35:00+00:00",
+  "url": "https://news.example/35"
+ },
+ {
+  "title": "Fed's Logan opposes further cuts, cites inflation risks",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T06:12:00+00:00",
+  "url": "https://news.example/36"
+ },
+ {
+  "title": "Fed keeps rates unchanged; dot plot shows fewer cuts",
+  "source": "WSJ",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T06:49:00+00:00",
+  "url": "https://news.example/37"
+ },
+ {
+  "title": "Treasury yields climb as Fed officials push back on rate cuts",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T07:26:00+00:00",
+  "url": "https://news.example/38"
+ },
+ {
+  "title": "Fed's Daly: policy is in a good place, no rush to move",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T08:03:00+00:00",
+  "url": "https://news.example/39"
+ },
+ {
+  "title": "ECB's Lane says inflation outlook supports gradual easing",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-03T08:40:00+00:00",
+  "url": "https://news.example/40"
+ },
+ {
+  "title": "ECB rate decision: deposit facility rate held at 2%",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-03T09:17:00+00:00",
+  "url": "https://news.example/41"
+ },
+ {
+  "title": "ECB's Nagel: rate cuts should not be rushed",
+  "source": "Bloomberg",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-03T09:54:00+00:00",
+  "url": "https://news.example/42"
+ },
+ {
+  "title": "BoE's Pill says rate cuts must be cautious",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-03T10:31:00+00:00",
+  "url": "https://news.example/43"
+ },
+ {
+  "title": "Bank of England signals pause after surprise inflation jump",
+  "source": "Guardian",
+  "category": "central_bank",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-03T11:08:00+00:00",
+  "url": "https://news.example/44"
+ },
+ {
+  "title": "BoJ Governor Ueda says yen moves have big effect on prices",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T11:45:00+00:00",
+  "url": "https://news.example/45"
+ },
+ {
+  "title": "Fed's Barr: bank capital rules to be revisited",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T12:22:00+00:00",
+  "url": "https://news.example/46"
+ },
+ {
+  "title": "Powell: Fed will act as appropriate to sustain expansion",
+  "source": "AP",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T12:59:00+00:00",
+  "url": "https://news.example/47"
+ },
+ {
+  "title": "ECB delivers quarter-point cut, signals more to come",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-03T13:36:00+00:00",
+  "url": "https://news.example/48"
+ },
+ {
+  "title": "Bank of Japan leaves policy steady amid market turbulence",
+  "source": "Reuters",
+  "category": "central_bank",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-03T14:13:00+00:00",
+  "url": "https://news.example/49"
+ },
+ {
+  "title": "US CPI rises 0.4% in November, hotter than expected",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T14:50:00+00:00",
+  "url": "https://news.example/50"
+ },
+ {
+  "title": "US consumer prices increase 3.2% year on year",
+  "source": "AP",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T15:27:00+00:00",
+  "url": "https://news.example/51"
+ },
+ {
+  "title": "Core CPI jumps to 3.6%, highest in eight months",
+  "source": "Bloomberg",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T16:04:00+00:00",
+  "url": "https://news.example/52"
+ },
+ {
+  "title": "US inflation cools to 2.7%, lower than expected",
+  "source": "CNBC",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T16:41:00+00:00",
+  "url": "https://news.example/53"
+ },
+ {
+  "title": "Nonfarm payrolls rise by 256,000, crushing forecasts",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T17:18:00+00:00",
+  "url": "https://news.example/54"
+ },
+ {
+  "title": "US jobs report: employers add 143,000 jobs, unemployment at 4.0%",
+  "source": "AP",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T17:55:00+00:00",
+  "url": "https://news.example/55"
+ },
+ {
+  "title": "US unemployment rate unexpectedly rises to 4.3%",
+  "source": "WSJ",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T18:32:00+00:00",
+  "url": "https://news.example/56"
+ },
+ {
+  "title": "US payrolls miss estimates as hiring slows sharply",
+  "source": "Bloomberg",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T19:09:00+00:00",
+  "url": "https://news.example/57"
+ },
+ {
+  "title": "US GDP grows 3.1% annualised in third quarter",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T19:46:00+00:00",
+  "url": "https://news.example/58"
+ },
+ {
+  "title": "US economy contracts 0.3% in first quarter on import surge",
+  "source": "CNBC",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T20:23:00+00:00",
+  "url": "https://news.example/59"
+ },
+ {
+  "title": "US weekly jobless claims fall to 215,000",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T21:00:00+00:00",
+  "url": "https://news.example/60"
+ },
+ {
+  "title": "Initial jobless claims jump to highest since 2023",
+  "source": "MarketWatch",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T21:37:00+00:00",
+  "url": "https://news.example/61"
+ },
+ {
+  "title": "US retail sales climb 0.7% in October",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T22:14:00+00:00",
+  "url": "https://news.example/62"
+ },
+ {
+  "title": "US retail sales fall unexpectedly as consumers pull back",
+  "source": "Bloomberg",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T22:51:00+00:00",
+  "url": "https://news.example/63"
+ },
+ {
+  "title": "ISM manufacturing PMI drops to 46.9, contraction deepens",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-03T23:28:00+00:00",
+  "url": "https://news.example/64"
+ },
+ {
+  "title": "US services PMI beats forecasts at 54.1",
+  "source": "CNBC",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T00:05:00+00:00",
+  "url": "https://news.example/65"
+ },
+ {
+  "title": "US PPI rises 0.5%, pointing to sticky inflation",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T00:42:00+00:00",
+  "url": "https://news.example/66"
+ },
+ {
+  "title": "US core PCE inflation steady at 2.8%",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T01:19:00+00:00",
+  "url": "https://news.example/67"
+ },
+ {
+  "title": "US consumer confidence slumps to 12-year low",
+  "source": "AP",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T01:56:00+00:00",
+  "url": "https://news.example/68"
+ },
+ {
+  "title": "US housing starts plunge 9.8% in May",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T02:33:00+00:00",
+  "url": "https://news.example/69"
+ },
+ {
+  "title": "US durable goods orders surge on aircraft demand",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T03:10:00+00:00",
+  "url": "https://news.example/70"
+ },
+ {
+  "title": "US trade deficit widens to record $131 billion",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T03:47:00+00:00",
+  "url": "https://news.example/71"
+ },
+ {
+  "title": "Euro zone inflation rises to 2.4% in November",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T04:24:00+00:00",
+  "url": "https://news.example/72"
+ },
+ {
+  "title": "Euro area GDP grows 0.2% in third quarter",
+  "source": "Eurostat",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T05:01:00+00:00",
+  "url": "https://news.example/73"
+ },
+ {
+  "title": "German inflation unexpectedly accelerates to 2.6%",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T05:38:00+00:00",
+  "url": "https://news.example/74"
+ },
+ {
+  "title": "German manufacturing PMI falls to 42.5, contraction deepens",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T06:15:00+00:00",
+  "url": "https://news.example/75"
+ },
+ {
+  "title": "Euro zone unemployment holds at record low 6.3%",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T06:52:00+00:00",
+  "url": "https://news.example/76"
+ },
+ {
+  "title": "German Ifo business climate improves in December",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T07:29:00+00:00",
+  "url": "https://news.example/77"
+ },
+ {
+  "title": "Euro zone retail sales drop more than expected",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T08:06:00+00:00",
+  "url": "https://news.example/78"
+ },
+ {
+  "title": "French inflation slows to 1.3% in October",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T08:43:00+00:00",
+  "url": "https://news.example/79"
+ },
+ {
+  "title": "UK inflation jumps to 3.8%, highest in 18 months",
+  "source": "BBC",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T09:20:00+00:00",
+  "url": "https://news.example/80"
+ },
+ {
+  "title": "UK CPI falls to 2.3% as energy prices drop",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T09:57:00+00:00",
+  "url": "https://news.example/81"
+ },
+ {
+  "title": "UK GDP shrinks 0.1% in October",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T10:34:00+00:00",
+  "url": "https://news.example/82"
+ },
+ {
+  "title": "UK unemployment rises to 4.8%, wage growth slows",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T11:11:00+00:00",
+  "url": "https://news.example/83"
+ },
+ {
+  "title": "UK retail sales surge 1.5% in November",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T11:48:00+00:00",
+  "url": "https://news.example/84"
+ },
+ {
+  "title": "UK services PMI beats expectations at 52.8",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T12:25:00+00:00",
+  "url": "https://news.example/85"
+ },
+ {
+  "title": "British wage growth accelerates to 5.9%",
+  "source": "FT",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T13:02:00+00:00",
+  "url": "https://news.example/86"
+ },
+ {
+  "title": "Japan core inflation rises to 3.0%",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-04T13:39:00+00:00",
+  "url": "https://news.example/87"
+ },
+ {
+  "title": "Japan GDP contracts 1.8% annualised in third quarter",
+  "source": "Nikkei",
+  "category": "macro_data",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-04T14:16:00+00:00",
+  "url": "https://news.example/88"
+ },
+ {
+  "title": "Tokyo CPI accelerates, adding pressure for BOJ hike",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-04T14:53:00+00:00",
+  "url": "https://news.example/89"
+ },
+ {
+  "title": "Japan wage growth hits 33-year high",
+  "source": "Kyodo",
+  "category": "macro_data",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-04T15:30:00+00:00",
+  "url": "https://news.example/90"
+ },
+ {
+  "title": "Japan's exports fall for third month",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-04T16:07:00+00:00",
+  "url": "https://news.example/91"
+ },
+ {
+  "title": "US CPI preview: economists expect 0.3% monthly rise",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T16:44:00+00:00",
+  "url": "https://news.example/92"
+ },
+ {
+  "title": "US JOLTS job openings drop to 7.1 million",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T17:21:00+00:00",
+  "url": "https://news.example/93"
+ },
+ {
+  "title": "US ADP private payrolls rise 155,000, beating estimates",
+  "source": "CNBC",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T17:58:00+00:00",
+  "url": "https://news.example/94"
+ },
+ {
+  "title": "US import prices fall 0.3% in October",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T18:35:00+00:00",
+  "url": "https://news.example/95"
+ },
+ {
+  "title": "Euro zone PMI surprises to upside, services rebound",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-04T19:12:00+00:00",
+  "url": "https://news.example/96"
+ },
+ {
+  "title": "UK inflation unexpectedly cools to 2.0%",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-04T19:49:00+00:00",
+  "url": "https://news.example/97"
+ },
+ {
+  "title": "US industrial production rises 0.4%",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T20:26:00+00:00",
+  "url": "https://news.example/98"
+ },
+ {
+  "title": "US Michigan consumer sentiment falls to 51.0",
+  "source": "Reuters",
+  "category": "macro_data",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T21:03:00+00:00",
+  "url": "https://news.example/99"
+ },
+ {
+  "title": "Missile strike hits oil facility in the Gulf, crude jumps 6%",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL",
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T21:40:00+00:00",
+  "url": "https://news.example/100"
+ },
+ {
+  "title": "Gold surges to record as Middle East conflict escalates",
+  "source": "Bloomberg",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T22:17:00+00:00",
+  "url": "https://news.example/101"
+ },
+ {
+  "title": "Russia launches massive drone attack on Ukraine's energy grid",
+  "source": "AP",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-04T22:54:00+00:00",
+  "url": "https://news.example/102"
+ },
+ {
+  "title": "US imposes new sanctions on Iranian oil exports",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-04T23:31:00+00:00",
+  "url": "https://news.example/103"
+ },
+ {
+  "title": "Ceasefire agreed in Gaza, oil prices slip",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T00:08:00+00:00",
+  "url": "https://news.example/104"
+ },
+ {
+  "title": "China holds military drills around Taiwan",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T00:45:00+00:00",
+  "url": "https://news.example/105"
+ },
+ {
+  "title": "Trump announces 25% tariffs on Mexican and Canadian imports",
+  "source": "CNBC",
+  "category": "geopolitics",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T01:22:00+00:00",
+  "url": "https://news.example/106"
+ },
+ {
+  "title": "Israel strikes targets in Iran; gold and oil climb",
+  "source": "Bloomberg",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD",
+   "USOIL"
+  ],
+  "published": "2026-11-05T01:59:00+00:00",
+  "url": "https://news.example/107"
+ },
+ {
+  "title": "North Korea fires ballistic missile toward Sea of Japan",
+  "source": "Yonhap",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T02:36:00+00:00",
+  "url": "https://news.example/108"
+ },
+ {
+  "title": "Houthi attacks on Red Sea shipping disrupt oil tankers",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T03:13:00+00:00",
+  "url": "https://news.example/109"
+ },
+ {
+  "title": "EU agrees 16th package of sanctions against Russia",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-05T03:50:00+00:00",
+  "url": "https://news.example/110"
+ },
+ {
+  "title": "Troops mass on border as invasion fears grow",
+  "source": "BBC",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T04:27:00+00:00",
+  "url": "https://news.example/111"
+ },
+ {
+  "title": "US and China agree to pause tariff escalation",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T05:04:00+00:00",
+  "url": "https://news.example/112"
+ },
+ {
+  "title": "Peace talks collapse, fighting resumes in eastern Ukraine",
+  "source": "AP",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T05:41:00+00:00",
+  "url": "https://news.example/113"
+ },
+ {
+  "title": "Saudi Arabia and Russia extend oil output cuts, OPEC+ says",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T06:18:00+00:00",
+  "url": "https://news.example/114"
+ },
+ {
+  "title": "Military coup in West African state; gold miners halt operations",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T06:55:00+00:00",
+  "url": "https://news.example/115"
+ },
+ {
+  "title": "Nuclear talks with Iran stall, oil rises",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T07:32:00+00:00",
+  "url": "https://news.example/116"
+ },
+ {
+  "title": "Terror attack in European capital rattles markets",
+  "source": "AFP",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T08:09:00+00:00",
+  "url": "https://news.example/117"
+ },
+ {
+  "title": "US Navy blockade of strait raises supply fears",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T08:46:00+00:00",
+  "url": "https://news.example/118"
+ },
+ {
+  "title": "Tariff war fears send Wall Street sharply lower",
+  "source": "CNBC",
+  "category": "geopolitics",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T09:23:00+00:00",
+  "url": "https://news.example/119"
+ },
+ {
+  "title": "Ukraine strikes Russian refinery with long-range drones",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T10:00:00+00:00",
+  "url": "https://news.example/120"
+ },
+ {
+  "title": "Geopolitical tensions push gold above $2,500",
+  "source": "Kitco",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T10:37:00+00:00",
+  "url": "https://news.example/121"
+ },
+ {
+  "title": "Truce holds in Lebanon as talks progress",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T11:14:00+00:00",
+  "url": "https://news.example/122"
+ },
+ {
+  "title": "New US sanctions target Chinese chip makers",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T11:51:00+00:00",
+  "url": "https://news.example/123"
+ },
+ {
+  "title": "Airstrikes intensify, safe-haven demand lifts gold",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T12:28:00+00:00",
+  "url": "https://news.example/124"
+ },
+ {
+  "title": "Venezuela tensions escalate, oil climbs 3%",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T13:05:00+00:00",
+  "url": "https://news.example/125"
+ },
+ {
+  "title": "Military conflict fears weigh on Asian markets",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T13:42:00+00:00",
+  "url": "https://news.example/126"
+ },
+ {
+  "title": "Pakistan and India exchange fire across border",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T14:19:00+00:00",
+  "url": "https://news.example/127"
+ },
+ {
+  "title": "Tariffs on European cars announced by White House",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-05T14:56:00+00:00",
+  "url": "https://news.example/128"
+ },
+ {
+  "title": "Gold slips as ceasefire hopes reduce haven demand",
+  "source": "Reuters",
+  "category": "geopolitics",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-05T15:33:00+00:00",
+  "url": "https://news.example/129"
+ },
+ {
+  "title": "Apple beats earnings estimates on strong iPhone sales",
+  "source": "CNBC",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T16:10:00+00:00",
+  "url": "https://news.example/130"
+ },
+ {
+  "title": "Nvidia revenue doubles as AI demand soars",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T16:47:00+00:00",
+  "url": "https://news.example/131"
+ },
+ {
+  "title": "Boeing shares fall after delivery delays",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T17:24:00+00:00",
+  "url": "https://news.example/132"
+ },
+ {
+  "title": "Microsoft raises full-year guidance",
+  "source": "Bloomberg",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T18:01:00+00:00",
+  "url": "https://news.example/133"
+ },
+ {
+  "title": "Tesla quarterly profit misses forecasts",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T18:38:00+00:00",
+  "url": "https://news.example/134"
+ },
+ {
+  "title": "Exxon agrees $60 billion acquisition of shale producer",
+  "source": "WSJ",
+  "category": "company",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-05T19:15:00+00:00",
+  "url": "https://news.example/135"
+ },
+ {
+  "title": "JPMorgan earnings top expectations on trading boost",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T19:52:00+00:00",
+  "url": "https://news.example/136"
+ },
+ {
+  "title": "Disney names new CEO",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T20:29:00+00:00",
+  "url": "https://news.example/137"
+ },
+ {
+  "title": "Amazon shares jump after cloud revenue beat",
+  "source": "CNBC",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T21:06:00+00:00",
+  "url": "https://news.example/138"
+ },
+ {
+  "title": "Chip maker announces merger with rival",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T21:43:00+00:00",
+  "url": "https://news.example/139"
+ },
+ {
+  "title": "Intel cuts 15% of workforce, shares slide",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T22:20:00+00:00",
+  "url": "https://news.example/140"
+ },
+ {
+  "title": "Walmart lifts profit outlook",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T22:57:00+00:00",
+  "url": "https://news.example/141"
+ },
+ {
+  "title": "Arm IPO prices at top of range",
+  "source": "Bloomberg",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-05T23:34:00+00:00",
+  "url": "https://news.example/142"
+ },
+ {
+  "title": "Goldman Sachs profit rises 20%",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T00:11:00+00:00",
+  "url": "https://news.example/143"
+ },
+ {
+  "title": "Shell quarterly profit falls on weaker refining margins",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-06T00:48:00+00:00",
+  "url": "https://news.example/144"
+ },
+ {
+  "title": "Meta shares tumble on spending plans",
+  "source": "CNBC",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T01:25:00+00:00",
+  "url": "https://news.example/145"
+ },
+ {
+  "title": "Caterpillar earnings beat as infrastructure demand holds",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T02:02:00+00:00",
+  "url": "https://news.example/146"
+ },
+ {
+  "title": "UnitedHealth CEO steps down",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T02:39:00+00:00",
+  "url": "https://news.example/147"
+ },
+ {
+  "title": "Coca-Cola revenue rises on price increases",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T03:16:00+00:00",
+  "url": "https://news.example/148"
+ },
+ {
+  "title": "Barrick Gold quarterly output falls",
+  "source": "Reuters",
+  "category": "company",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T03:53:00+00:00",
+  "url": "https://news.example/149"
+ },
+ {
+  "title": "Dow closes at record high as tech rallies",
+  "source": "CNBC",
+  "category": "other",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T04:30:00+00:00",
+  "url": "https://news.example/150"
+ },
+ {
+  "title": "Oil prices steady ahead of inventory data",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-06T05:07:00+00:00",
+  "url": "https://news.example/151"
+ },
+ {
+  "title": "Gold edges lower as dollar firms",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T05:44:00+00:00",
+  "url": "https://news.example/152"
+ },
+ {
+  "title": "Dollar index climbs to two-month high",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T06:21:00+00:00",
+  "url": "https://news.example/153"
+ },
+ {
+  "title": "Yen weakens past 155 per dollar",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-06T06:58:00+00:00",
+  "url": "https://news.example/154"
+ },
+ {
+  "title": "Sterling hits one-year high against the dollar",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-06T07:35:00+00:00",
+  "url": "https://news.example/155"
+ },
+ {
+  "title": "Euro slides to lowest since 2022",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-06T08:12:00+00:00",
+  "url": "https://news.example/156"
+ },
+ {
+  "title": "US crude inventories fall by 4 million barrels",
+  "source": "EIA",
+  "category": "other",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-06T08:49:00+00:00",
+  "url": "https://news.example/157"
+ },
+ {
+  "title": "Wall Street ends mixed in thin holiday trade",
+  "source": "AP",
+  "category": "other",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T09:26:00+00:00",
+  "url": "https://news.example/158"
+ },
+ {
+  "title": "Silver outperforms gold on industrial demand",
+  "source": "Kitco",
+  "category": "other",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T10:03:00+00:00",
+  "url": "https://news.example/159"
+ },
+ {
+  "title": "Japan's finance minister warns on rapid yen moves",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "USDJPY"
+  ],
+  "published": "2026-11-06T10:40:00+00:00",
+  "url": "https://news.example/160"
+ },
+ {
+  "title": "Hurricane threatens Gulf of Mexico oil platforms",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-06T11:17:00+00:00",
+  "url": "https://news.example/161"
+ },
+ {
+  "title": "US Treasury auction draws weak demand",
+  "source": "Bloomberg",
+  "category": "other",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T11:54:00+00:00",
+  "url": "https://news.example/162"
+ },
+ {
+  "title": "Dow futures slip ahead of big tech earnings week",
+  "source": "CNBC",
+  "category": "other",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T12:31:00+00:00",
+  "url": "https://news.example/163"
+ },
+ {
+  "title": "Gold demand from central banks stays strong, WGC says",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T13:08:00+00:00",
+  "url": "https://news.example/164"
+ },
+ {
+  "title": "Pound falls as UK budget worries mount",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "GBPUSD"
+  ],
+  "published": "2026-11-06T13:45:00+00:00",
+  "url": "https://news.example/165"
+ },
+ {
+  "title": "Brent crude rebounds after three-day slide",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "USOIL"
+  ],
+  "published": "2026-11-06T14:22:00+00:00",
+  "url": "https://news.example/166"
+ },
+ {
+  "title": "Euro steadies as traders await data",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "EURUSD"
+  ],
+  "published": "2026-11-06T14:59:00+00:00",
+  "url": "https://news.example/167"
+ },
+ {
+  "title": "US stocks rally on soft landing hopes",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "US30"
+  ],
+  "published": "2026-11-06T15:36:00+00:00",
+  "url": "https://news.example/168"
+ },
+ {
+  "title": "Dollar slips as Treasury yields ease",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "XAUUSD"
+  ],
+  "published": "2026-11-06T16:13:00+00:00",
+  "url": "https://news.example/169"
+ },
+ {
+  "title": "Asian shares mixed in quiet trading",
+  "source": "AP",
+  "category": "other",
+  "assets": [],
+  "published": "2026-11-06T16:50:00+00:00",
+  "url": "https://news.example/170"
+ },
+ {
+  "title": "Copper hits record on supply worries",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [],
+  "published": "2026-11-06T17:27:00+00:00",
+  "url": "https://news.example/171"
+ },
+ {
+  "title": "Weather forecast: cold snap to lift natural gas demand",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [],
+  "published": "2026-11-06T18:04:00+00:00",
+  "url": "https://news.example/172"
+ },
+ {
+  "title": "Football club agrees record transfer fee",
+  "source": "BBC",
+  "category": "other",
+  "assets": [],
+  "published": "2026-11-06T18:41:00+00:00",
+  "url": "https://news.example/173"
+ },
+ {
+  "title": "New smartphone launch draws long queues",
+  "source": "AP",
+  "category": "other",
+  "assets": [],
+  "published": "2026-11-06T19:18:00+00:00",
+  "url": "https://news.example/174"
+ },
+ {
+  "title": "Crypto exchange hacked, $1.4 billion in ether stolen",
+  "source": "CoinDesk",
+  "category": "crypto_hack",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T19:55:00+00:00",
+  "url": "https://news.example/175"
+ },
+ {
+  "title": "DeFi protocol exploit drains $120 million",
+  "source": "The Block",
+  "category": "crypto_hack",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T20:32:00+00:00",
+  "url": "https://news.example/176"
+ },
+ {
+  "title": "Hackers steal $40 million from bitcoin bridge",
+  "source": "Decrypt",
+  "category": "crypto_hack",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T21:09:00+00:00",
+  "url": "https://news.example/177"
+ },
+ {
+  "title": "North Korean hackers behind crypto heist, FBI says",
+  "source": "Reuters",
+  "category": "crypto_hack",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T21:46:00+00:00",
+  "url": "https://news.example/178"
+ },
+ {
+  "title": "Security breach at crypto wallet provider exposes funds",
+  "source": "CoinDesk",
+  "category": "crypto_hack",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T22:23:00+00:00",
+  "url": "https://news.example/179"
+ },
+ {
+  "title": "SEC sues crypto exchange over unregistered securities",
+  "source": "Reuters",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T23:00:00+00:00",
+  "url": "https://news.example/180"
+ },
+ {
+  "title": "Senate passes stablecoin bill, crypto rallies",
+  "source": "Bloomberg",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-06T23:37:00+00:00",
+  "url": "https://news.example/181"
+ },
+ {
+  "title": "China reiterates ban on crypto trading and mining",
+  "source": "Reuters",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T00:14:00+00:00",
+  "url": "https://news.example/182"
+ },
+ {
+  "title": "EU MiCA rules take full effect for crypto firms",
+  "source": "CoinDesk",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T00:51:00+00:00",
+  "url": "https://news.example/183"
+ },
+ {
+  "title": "SEC drops lawsuit against major crypto exchange",
+  "source": "Reuters",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T01:28:00+00:00",
+  "url": "https://news.example/184"
+ },
+ {
+  "title": "UK regulator grants licence to bitcoin custodian",
+  "source": "FT",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T02:05:00+00:00",
+  "url": "https://news.example/185"
+ },
+ {
+  "title": "Crypto crackdown: South Korea tightens exchange rules",
+  "source": "Reuters",
+  "category": "crypto_regulation",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T02:42:00+00:00",
+  "url": "https://news.example/186"
+ },
+ {
+  "title": "SEC approves spot bitcoin ETFs in landmark decision",
+  "source": "Bloomberg",
+  "category": "etf",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T03:19:00+00:00",
+  "url": "https://news.example/187"
+ },
+ {
+  "title": "Bitcoin ETF inflows hit record $1.2 billion in a day",
+  "source": "CoinDesk",
+  "category": "etf",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T03:56:00+00:00",
+  "url": "https://news.example/188"
+ },
+ {
+  "title": "Spot ether ETF approval expected this week",
+  "source": "The Block",
+  "category": "etf",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T04:33:00+00:00",
+  "url": "https://news.example/189"
+ },
+ {
+  "title": "Bitcoin ETFs see outflows for fifth straight day",
+  "source": "Bloomberg",
+  "category": "etf",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T05:10:00+00:00",
+  "url": "https://news.example/190"
+ },
+ {
+  "title": "SEC rejects Solana ETF application",
+  "source": "Reuters",
+  "category": "etf",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T05:47:00+00:00",
+  "url": "https://news.example/191"
+ },
+ {
+  "title": "Gold ETF holdings rise to highest since 2022",
+  "source": "WGC",
+  "category": "etf",
+  "assets": [
+   "XAUUSD"
+  ],
+  "published": "2026-11-07T06:24:00+00:00",
+  "url": "https://news.example/192"
+ },
+ {
+  "title": "Bitcoin tops $100,000 for the first time",
+  "source": "Reuters",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T07:01:00+00:00",
+  "url": "https://news.example/193"
+ },
+ {
+  "title": "Bitcoin falls 8% as liquidations sweep crypto market",
+  "source": "CoinDesk",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T07:38:00+00:00",
+  "url": "https://news.example/194"
+ },
+ {
+  "title": "Ethereum upgrade goes live on mainnet",
+  "source": "Decrypt",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T08:15:00+00:00",
+  "url": "https://news.example/195"
+ },
+ {
+  "title": "Crypto market cap passes $4 trillion",
+  "source": "Bloomberg",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T08:52:00+00:00",
+  "url": "https://news.example/196"
+ },
+ {
+  "title": "Bitcoin miners sell holdings as hash price drops",
+  "source": "The Block",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T09:29:00+00:00",
+  "url": "https://news.example/197"
+ },
+ {
+  "title": "Tether mints $2 billion USDT in a week",
+  "source": "CoinDesk",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T10:06:00+00:00",
+  "url": "https://news.example/198"
+ },
+ {
+  "title": "Bitcoin whale moves $3 billion to exchange",
+  "source": "Whale Alert",
+  "category": "other",
+  "assets": [
+   "BTCUSD"
+  ],
+  "published": "2026-11-07T10:43:00+00:00",
+  "url": "https://news.example/199"
+ }
+]
