@@ -46,6 +46,9 @@ Arr = np.ndarray[Any, np.dtype[np.float64]]
 REGIME_MIN = 30  # ideas a regime bucket needs before its own base rate is used
 
 
+Idx = np.ndarray[Any, np.dtype[np.intp]]  # positions in an array
+
+
 @dataclass(frozen=True)
 class MetaSettings:
     min_events: int = 500
@@ -78,7 +81,7 @@ def signal_breakeven(target_r: float, cost_r: float, fallback: float) -> float:
     return fallback
 
 
-def purged_folds(t_in: Arr, t_out: Arr, k: int, embargo: float) -> list[tuple[Arr, Arr]]:
+def purged_folds(t_in: Arr, t_out: Arr, k: int, embargo: float) -> list[tuple[Idx, Idx]]:
     """Walk-forward folds over ideas sorted by entry time: fold i tests chunk i and trains on earlier ideas whose
     exit came more than ``embargo`` before the test chunk starts (purged + embargoed)."""
     order = np.argsort(t_in, kind="stable")
