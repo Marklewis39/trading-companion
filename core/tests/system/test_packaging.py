@@ -350,3 +350,14 @@ def test_packaged_builds_use_the_code_hash_they_were_built_with(
         monkeypatch.undo()
         version.build_info.cache_clear()
         code_version.cache_clear()
+
+
+def test_windows_are_created_only_in_async_commands() -> None:
+    """Tauri on Windows freezes when a synchronous command creates a window (the dashboard did, in 0.1.0)."""
+    src = (Path(__file__).resolve().parents[3] / "desktop" / "src-tauri" / "src" / "lib.rs").read_text(
+        "utf-8"
+    )
+    makers = [
+        c for c in src.split("#[tauri::command]")[1:] if "WebviewWindowBuilder::new" in c.split("\n}\n")[0]
+    ]
+    assert makers and all(c.lstrip().startswith("async fn") for c in makers)

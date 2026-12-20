@@ -33,7 +33,7 @@ export function Home({ home, watch, onMarket }: { home: HomeData | null; watch: 
               return (
                 <div key={a.venue} className="account">
                   <div className="watch-top">
-                    <strong>{a.venue === "paper" ? "Paper account" : "Real account"}</strong>
+                    <strong>{a.venue === "paper" ? "Paper account" : "Platform account"}</strong>
                     <span className="muted small">{a.open_positions === 1 ? "1 open trade" : `${a.open_positions} open trades`}</span>
                   </div>
                   <div className="account-row">

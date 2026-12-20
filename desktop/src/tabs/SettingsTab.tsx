@@ -129,7 +129,7 @@ export function SettingsTab({ onChanged }: { onChanged: () => void }) {
       <section className="card stack-s" aria-label="Accounts">
         <h2>Accounts</h2>
         {Object.entries(accounts).map(([venue, a]) => (
-          <Row key={venue} label={venue === "paper" ? "Paper (practice)" : "Real account"}>
+          <Row key={venue} label={venue === "paper" ? "Paper (practice)" : "Platform account"}>
             {money(a.equity, a.currency)}
           </Row>
         ))}

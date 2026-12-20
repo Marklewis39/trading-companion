@@ -273,8 +273,9 @@ fn restart_core(app: AppHandle) {
 
 /// T22: open the full dashboard window, or bring it forward if it is already open. Only ever called when the user
 /// presses "Open full app", so taking focus here is what they asked for.
+/// Must stay ``async``: creating a window in a synchronous command freezes the whole app on Windows.
 #[tauri::command]
-fn open_dashboard(app: AppHandle) -> Result<(), String> {
+async fn open_dashboard(app: AppHandle) -> Result<(), String> {
     if let Some(win) = app.get_webview_window("dashboard") {
         let _ = win.unminimize();
         win.show().map_err(|e| e.to_string())?;
