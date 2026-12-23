@@ -460,7 +460,7 @@ class RiskManager:
             warnings.append("This trade may be held over a weekend, when prices can jump past your stop")
         if st.consecutive_losses >= s.step_down_after_losses:
             warnings.append(
-                f"Risk halved to {_pct(r)} after {st.consecutive_losses} losses in a row (back to normal after a win or tomorrow)"
+                f"Risk halved to {_pct(r)} after {st.consecutive_losses} losses in a row (back to normal after a win)"
             )
         if acct.is_cent:
             warnings.append(

@@ -11,6 +11,7 @@ from app.api.dashboard import pip_size, surprise_text, ticket
 from app.domain import AssetClass, Side, SymbolSpec
 from app.news.events import EconomicEvent, Impact
 
+from ..coach.test_coach import trade
 from .test_panel import GOLD, TUESDAY, P
 
 
@@ -20,6 +21,23 @@ def test_home_cards(panel: P) -> None:
     assert a["venue"] == "paper" and Decimal(a["equity"]) > 0 and a["today_pnl"] == "0.00"
     assert a["loss_used"] == 0 and Decimal(a["loss_limit"]) == Decimal(a["equity"]) * Decimal("0.03")
     assert h["mode"] == "paper" and h["kill_switch"] is False and h["risk_per_trade"] == 0.005
+
+
+def test_recovery_sizing_is_suggested_and_the_user_decides(panel: P) -> None:
+    assert panel.get("/v1/home")["accounts"][0]["recovery"] is None
+    assert panel.post("/v1/planner/run", GOLD).json()["recovery"] is None
+    journal = panel.core.journal
+    for i in range(2):
+        journal.record_trade(trade(i, -10, tags={"venue": "live"}))
+    assert panel.get("/v1/home")["accounts"][0]["recovery"] is None  # another account's losses
+    for i in range(2, 4):
+        journal.record_trade(trade(i, -10, tags={"venue": "paper"}))
+    assert panel.get("/v1/home")["accounts"][0]["recovery"]["to_recover"] == "20.00"
+    full = panel.post("/v1/planner/run", GOLD).json()
+    assert full["recovery"]["max_risk"] == "12.50"  # half of 0.5% of 5000
+    assert Decimal(full["risk_money"]) > Decimal("12.50")  # only a suggestion: the plan itself is unchanged
+    half = panel.post("/v1/planner/run", GOLD | {"max_risk": "12.50"}).json()
+    assert half["recovery"] is None and Decimal(half["risk_money"]) <= Decimal("12.50")
 
 
 def test_chart_with_overlays_markers_and_a_plain_read(panel: P) -> None:

@@ -26,6 +26,7 @@ from app.coach import (
     make_debrief,
 )
 from app.coach.content import parse_lesson
+from app.coach.recovery import recovery
 from app.domain import Side
 from app.journal.trades import SignalRecord, TradeJournal, TradeRecord
 
@@ -243,3 +244,32 @@ def test_paper_challenges() -> None:
         st.start("double-or-nothing", T0)
     assert all("risk" not in x.title.lower() or "1%" in x.rules for x in CHALLENGES)
     assert not re.search(r"reward|prize|bonus", " ".join(x.rules for x in CHALLENGES), re.IGNORECASE)
+
+
+# ---------------------------------------------------------------- recovery sizing
+
+
+@pytest.mark.parametrize(
+    ("nets", "losses", "to_recover"),
+    [
+        ([], 0, None),
+        ([30, -10], 0, None),  # one loss is not a run
+        ([-10, 5, -10], 0, None),  # nor are two losses with a win between them
+        ([30, -10, -10], 2, "20"),
+        ([30, -10, 0, -10], 2, "20"),  # break-even does not end the run
+        ([30, -10, -10, 15], 2, "5"),  # a win that has not earned it all back
+        ([30, -10, -10, 20], 0, None),  # recovered: back to normal
+        ([-10, -10, 5, -10, -10, -10], 3, "45"),  # a second run before recovery: from the first starting point
+        ([-10, -10, 25, -5, -5], 2, "10"),  # a new run after recovery starts afresh
+    ],
+)
+def test_recovery_sizing_lasts_until_the_loss_is_earned_back(
+    nets: list[float], losses: int, to_recover: str | None
+) -> None:
+    r = recovery([trade(i, n) for i, n in enumerate(nets)][::-1], Decimal("0.005"))  # any order
+    if to_recover is None:
+        assert r is None
+        return
+    assert r is not None and (r.losses, r.to_recover, r.advised) == (losses, Decimal(to_recover), Decimal("0.0025"))
+    text = r.to_dict("USD")["text"]
+    assert "0.25% per trade instead of 0.5%" in text and not banned_phrases(text)

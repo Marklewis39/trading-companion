@@ -39,9 +39,10 @@ export function PlanTab({ form, setForm, onSent, autoRun, simulateOnly = false }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [usedRisk, setUsedRisk] = useState<string | undefined>(); // the half risk the user accepted for this plan
   const { plain, skill } = useLearn();
 
-  const run = async (f: PlanForm = form) => {
+  const run = async (f: PlanForm = form, maxRisk?: string) => {
     const bad = formError(f);
     if (bad) return setError(bad);
     setBusy(true);
@@ -56,9 +57,11 @@ export function PlanTab({ form, setForm, onSent, autoRun, simulateOnly = false }
           direction: f.direction,
           ...(f.stop ? { stop: f.stop } : {}),
           ...(f.target ? { target: f.target } : {}),
+          ...(maxRisk ? { max_risk: maxRisk } : {}),
         },
       });
       setPlan(p);
+      setUsedRisk(maxRisk);
     } catch (e) {
       setPlan(null);
       setError(e instanceof ApiError ? e.message : "The core is not reachable");
@@ -103,7 +106,7 @@ export function PlanTab({ form, setForm, onSent, autoRun, simulateOnly = false }
     }
     if (s.direction === "buy" || s.direction === "sell" || s.direction === "auto") f.direction = s.direction;
     setForm(f);
-    void run(f);
+    void run(f, usedRisk);
   };
 
   const set = (k: keyof PlanForm) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value } as PlanForm);
@@ -178,6 +181,15 @@ export function PlanTab({ form, setForm, onSent, autoRun, simulateOnly = false }
             </div>
             <VerdictBadge verdict={plan.verdict} />
           </div>
+
+          {plan.recovery && (
+            <div className="note stack-s small">
+              <span>{plan.recovery.text}</span>
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void run(form, plan.recovery?.max_risk)}>
+                Plan with half risk ({money(plan.recovery.max_risk, plan.currency)})
+              </button>
+            </div>
+          )}
 
           {plan.side && plan.verdict !== "blocked" && (
             <>

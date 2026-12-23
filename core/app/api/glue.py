@@ -17,6 +17,7 @@ from app.analysis.chart_reading import Settings as ChartSettings
 from app.analysis.mtf import STACKS, MTFContext, stack_for
 from app.analysis.mtf import build as build_mtf
 from app.bridges.overlay import OverlayWriter, payload
+from app.coach.recovery import LOOKBACK_DAYS, Recovery, recovery
 from app.connectors.base import Connector
 from app.connectors.errors import ConnectorError, MarketClosed
 from app.connectors.paper import LivePaperBroker
@@ -611,6 +612,14 @@ class PlanService:
 
     # ------------------------------------------------------------ planning
 
+    def recovery_advice(self, venue: str) -> Recovery | None:
+        """Suggested half risk after a losing run on this account (advice only: nothing is changed or blocked)."""
+        if self.engine.journal is None:
+            return None
+        trades = self.engine.journal.trades(self.clock() - timedelta(days=LOOKBACK_DAYS))
+        return recovery([t for t in trades if t.tags.get("venue", "paper") == venue],
+                        self.engine.risk.settings.risk_per_trade)  # fmt: skip
+
     async def plan(self, req: TradePlanRequest, paper: bool | None = None) -> dict[str, Any]:
         conn, is_paper = self.conn(paper)
         symbol = await self.resolve(conn, req.symbol)
@@ -665,7 +674,11 @@ class PlanService:
                     zones=chart.overlay_zones(),
                 )
             )
+        advice = self.recovery_advice("paper" if is_paper else "live")
+        half = None if advice is None else (req.capital * advice.advised).quantize(Decimal("0.01"))
+        follow = advice is not None and half and (req.max_risk is None or req.max_risk > half)
         return plan.model_dump(mode="json") | {
+            "recovery": advice.to_dict(account.currency) | {"max_risk": str(half)} if advice and follow else None,
             "confirmation": confirmation_text(plan, account.currency),
             "currency": account.currency,
             "venue": "paper" if is_paper else "live",

@@ -86,6 +86,18 @@ beforeEach(() => sessionStorage.setItem("tc.token", "t"));
 afterEach(() => (cleanup(), vi.unstubAllGlobals()));
 
 describe("plan tab", () => {
+  it("suggests half risk after a losing run and uses it only when pressed", async () => {
+    const recovery = { text: "You had 2 losses in a row.", losses: 2, to_recover: "20.00", currency: "USD", normal_risk: 0.005, advised_risk: 0.0025, max_risk: "2.50" };
+    const calls = mockFetch({ "/v1/planner/run": { ...PLAN, recovery } });
+    render(<PlanTab form={DEFAULT_FORM} setForm={() => {}} onSent={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /simulate/i }));
+    const half = await screen.findByRole("button", { name: /Plan with half risk/ });
+    expect(calls[0].body).not.toHaveProperty("max_risk");
+    fireEvent.click(half);
+    await waitFor(() => expect(calls.length).toBe(2));
+    expect(calls[1].body).toMatchObject({ max_risk: "2.50" });
+  });
+
   it("simulates, shows odds and money, applies a suggestion, paper-trades", async () => {
     const calls = mockFetch({ "/v1/planner/run": PLAN, "/v1/planner/p1:send": { state: "filled", reasons: [], paper: true } });
     let form = DEFAULT_FORM;

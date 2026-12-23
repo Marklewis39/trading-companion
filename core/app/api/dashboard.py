@@ -65,11 +65,13 @@ async def home(svc: PlanService) -> dict[str, Any]:
         start = a.equity - today  # equity at the start of the day, as far as this app knows
         limit = start * settings.daily_loss_lock if start > 0 else Decimal(0)
         used = float(max(Decimal(0), -today) / limit) if limit > 0 else 0.0
+        advice = svc.recovery_advice(venue)
         accounts.append({"venue": venue, "account": a.account_id, "currency": a.currency,
                          "balance": _f(a.balance), "equity": _f(a.equity), "today_pnl": _f(today),
                          "today_pct": float(today / start) if start > 0 else None, "open_positions": len(positions),
                          "loss_limit": _f(limit), "loss_limit_pct": float(settings.daily_loss_lock),
-                         "loss_used": min(used, 1.0)})  # fmt: skip
+                         "loss_used": min(used, 1.0),
+                         "recovery": advice.to_dict(a.currency) if advice else None})  # fmt: skip
     return {"accounts": accounts, "mode": e.permissions.effective(None).value,
             "kill_switch": e.risk.ledger.state.kill_switch, "risk_per_trade": float(settings.risk_per_trade)}  # fmt: skip
 

@@ -134,6 +134,17 @@ export interface Plan {
   chart?: string[]; // what the chart shows (T10): trend, nearest levels, recent events
   market?: string; // multi-timeframe summary sentence (T11)
   strategies?: StrategyView | null; // what the strategy library says right now (T12)
+  recovery?: (Recovery & { max_risk: string }) | null;
+}
+
+/** Advice after a losing run: smaller trades until the loss is earned back. The user may ignore it. */
+export interface Recovery {
+  text: string;
+  losses: number;
+  to_recover: string;
+  currency: string;
+  normal_risk: number;
+  advised_risk: number;
 }
 
 export interface StrategySignal {
@@ -409,6 +420,7 @@ export interface HomeAccount {
   loss_limit: string;
   loss_limit_pct: number;
   loss_used: number;
+  recovery?: Recovery | null;
 }
 
 export interface HomeData {

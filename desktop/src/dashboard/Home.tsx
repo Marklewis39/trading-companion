@@ -51,6 +51,7 @@ export function Home({ home, watch, onMarket }: { home: HomeData | null; watch: 
                       </div>
                     </div>
                   </div>
+                  {a.recovery && <p className="note small">{a.recovery.text}</p>}
                 </div>
               );
             })}

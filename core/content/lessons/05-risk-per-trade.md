@@ -36,7 +36,10 @@ Losses are also harder to undo than they look: after losing half, you need +100%
 - Default risk is 0.5% of the account per trade (0.25% for beginners). You can change it, but never above the
   hard cap of 2%.
 - Trading stops for the day after a 3% loss, and after two losses in a row there is a short cooldown.
-- After a run of losses the risk per trade is halved automatically.
+- After a run of losses the risk per trade is halved automatically until the next win.
+- The bot also suggests recovery sizing: stay at half risk until the money lost in that run is earned back. This one
+  is advice; you choose. It keeps a bad run small, but it does not improve your odds, and earning the money back
+  takes longer.
 - Increases to risk wait 24 hours; decreases apply at once.
 
 The Goal planner shows the same idea with charts: the same strategy at 1%, 2%, 5% and 10% risk per trade. Bigger
