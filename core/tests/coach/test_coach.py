@@ -259,7 +259,11 @@ def test_paper_challenges() -> None:
         ([30, -10, 0, -10], 2, "20"),  # break-even does not end the run
         ([30, -10, -10, 15], 2, "5"),  # a win that has not earned it all back
         ([30, -10, -10, 20], 0, None),  # recovered: back to normal
-        ([-10, -10, 5, -10, -10, -10], 3, "45"),  # a second run before recovery: from the first starting point
+        (
+            [-10, -10, 5, -10, -10, -10],
+            3,
+            "45",
+        ),  # a second run before recovery: from the first starting point
         ([-10, -10, 25, -5, -5], 2, "10"),  # a new run after recovery starts afresh
     ],
 )
@@ -270,6 +274,10 @@ def test_recovery_sizing_lasts_until_the_loss_is_earned_back(
     if to_recover is None:
         assert r is None
         return
-    assert r is not None and (r.losses, r.to_recover, r.advised) == (losses, Decimal(to_recover), Decimal("0.0025"))
+    assert r is not None and (r.losses, r.to_recover, r.advised) == (
+        losses,
+        Decimal(to_recover),
+        Decimal("0.0025"),
+    )
     text = r.to_dict("USD")["text"]
     assert "0.25% per trade instead of 0.5%" in text and not banned_phrases(text)

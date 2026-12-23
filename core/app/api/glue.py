@@ -678,7 +678,9 @@ class PlanService:
         half = None if advice is None else (req.capital * advice.advised).quantize(Decimal("0.01"))
         follow = advice is not None and half and (req.max_risk is None or req.max_risk > half)
         return plan.model_dump(mode="json") | {
-            "recovery": advice.to_dict(account.currency) | {"max_risk": str(half)} if advice and follow else None,
+            "recovery": advice.to_dict(account.currency) | {"max_risk": str(half)}
+            if advice and follow
+            else None,
             "confirmation": confirmation_text(plan, account.currency),
             "currency": account.currency,
             "venue": "paper" if is_paper else "live",
