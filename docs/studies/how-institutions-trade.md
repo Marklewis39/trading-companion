@@ -50,3 +50,51 @@ Both new strategies were **not approved** and can only paper-trade.
 - S2 then went through the validation lab on yen (daily, 15 years of history, 2026-12-20): not approved. Walk-forward
   return: USDJPY +7.1%, EURJPY +0.1%, both +3.9%. The held-back period (March 2023 to December 2026) lost money in all
   three runs (-0.3%, -0.7%, -0.5%), and none beat the 95th percentile of random entries.
+
+## When banks trade currencies, and what they hold (added 2026-12-23)
+**Result: no new strategy was added.** None of the rules below made a reliable profit after the spread.
+
+### What the research says
+- The dollar tended to rise before the Tokyo, Frankfurt and London fixes and fall afterwards from 1999 to 2019, probably because
+  banks hedge clients' demand for dollars. At the full quoted spread, average returns were negative in most windows
+  ([Krohn, Mueller and Whelan](https://www.bankofcanada.ca/wp-content/uploads/2021/10/swp2021-48.pdf)).
+- Prices partly reverse after the 4 pm London fix, most of all at month-end. After costs this lost money in many pairs
+  ([Evans](https://mpra.ub.uni-muenchen.de/60171/1/MPRA_paper_60171.pdf)).
+- Speculators' positions in the weekly Commitments of Traders (COT) report move with the same week's price but did not predict
+  the next week ([New York Fed, 2004](https://www.newyorkfed.org/medialibrary/media/research/epr/04v10n1/0405klitpdf.pdf)).
+
+### Our test: timing
+Seven dollar pairs on the HFM demo, 15-minute candles, 2022-12-29 to 2026-12-23. Results are the average per trading day in
+hundredths of a percent (bp), using the middle price.
+
+| Rule | Before the spread | After the spread |
+|---|---|---|
+| Buy the dollar 02:00-08:15 New York (before the Frankfurt fix) | +0.8 | -1.0 |
+| Sell the dollar 11:00-16:45 New York (after the London fix) | -0.5 | -2.5 |
+| Buy the dollar 17:15-21:00 New York (before the Tokyo fix) | -1.4 | -5.0 |
+| Trade against the last 15 minutes into the London fix, hold 1 hour, every day | -0.1 | -1.9 |
+| The same, month-end only (48 days) | +2.2 | +0.5, too small and too few days to tell from luck |
+
+Useful for timing any trade: 13:00-16:00 London is the busiest period, with 15-minute ranges of about 11 bp against 4 to 5 bp
+late in the evening. Spreads were about 1.7 bp then and 4.9 bp in the hour from 22:00 London, when the trading day rolls over.
+
+### Our test: COT positions
+Seven currencies and gold, daily prices (from 2003 for EURUSD, from 2011 to 2018 for the others) to December 2026. Each report was
+used a full week after its count date, and periods with delayed reports were left out.
+
+| Rule | After the spread, 1 week | After the spread, 4 weeks |
+|---|---|---|
+| Bet against crowded speculators (top or bottom 10% of 3 years) | +0.1 bp | -8.8 bp |
+| Follow speculators' 4-week change | -0.2 bp | +15.5 bp, but -10.5 bp on held-back data |
+| Follow bank dealers at extremes | +4.7 bp | +10.8 bp |
+| Follow hedge funds' 4-week change | -3.2 bp | +1.4 bp |
+
+- No full-period result was distinguishable from luck (all t-statistics below 1.3; about 3 is a fair bar with this many rules).
+- Following bank dealers looked good on the held-back 30% (+16.6 bp, t 2.3) but not before it (-0.5 bp). Measuring positions
+  against a yearly average of open contracts, to remove the quarterly expiry effect, cut it to +6.0 bp (t 0.7).
+- Speculators' weekly changes barely related to the next week's price in any market (correlations from -0.07 to 0.00).
+
+### Limits
+- Four years of 15-minute data and 48 month-ends are short. Swaps are not included; they would lower most COT results.
+- MT5 records each candle's smallest spread, so real costs are higher than shown, mostly around the daily rollover.
+- COT covers US futures only, a small part of currency trading. It does not show individual banks or their orders.
