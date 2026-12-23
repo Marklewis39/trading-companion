@@ -32,7 +32,7 @@ from app.strategies import (
     run,
 )
 from app.strategies.library.institutional import LateDayMomentum, MultiSpeedTrend
-from app.strategies.library.intraday import OpeningRangeBreakout
+from app.strategies.library.intraday import OpeningRangeBreakout, OpeningRangeGap
 from app.strategies.library.news import PostReleaseContinuation, PostReleaseFade, PreFomcDrift
 from app.strategies.library.price_action import BreakoutRetest, CandleAtLevel, PullbackContinuation
 from app.strategies.library.reversion import BollingerReversion, ConnorsRsi2
@@ -268,6 +268,33 @@ def test_s6_opening_range_breakout_once_a_day_and_out_before_the_close() -> None
     assert e.side == "buy" and e.stop == 99 and e.time == datetime(2026, 1, 13, 15, 15, tzinfo=UTC)
     (x,) = [s for s in res.signals if s.kind == "exit"]
     assert x.time == datetime(2026, 1, 13, 21, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_s6b_needs_a_gap_and_a_second_close_outside_the_range(sign: int) -> None:
+    start = datetime(2026, 1, 13, 14, 30, tzinfo=UTC)  # 09:30 New York
+
+    def day(*after: Row) -> list[Row]:
+        rows = [(100, 101, 99, 100)] * 3 + [(100, 100.8, 99.8, 100.5), *after]
+        rows += [(rows[-1][3],) * 4] * 3
+        rows = [(100, 100.5, 99.5, 100)] * 30 + rows
+        return rows if sign > 0 else [(200 - o, 200 - lo, 200 - h, 200 - c) for o, h, lo, c in rows]
+
+    def go(*after: Row) -> list[Signal]:
+        f = feats(
+            day(*after), Timeframe.M5, start=start - timedelta(minutes=150), asset_class="index", symbol="NAS"
+        )
+        return entries(run(OpeningRangeGap(), f))
+
+    breakout = (100.5, 102.0, 100.4, 101.9)
+    (e,) = go(breakout, (101.9, 102.6, 101.5, 102.4))
+    assert e.side == ("buy" if sign > 0 else "sell")
+    assert (e.stop - 100) * sign == pytest.approx(0.4)  # type: ignore[operator]  # behind the breakout candle
+    assert (e.targets[0] - e.entry) * sign == pytest.approx(2 * 2.0)  # twice the risk
+    assert not go(
+        breakout, (101.9, 102.6, 100.7, 102.4)
+    )  # no gap: it dipped into the candle before the breakout
+    assert not go(breakout, (101.9, 102.0, 100.85, 100.9))  # closed back inside the range
 
 
 def test_s7_carry_nudges_confidence_toward_the_side_that_earns_swap() -> None:

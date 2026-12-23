@@ -10,7 +10,7 @@ from app.strategies.base import Signal, Strategy
 from app.strategies.context import Features
 from app.strategies.ensemble import Recommendation, combine
 from app.strategies.library.institutional import LateDayMomentum, MultiSpeedTrend
-from app.strategies.library.intraday import OpeningRangeBreakout
+from app.strategies.library.intraday import OpeningRangeBreakout, OpeningRangeGap
 from app.strategies.library.news import PostReleaseContinuation, PostReleaseFade, PreFomcDrift
 from app.strategies.library.price_action import BreakoutRetest, CandleAtLevel, PullbackContinuation
 from app.strategies.library.reversion import BollingerReversion, ConnorsRsi2
@@ -23,6 +23,7 @@ log = logging.getLogger(__name__)
 CARDS = Path(__file__).parent / "cards"
 STRATEGIES: tuple[type[Strategy], ...] = (
     TurtleBreakout, TimeSeriesMomentum, MaPullback, ConnorsRsi2, BollingerReversion, OpeningRangeBreakout,
+    OpeningRangeGap,
     CarryTilt, IctSetup, CandleAtLevel, PullbackContinuation, BreakoutRetest, FiveBoxPlan,
     PostReleaseContinuation, PostReleaseFade, PreFomcDrift, MultiSpeedTrend, LateDayMomentum,
 )  # fmt: skip

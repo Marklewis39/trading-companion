@@ -1,8 +1,9 @@
-"""Opening-range breakout (S6)."""
+"""Opening-range breakout (S6) and its stricter version with a gap check (S6b)."""
 
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta
+from typing import ClassVar
 from zoneinfo import ZoneInfo
 
 from app.strategies.base import ANY_REGIME, Param, Rationale, Signal, Strategy
@@ -27,7 +28,7 @@ class OpeningRangeBreakout(Strategy):
     suitable_regimes = ANY_REGIME  # the day's own range decides; costs are the real filter
     expectation = ("One trade a day at most. Costs decide whether it pays: it must pass the T14 test on your own "
                    "broker's spreads before it is trusted.")  # fmt: skip
-    params = (
+    params: ClassVar[tuple[Param, ...]] = (
         Param("range_minutes", 15, 5, 60, help="Length of the opening range"),
         Param("open", "09:30", help="Cash-market open, local exchange time"),
         Param("close", "16:00", help="Cash-market close, local exchange time"),
@@ -67,16 +68,60 @@ class OpeningRangeBreakout(Strategy):
             return []
         if end > o + timedelta(minutes=self.p["last_entry_minutes"]) or end >= close:
             return []
-        hi, lo = r[1], r[2]
+        found = self.breakout(ctx, r[1], r[2])
+        if found:
+            st["traded"] = day
+        return found
+
+    def breakout(self, ctx: StrategyContext, hi: float, lo: float) -> list[Signal]:
         c = ctx.close
         side = 1 if c > hi else (-1 if c < lo else 0)
         if not side:
             return []
-        st["traded"] = day
-        why = Rationale()
-        why.note(f"Opening range ({self.p['range_minutes']} min after {self.p['open']}): "
-                 f"{self.px(ctx, lo)}-{self.px(ctx, hi)}")  # fmt: skip
+        why = self.range_note(ctx, hi, lo)
         why.note(f"Price closed {'above' if side > 0 else 'below'} it")
         stop = lo if side > 0 else hi
         return [self.entry(ctx, side, stop=stop, why=why, confidence=0.45,
                            exit_plan="Stop on the other side of the range; closed before the market shuts.")]  # fmt: skip
+
+    def range_note(self, ctx: StrategyContext, hi: float, lo: float) -> Rationale:
+        why = Rationale()
+        why.note(f"Opening range ({self.p['range_minutes']} min after {self.p['open']}): "
+                 f"{self.px(ctx, lo)}-{self.px(ctx, hi)}")  # fmt: skip
+        return why
+
+
+class OpeningRangeGap(OpeningRangeBreakout):
+    id = "s6b_orb_gap"
+    name = "Opening-range breakout with gap check"
+    description = ("Like the opening-range breakout, but the breakout must be strong enough to leave a price gap, and the "
+                   "next candle must also close outside the range. The stop goes behind the breakout candle and the target "
+                   "is twice the risk.")  # fmt: skip
+    timeframes = frozenset({"M5"})  # the only candle length it was tried on
+    expectation = ("One trade a day at most, and none on many days. In a first test on 17 months of index prices it did "
+                   "not clearly beat luck, so it stays on paper until it passes the full test.")  # fmt: skip
+    params = (
+        *(p for p in OpeningRangeBreakout.params if p.name != "last_entry_minutes"),
+        Param("last_entry_minutes", 300, 30, 300, help="No new entries this long after the open"),
+        Param("target_r", 2.0, 1.0, 4.0, help="Target as a multiple of the risk"),
+    )
+
+    def breakout(self, ctx: StrategyContext, hi: float, lo: float) -> list[Signal]:
+        """The last three candles: before the breakout, the breakout itself, and the one that confirms it."""
+        h, low, c = ctx.h, ctx.l, ctx.c
+        if c[-3] <= hi < c[-2] and c[-1] > hi and low[-1] > h[-3]:
+            side, stop = 1, float(low[-2])
+        elif c[-3] >= lo > c[-2] and c[-1] < lo and h[-1] < low[-3]:
+            side, stop = -1, float(h[-2])
+        else:
+            return []
+        risk = (ctx.close - stop) * side
+        if risk <= 0:
+            return []
+        why = self.range_note(ctx, hi, lo)
+        why.note(
+            f"Price broke {'above' if side > 0 else 'below'} it, left a gap, and the next candle also closed outside"
+        )
+        return [self.entry(ctx, side, stop=stop, targets=[ctx.close + side * self.p["target_r"] * risk], why=why,
+                           confidence=0.45, exit_plan="Stop behind the breakout candle, target at "
+                           f"{self.p['target_r']:g} times the risk; closed before the market shuts.")]  # fmt: skip
