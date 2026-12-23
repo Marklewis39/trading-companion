@@ -361,3 +361,30 @@ def test_windows_are_created_only_in_async_commands() -> None:
         c for c in src.split("#[tauri::command]")[1:] if "WebviewWindowBuilder::new" in c.split("\n}\n")[0]
     ]
     assert makers and all(c.lstrip().startswith("async fn") for c in makers)
+
+
+# ---------------------------------------------------------------- newer versions
+
+
+async def test_update_check_compares_versions_and_survives_being_offline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def answer(v: object) -> None:
+        def fetch() -> object:
+            if isinstance(v, Exception):
+                raise v
+            return v
+
+        monkeypatch.setattr(system, "_fetch_latest", fetch)
+
+    monkeypatch.setattr(system, "VERSION", "0.9.0")
+    answer({"tag_name": "v0.10.0", "html_url": "https://example.test/r"})  # 10 is newer than 9
+    got = await system.update_info()
+    assert got["newer"] and got["url"] == "https://example.test/r" and "0.10.0" in got["text"]
+    for tag in ("v0.9.0", "v0.8.9", ""):
+        answer({"tag_name": tag})
+        assert not (await system.update_info())["newer"]
+    answer(None)
+    assert (await system.update_info())["ok"]
+    answer(OSError("offline"))
+    assert not (await system.update_info())["ok"]

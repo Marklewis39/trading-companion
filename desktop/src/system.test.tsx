@@ -31,4 +31,14 @@ describe("System card (T25)", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(Uint8Array.from(atob(sent[0]), (c) => c.charCodeAt(0))).toEqual(bytes);
   });
+
+  it("says where to get a newer version, only when asked", async () => {
+    const asked: number[] = [];
+    mockFetch({ "/v1/system/update": () => (asked.push(1), { ok: true, newer: true, text: "Version 0.2.0 is available. You have 0.1.0.", url: "https://example.test/v0.2.0" }), "/v1/system": base });
+    render(<SystemCard />);
+    const button = await screen.findByText("Check for updates");
+    expect(asked).toHaveLength(0);
+    fireEvent.click(button);
+    expect((await screen.findByLabelText("Updates")).textContent).toContain("https://example.test/v0.2.0");
+  });
 });

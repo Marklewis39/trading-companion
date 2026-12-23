@@ -49,7 +49,9 @@ window as a resource and makes one NSIS setup file for the current user. The pac
 - **Licence and risk notice:** `desktop/src-tauri/EULA.txt`, shown by the installer. Not checked by a lawyer.
 - **Also fixed:** the MT5 connector now checks the account type before every order. Before, switching MetaTrader 5 from a
   demo to a real account while the app ran was not noticed.
-- **Not built:** automatic updates (needs an update signing key that the owner keeps, and a place to publish releases),
+- **Check for updates** (23 December 2026): a button in the System card asks GitHub whether a newer release is published
+  and says where to get it. It installs nothing.
+- **Not built:** automatic installing of updates (needs an update signing key that the owner keeps, and published releases),
   code signing (needs a bought certificate; until then Windows SmartScreen warns), the Docker image (the launcher has no
   crypto exchange source), macOS and Linux installers.
 

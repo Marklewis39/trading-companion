@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { VerdictBadge } from "./components/bits";
 import { isoDuration, money, parseDuration, pct, until } from "./format";
+import { TradingPlanCard } from "./components/TradingPlanCard";
 import { Onboarding, PermissionList } from "./tabs/Onboarding";
+import type { TradingPlan } from "./types";
 import { BacktestBox, LearnTab } from "./tabs/LearnTab";
 import { GoalPlanner } from "./tabs/GoalPlanner";
 import { DEFAULT_FORM, formError, PlanTab } from "./tabs/PlanTab";
@@ -243,6 +245,24 @@ describe("first-time setup", () => {
     fireEvent.click(await screen.findByLabelText(/HFM MetaTrader 5/));
     await waitFor(() => expect(ob.platform).toBe("mt5"));
     expect(screen.getByText(/never asks for or stores your MT5 password/)).toBeTruthy();
+  });
+
+  it("starts a trading plan from a template and can drop it again", async () => {
+    const template: TradingPlan = { name: "Trend dip buyer", side: "buy", entry: [{ if: "close_above_ema", n: 200 }, { if: "rsi_below", n: 2, level: 10 }],
+      exit: { mode: "chandelier" }, stop: { mode: "atr", mult: 2 }, management: "breakeven_at_1R", risk: { risk_pct: 0.5, max_trades_per_day: 1 } };
+    mockFetch({ "/v1/strategies/templates": [template] });
+    const saved: unknown[] = [];
+    const save = async (p: unknown) => (saved.push(p), true);
+    const { rerender } = render(<TradingPlanCard save={save} />);
+    fireEvent.click(await screen.findByLabelText("Trend dip buyer"));
+    // only what the app really does: a fixed target, no moving stop, size from the user's own limits
+    const mine = { ...template, exit: { mode: "fixed_R", r: 2 }, management: "set_and_forget", risk: { max_trades_per_day: 1 } };
+    expect(saved).toEqual([mine]);
+    rerender(<TradingPlanCard plan={mine} save={save} />);
+    expect(screen.getByText("Price closes above its 200-candle average")).toBeTruthy();
+    expect(screen.getByText(/can only trade on paper/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/No plan for now/));
+    expect(saved[1]).toEqual({});
   });
 
   it("lists what each permission allows and never offers withdrawals", () => {

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -47,9 +48,11 @@ from app.predict.metalabel import MetaModel, train
 from app.predict.ranges import price_range
 from app.predict.service import ModelStore, card_text, decide, estimate
 from app.risk import TradeRequest
-from app.strategies import Features, Recommendation, Signal, Strategy, evaluate
+from app.strategies import Features, Recommendation, Signal, Strategy, compile_plan, evaluate, latest
 from app.strategies.ensemble import combine
 from app.strategies.status import Status
+
+log = logging.getLogger("app.plans")
 
 PLAN_BARS = 1500
 TREND_BARS = 400
@@ -102,6 +105,7 @@ class PlanService:
     _goals: dict[Any, dict[str, Any]] = field(default_factory=dict)
     copy_from: Source | None = None  # whom to copy; None: the account open in MetaTrader 5 (T19)
     _copier: Copier | None = None
+    user_plan: dict[str, Any] = field(default_factory=dict)  # the user's own trading plan (T12); {} = none
     news: NewsMonitor | None = None  # T08 parts B–E: headlines, shocks, the news gate (newsfeed.attach_news)
     spreads: SpreadTracker | None = None
     mids: dict[str, float] = field(default_factory=dict)  # latest mid price per broker symbol
@@ -210,6 +214,11 @@ class PlanService:
         feats.__dict__["analysis"] = chart  # same bars and settings: reuse the chart reading
         sigs, rec = evaluate(feats, within=2, swap=swap)
         sigs, rec = self.probabilities(feats, spec, sigs, rec)
+        if self.user_plan:  # shown next to the library, without a vote in its overall view
+            try:
+                sigs = sigs + latest(compile_plan(self.user_plan), feats, within=2)
+            except Exception:  # a plan that cannot be read must not take the market view down
+                log.exception("the user's trading plan failed on %s %s", spec.symbol, tf.value)
         rng = None
         with contextlib.suppress(ValueError, KeyError, IndexError, FloatingPointError):
             rng = price_range(bars, horizon=5, level=0.8)

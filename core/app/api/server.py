@@ -260,6 +260,7 @@ class SetupBody(BaseModel):
     platform: str | None = Field(default=None, max_length=20)
     platform_settings: dict[str, str] | None = Field(default=None, max_length=10)
     mt5_terminal: str | None = Field(default=None, max_length=400)
+    trading_plan: dict[str, Any] | None = Field(default=None, max_length=10)  # {} removes the plan
     done: bool | None = None
 
 
@@ -968,6 +969,11 @@ def create_app(
             chosen = PLATFORMS.get(body.platform or st.platform)
             # only known answers are kept: a key typed into the wrong box can never end up in this file
             changes["platform_settings"] = chosen.settings(body.platform_settings) if chosen else {}
+        if body.trading_plan:
+            try:
+                compile_plan(body.trading_plan)
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                raise HTTPException(422, str(e)) from e
         if body.experience and body.experience != st.experience and not st.done:
             # first run: the experience level sets the starting risk (smaller for beginners; applies at once).
             # T30: the skill level never raises a risk limit.
@@ -982,6 +988,8 @@ def create_app(
             st.completed_at = core.clock()
         if body.markets is not None and core.plans is not None:
             core.plans.watchlist = watchlist_for(list(st.markets))
+        if body.trading_plan is not None and core.plans is not None:
+            core.plans.user_plan = st.trading_plan
         store.save()
         after = st.model_dump(mode="json")
         core.audit.append(AuditType.SETTING_CHANGED, "onboarding", {"by": p.name,
@@ -1075,6 +1083,11 @@ def create_app(
     @api.get("/v1/system")
     async def get_system(_: Read) -> dict[str, Any]:
         return system.view(core)
+
+    @api.get("/v1/system/update")
+    async def newer_version(_: Settings) -> dict[str, Any]:
+        """Asks GitHub whether a newer version is published. Downloads and installs nothing."""
+        return await system.update_info()
 
     @api.post("/v1/system/check")
     async def run_system_check(_: Settings) -> dict[str, Any]:

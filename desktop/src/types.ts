@@ -57,6 +57,16 @@ export interface ManualView {
   positions: ManualPosition[];
 }
 
+export interface TradingPlan {
+  name: string;
+  side: "buy" | "sell";
+  entry: { if: string; [k: string]: unknown }[];
+  exit: { mode: string; r?: number };
+  stop: { mode: string; mult?: number };
+  management: string;
+  risk: { risk_pct?: number; max_trades_per_day: number };
+}
+
 export interface SetupInfo {
   onboarding: {
     done: boolean;
@@ -68,6 +78,7 @@ export interface SetupInfo {
     platform: string; // "mt5", "demo" or an id from ``platforms``
     platform_settings?: Record<string, string>;
     mt5_terminal: string | null;
+    trading_plan?: Partial<TradingPlan>; // {} = no plan
   };
   source: Source;
   platforms?: PlatformInfo[];

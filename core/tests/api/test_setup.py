@@ -297,3 +297,26 @@ def test_live_paper_keeps_fx_pairs_priced_for_crosses_and_open_positions() -> No
     paper.tracked.clear()  # a restart: nothing tracked, but the reloaded position still needs its rate
     paper.state.orders["o1"] = SimpleNamespace(symbol="EURGBP.m")  # type: ignore[assignment]
     assert paper.in_use() == {"EURGBP.m", "GBPUSD.m"}
+
+
+def test_a_trading_plan_is_checked_saved_and_removed(app: C) -> None:
+    plan = app.get("/v1/strategies/templates")[0]
+    assert app.send("PUT", "/v1/setup", {"trading_plan": plan | {"entry": []}}).status_code == 422
+    assert app.get("/v1/setup")["onboarding"]["trading_plan"] == {}
+    r = app.send("PUT", "/v1/setup", {"trading_plan": plan})
+    assert r.status_code == 200 and r.json()["onboarding"]["trading_plan"]["name"] == plan["name"]
+    assert app.core.plans.user_plan["name"] == plan["name"]
+    app.send("PUT", "/v1/setup", {"trading_plan": {}})
+    assert app.core.plans.user_plan == {}
+
+
+def test_plan_ideas_are_shown_on_paper_without_a_vote(app: C) -> None:
+    before = app.get("/v1/analysis/EURUSD")["strategies"]
+    # a tiny stop ends each trade at once, so there is a fresh entry on every candle
+    always = {"name": "Always in", "entry": [{"if": "rsi_below", "n": 14, "level": 101}],
+              "stop": {"mode": "atr", "mult": 0.05}, "risk": {"max_trades_per_day": 99}}  # fmt: skip
+    app.send("PUT", "/v1/setup", {"trading_plan": always})
+    after = app.get("/v1/analysis/EURUSD")["strategies"]
+    mine = [s for s in after["signals"] if s["id"] == "user:always_in"]
+    assert mine and mine[0]["status"] == "paper" and mine[0]["targets"]
+    assert (after["verdict"], after["side"]) == (before["verdict"], before["side"])

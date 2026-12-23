@@ -1441,6 +1441,19 @@
        }
       ],
       "title": "Risk Statement Accepted"
+     },
+     "trading_plan": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "maxProperties": 10,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trading Plan"
      }
     },
     "title": "SetupBody",
@@ -5681,6 +5694,27 @@
      }
     },
     "summary": "Restore Backup"
+   }
+  },
+  "/v1/system/update": {
+   "get": {
+    "description": "Asks GitHub whether a newer version is published. Downloads and installs nothing.",
+    "operationId": "newer_version_v1_system_update_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Newer Version V1 System Update Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Newer Version"
    }
   },
   "/v1/trading:resume": {

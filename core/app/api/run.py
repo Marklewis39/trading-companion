@@ -181,6 +181,7 @@ def build_practice(
     core.source = source
     if core.plans is not None:
         core.plans.watchlist = watchlist(list(setup.state.markets))
+        core.plans.user_plan = setup.state.trading_plan
         core.plans.calendar = calendar()
     return core, [lambda: tick_loop(core, symbols)]
 

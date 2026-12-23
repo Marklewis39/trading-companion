@@ -59,6 +59,7 @@ class Onboarding(MutableDomainModel):
     platform: str = Field(default="demo", max_length=20)
     platform_settings: dict[str, str] = Field(default_factory=dict)
     mt5_terminal: str | None = Field(default=None, max_length=400)
+    trading_plan: dict[str, Any] = Field(default_factory=dict)  # the user's own rules (T12); {} = none
     completed_at: datetime | None = None
 
     def paper_days_left(self, now: datetime) -> int:

@@ -24,6 +24,8 @@ export function SystemCard() {
   const [file, setFile] = useState<File | null>(null);
   const picker = useRef<HTMLInputElement>(null);
 
+  const [update, setUpdate] = useState<{ text: string; url?: string } | null>(null);
+
   const load = () => api<SystemInfo>("/v1/system").then(setInfo, () => setInfo(null));
   useEffect(() => void load(), []);
 
@@ -58,6 +60,15 @@ export function SystemCard() {
     <section className="card stack-s" aria-label="System">
       <h2>System</h2>
       <p className="small muted">Version {info.version}</p>
+      <button className="btn" onClick={() => void api<{ text: string; url?: string }>("/v1/system/update").then(setUpdate, () => setUpdate({ text: "The core is not reachable" }))}>
+        Check for updates
+      </button>
+      {update && (
+        <div className="note" role="status" aria-label="Updates">
+          {update.text}
+          {update.url && <> Download the setup file from {update.url} and run it. Your journal and settings stay.</>}
+        </div>
+      )}
       {info.orders_held.map((t) => (
         <div key={t} className="note note-warn">
           {t}. Orders to a connected account are held back; practice trades still work.

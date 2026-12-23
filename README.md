@@ -19,6 +19,7 @@ A personal trading assistant that sits beside your trading platform:
 
 Every platform also has a practice account with pretend money. **Real-money accounts are read-only.**
 
+- Connect your platform, step by step: [docs/guides/connect.md](docs/guides/connect.md)
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Build tasks: [docs/tasks/00-README.md](docs/tasks/00-README.md)
 - Knowledge base: [reports/Trading bot knowledge base.md](reports/Trading%20bot%20knowledge%20base.md)

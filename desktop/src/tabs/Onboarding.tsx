@@ -2,13 +2,15 @@ import { Bitcoin, Check, ChevronLeft, ChevronRight, CircleDollarSign, Landmark, 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api";
 import { ErrorNote, Help } from "../components/bits";
+import { AlertsCard } from "../components/AlertsCard";
 import { PlatformSetup } from "../components/PlatformSetup";
+import { TradingPlanCard } from "../components/TradingPlanCard";
 import { money } from "../format";
 import { restartCore } from "../shell";
 import type { SetupCheck, SetupInfo } from "../types";
 
-type Step = "welcome" | "you" | "markets" | "connect" | "limits" | "permissions" | "done";
-const STEPS: Step[] = ["welcome", "you", "markets", "connect", "limits", "permissions", "done"];
+type Step = "welcome" | "you" | "markets" | "connect" | "limits" | "plan" | "permissions" | "alerts" | "done";
+const STEPS: Step[] = ["welcome", "you", "markets", "connect", "limits", "plan", "permissions", "alerts", "done"];
 
 const MARKETS: { id: string; label: string; icon: typeof LineChart }[] = [
   { id: "gold", label: "Gold", icon: CircleDollarSign },
@@ -273,11 +275,27 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         </>
       )}
 
+      {step === "plan" && (
+        <>
+          <h1>Your trading plan (optional)</h1>
+          <p className="muted">Decide your rules now, while you are calm. You can skip this and add a plan later in Settings.</p>
+          <TradingPlanCard plan={ob.trading_plan} save={(trading_plan) => save({ trading_plan })} />
+        </>
+      )}
+
       {step === "permissions" && (
         <>
           <h1>What the app may do</h1>
           <p className="muted">You start in Paper mode: practice trades only. Change it any time in Settings.</p>
           <PermissionList />
+        </>
+      )}
+
+      {step === "alerts" && (
+        <>
+          <h1>Alerts (optional)</h1>
+          <p className="muted">Windows notifications are on. To get messages on your phone too, add a channel here or later in Settings.</p>
+          <AlertsCard />
         </>
       )}
 
@@ -299,7 +317,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <li>
               <strong>Stop all</strong> (top right) closes every trade and blocks new ones.
             </li>
-            <li>Desktop notifications are on. Phone alerts (Telegram) come in a later update.</li>
           </ul>
           {restart && <p className="small muted">The app will restart its engine to switch to the price source you chose.</p>}
         </>

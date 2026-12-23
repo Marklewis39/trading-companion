@@ -76,11 +76,13 @@ Built:
 
 Acceptance:
 - [ ] Usability test: 3 novices finish onboarding unaided in < 10 minutes.
-- [x] A crypto key with withdrawal permission is rejected (crypto connector, T05); the onboarding guide for crypto
-      keys is still to do.
+- [x] A crypto key with withdrawal permission is rejected (crypto connector, T05); the guide for crypto keys is in
+      `docs/guides/connect.md`.
 - [x] All permission changes audited (T20): mode changes, onboarding answers, reset, real-money confirmation.
 - [x] "Reset to safe defaults" restores Paper mode and default limits.
 
-Not in the light version: notifications step (desktop notifications are on; Telegram pairing later), trading-plan
-step (T12), MT4/cTrader/Deriv/Alpaca/crypto connect guides with screenshots, UI density by experience, the
-"same confirmation after a risk-limit increase takes effect" rule, scalping lock for non-experienced users.
+Added 23 December 2026: the alerts step, the trading-plan step (choose a template, set the target and the trades per day;
+the plan's ideas are shown on paper and have no vote in the bot's verdict) and the connection guides
+(`docs/guides/connect.md`). MetaTrader 4 and cTrader have no screenshots yet, because neither has been tried for real.
+
+Not built: a free editor for the plan's entry rules, UI density by experience, the "same confirmation after a risk-limit increase takes effect" rule, scalping lock for non-experienced users.
