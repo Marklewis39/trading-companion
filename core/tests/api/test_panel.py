@@ -261,7 +261,7 @@ def test_learn_mode_from_the_panel(panel: P) -> None:
     g = panel.get("/v1/learn/glossary")
     assert g["stop_loss"]["short"].endswith(".") and g["stop_loss"]["lesson"] == "stops-and-targets"
     path = panel.get("/v1/learn/lessons")
-    assert len(path) == 10 and path[0]["unlocked"] and not path[1]["unlocked"]
+    assert len(path) == 11 and path[0]["unlocked"] and not path[1]["unlocked"]
     one = panel.get(f"/v1/learn/lessons/{path[0]['id']}")
     assert one["body"] and all("answer" not in q for q in one["quiz"])
     locked = panel.c.get(f"/v1/learn/lessons/{path[2]['id']}", headers=panel.h)

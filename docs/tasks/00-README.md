@@ -39,7 +39,7 @@ Read first: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) and the knowledge base
 | [T27](T27-prediction-and-probability-model.md) | ✅ **Prediction layer**: volatility, meta-labelling, calibrated probabilities; 80% ranges held 79–80% on EURUSD, XAUUSD, US30, BTCUSDT; probabilities shown as bands with breakeven; ideas below breakeven skipped | 2–3 | T12, T13, T14 |
 | [T28](T28-trade-planner-and-pre-trade-simulation.md) | ✅ **Trade Planner & pre-trade simulation** (main user flow): fill, simulate, verdict, suggestions, paper + journal; gambler's-ruin check passes, 10k×500 < 1.5 s (still to do: API with T21, screen with T29; strategy odds added in T27) | 2 | T01, T02, T07, T16 |
 | [T29](T29-companion-panel-and-mt5-overlay.md) | 🟡 Compact companion panel & MT5 on-chart overlay: panel UI, Tauri window and overlay indicator done (overlay verified live on MT5 demo; still to do: usability test) | 2 | T21, T28 |
-| [T30](T30-learn-mode-and-coaching.md) | ✅ **Learn mode & coaching**: tap-to-explain on every number (automated check), plain-English mode, 10 lessons with quizzes, trade debriefs, weekly coach, behaviour flags, paper challenges, beginner 14-day paper period | 4 | T20, T28, T29 |
+| [T30](T30-learn-mode-and-coaching.md) | ✅ **Learn mode & coaching**: tap-to-explain on every number (automated check), plain-English mode, 11 lessons with quizzes, trade debriefs, weekly coach, behaviour flags, paper challenges, beginner 14-day paper period | 4 | T20, T28, T29 |
 
 ## Build order for version 1 (personal use)
 The Phase column above is the original numbering. For v1 the order is (see ARCHITECTURE §11):

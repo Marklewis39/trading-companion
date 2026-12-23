@@ -59,10 +59,10 @@ def test_glossary_covers_the_spec_terms_in_one_sentence() -> None:
         assert t.lesson is None or t.lesson in ids, t.key
 
 
-def test_ten_lessons_in_order_with_valid_quizzes() -> None:
+def test_lessons_in_order_with_valid_quizzes() -> None:
     ls = lessons()
-    assert [x.order for x in ls] == list(range(1, 11))
-    assert ls[0].title == "What moves prices" and ls[-1].id == "psychology"
+    assert [x.order for x in ls] == list(range(1, 12))
+    assert ls[0].title == "What moves prices" and ls[9].id == "psychology"
     for x in ls:
         assert 3 <= x.minutes <= 5 and x.takeaway and len(x.quiz) >= 2 and len(x.body.split()) >= 150
         assert "answer" not in str(x.public()["quiz"])
@@ -221,7 +221,7 @@ def test_lessons_unlock_in_order_or_when_suggested() -> None:
     assert p[0]["done"] and p[1]["unlocked"] and not p[2]["unlocked"]
     st.suggest("psychology", "Revenge trade on Tuesday", T0)
     p = st.path()
-    assert p[-1]["unlocked"] and p[-1]["suggested"] == "Revenge trade on Tuesday"
+    assert p[9]["unlocked"] and p[9]["suggested"] == "Revenge trade on Tuesday"
     st.record_quiz(ls.id, 0.0, T0 + timedelta(hours=1))  # a worse retry keeps the pass
     assert st.passed()[ls.id] == 1
 

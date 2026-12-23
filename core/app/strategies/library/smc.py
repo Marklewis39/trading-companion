@@ -55,6 +55,11 @@ class IctSetup(Strategy):
         Param("kill_zones", ("london", "new_york"), help="Sessions (UTC) when setups are taken"),
         Param("lookback", 40, 10, 120, help="Bars to look back for the sweep"),
         Param("min_r", 1.5, 1.0, 4.0, help="Skip setups whose target is closer than this many R"),
+        Param("target_front_run", 0.0, 0.0, 1.0,
+              help="Take profit this many ATR before the target level: price often stops just short of it"),
+        Param("avoid_pool_within", 0.0, 0.0, 3.0,
+              help="Skip if equal highs (for a sell) or equal lows (for a buy) sit within this many ATR on the "
+              "stop side: price is often pulled to them first. 0 turns the check off"),
         Param("expires", 12, 3, 48, help="Cancel the limit order after this many bars"),
     )
 
@@ -107,6 +112,11 @@ class IctSetup(Strategy):
         stop = ext - side * 0.1 * a
         if (price - stop) * side <= 0:
             return []  # the sweep is not beyond the zone: no logical place for the stop
+        near = self.p["avoid_pool_within"] * a
+        against = [p for p in ctx.detections("liquidity") if p.direction == side and p.broken_at is None
+                   and 0 < (price - p.price) * side <= near]  # fmt: skip
+        if against:
+            return []  # untaken stops just behind the entry: price tends to run them before moving our way
         pools = [p for p in ctx.detections("liquidity") if p.direction == -side and p.broken_at is None
                  and (p.price - price) * side > 0]  # fmt: skip
         if pools:
@@ -119,8 +129,11 @@ class IctSetup(Strategy):
                 return []
             target = sw[-1].price
             tgt_txt = f"the last swing {'high' if side > 0 else 'low'} at {self.px(ctx, target)}"
+        if self.p["target_front_run"] > 0:
+            target -= side * self.p["target_front_run"] * a
+            tgt_txt += f", taken {self.p['target_front_run']:g} ATR early"
         risk = abs(price - stop)
-        if risk <= 0 or abs(target - price) / risk < self.p["min_r"]:
+        if risk <= 0 or (target - price) * side / risk < self.p["min_r"]:
             return []
         used.add((zone.kind, zone.at, zone.start))
         why = Rationale()

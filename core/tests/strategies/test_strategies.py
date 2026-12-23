@@ -304,6 +304,12 @@ def test_s8_ict_needs_sweep_then_choch_then_a_fresh_zone_in_discount() -> None:
     (e,) = entries(run(IctSetup(), f, start=299, gate_regime=False))
     assert (e.side, e.order_type, e.entry, e.targets) == ("buy", "limit", 1.1000, [1.1060])
     assert e.stop is not None and e.stop < 1.0985 and any("sweep" in r.lower() for r in e.rationale)
+    (early,) = entries(run(IctSetup(target_front_run=0.5), f, start=299, gate_regime=False))
+    assert 1.1000 < early.targets[0] < 1.1060 and "early" in (early.exit_plan or "")
+    fp = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD")
+    inject(fp, kinds={**kinds, "liquidity": [*kinds["liquidity"], det("liquidity", 1, 250, 1.0994)]})
+    assert entries(run(IctSetup(), fp, start=299, gate_regime=False))  # off by default
+    assert not entries(run(IctSetup(avoid_pool_within=3.0), fp, start=299, gate_regime=False))  # equal lows below
     mid = run(IctSetup(entry_mode="midpoint"), f, start=299, gate_regime=False)
     assert entries(mid)[0].entry == pytest.approx(1.09975)
     f2 = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD")

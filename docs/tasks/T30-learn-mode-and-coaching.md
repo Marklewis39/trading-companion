@@ -66,7 +66,7 @@ The user wants beginners to be able to trade with it *and learn*. The knowledge 
 - **Content:** `core/content/`
   - `glossary.yaml`: 35 terms (every term in the spec, plus each number the panel shows). Each has one plain
     sentence (160 characters at most) and, where one exists, the lesson that explains it.
-  - `lessons/01..10-*.md`: the ten lessons in the spec's order. Each is 3 to 5 minutes long, with YAML front
+  - `lessons/01..10-*.md`: the ten lessons in the spec's order (plus `11-watching-a-live-trader.md`, notes from watching a live day trader). Each is 3 to 5 minutes long, with YAML front
     matter: id, order, title, minutes, the mistakes it covers, one takeaway and a 2 to 3 question quiz (answer
     and why). The rules quoted were checked against the code, and a test keeps them in step: 0.5% default risk
     (0.25% for beginners), the 2% hard cap, the 3% daily loss lock, 1.5R minimum reward, costs at most 25% of
