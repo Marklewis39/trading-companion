@@ -3,7 +3,7 @@
 **Evidence:** Experimental
 
 ## What it does
-Follows the bigger-timeframe direction. For a buy: price first runs the stops below equal lows (a liquidity sweep), then the structure turns up (change of character), then a limit order goes at a fresh gap or demand zone in the cheap half of the range, during the London or New York session. Stop beyond the sweep; target the stops resting above. Options: entry at the zone edge, its midpoint or after confirmation; sweep and premium/discount checks can be switched off; the target can be taken a little early, before the level, because price often stops just short of it; and setups can be skipped when equal highs or lows sit just behind the entry, since price is often pulled to them first.
+Follows the bigger-timeframe direction. For a buy: price first runs the stops below equal lows (a liquidity sweep), then the structure turns up (change of character), then a limit order goes at a fresh gap or demand zone in the cheap half of the range, during the London or New York session. Stop beyond the sweep; target the stops resting above. Options: entry at the zone edge, its midpoint or after confirmation; sweep and premium/discount checks can be switched off; the target can be taken a little early, before the level, because price often stops just short of it; and setups can be skipped when equal highs or lows sit just behind the entry, since price is often pulled to them first; and the entry zone can be required to have taken out stops itself, or, if it has not, the order can wait at the furthest zone instead, where price tends to turn once the stops are gone.
 
 ## When it works
 Clean, liquid sessions where stop runs are followed by real moves.

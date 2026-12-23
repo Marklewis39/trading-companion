@@ -55,11 +55,29 @@ class IctSetup(Strategy):
         Param("kill_zones", ("london", "new_york"), help="Sessions (UTC) when setups are taken"),
         Param("lookback", 40, 10, 120, help="Bars to look back for the sweep"),
         Param("min_r", 1.5, 1.0, 4.0, help="Skip setups whose target is closer than this many R"),
-        Param("target_front_run", 0.0, 0.0, 1.0,
-              help="Take profit this many ATR before the target level: price often stops just short of it"),
-        Param("avoid_pool_within", 0.0, 0.0, 3.0,
-              help="Skip if equal highs (for a sell) or equal lows (for a buy) sit within this many ATR on the "
-              "stop side: price is often pulled to them first. 0 turns the check off"),
+        Param(
+            "target_front_run",
+            0.0,
+            0.0,
+            1.0,
+            help="Take profit this many ATR before the target level: price often stops just short of it",
+        ),
+        Param(
+            "avoid_pool_within",
+            0.0,
+            0.0,
+            3.0,
+            help="Skip if equal highs (for a sell) or equal lows (for a buy) sit within this many ATR on the "
+            "stop side: price is often pulled to them first. 0 turns the check off",
+        ),
+        Param(
+            "zone_swept",
+            "off",
+            choices=("off", "require", "extreme"),
+            help="Did the entry zone itself take out stops? require: use only zones that did; extreme: if the "
+            "newest zone did not, wait at the furthest zone instead, where price tends to turn after the stops "
+            "are taken; off: no check",
+        ),
         Param("expires", 12, 3, 48, help="Cancel the limit order after this many bars"),
     )
 
@@ -97,7 +115,15 @@ class IctSetup(Strategy):
         bias = ctx.htf_bias()
         if bias and bias != side:
             return []
+        swept_mode = self.p["zone_swept"]
+        if swept_mode == "require":
+            zones = [z for z in zones if z.meta.get("swept_liquidity")]
+            if not zones:
+                return []
         zone = zones[-1]
+        fallback = swept_mode == "extreme" and not zone.meta.get("swept_liquidity")
+        if fallback:  # stops still untaken: price tends to run through the near zone to the furthest one
+            zone = min(zones, key=lambda z: float(z.top or 0) if side > 0 else -float(z.bottom or 0))
         mode = self.p["entry_mode"]
         a = ctx.atr
         c = ctx.close
@@ -109,6 +135,9 @@ class IctSetup(Strategy):
             return []  # price is already past the zone edge: a limit there would fill at once
         ext = (float(ctx.f.bars.l[sweep.at]) if side > 0 else float(ctx.f.bars.h[sweep.at])) if sweep else (
             float(zone.bottom or price) if side > 0 else float(zone.top or price))  # fmt: skip
+        if fallback:
+            edge = float(zone.bottom or price) if side > 0 else float(zone.top or price)
+            ext = min(ext, edge) if side > 0 else max(ext, edge)
         stop = ext - side * 0.1 * a
         if (price - stop) * side <= 0:
             return []  # the sweep is not beyond the zone: no logical place for the stop
@@ -143,6 +172,10 @@ class IctSetup(Strategy):
             why.note(f"Liquidity sweep: {sweep.text}")
         why.note(f"Structure turned: {brk.text}")
         why.note(f"Entry zone: {zone.text}")
+        if fallback:
+            why.note("The nearer zone had not taken out any stops, so the order waits at the furthest zone")
+        elif swept_mode != "off":
+            why.note("The entry zone took out stops before the move")
         if self.p["require_premium_discount"]:
             why.note(f"Price is in the {'discount' if side > 0 else 'premium'} half of the range")
         why.note(f"{zone_name.replace('_', ' ').title()} session")

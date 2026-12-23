@@ -309,7 +309,28 @@ def test_s8_ict_needs_sweep_then_choch_then_a_fresh_zone_in_discount() -> None:
     fp = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD")
     inject(fp, kinds={**kinds, "liquidity": [*kinds["liquidity"], det("liquidity", 1, 250, 1.0994)]})
     assert entries(run(IctSetup(), fp, start=299, gate_regime=False))  # off by default
-    assert not entries(run(IctSetup(avoid_pool_within=3.0), fp, start=299, gate_regime=False))  # equal lows below
+    assert not entries(
+        run(IctSetup(avoid_pool_within=3.0), fp, start=299, gate_regime=False)
+    )  # equal lows below
+    assert not entries(
+        run(IctSetup(zone_swept="require"), f, start=299, gate_regime=False)
+    )  # FVG took no stops
+    deep = det("order_block", 1, 285, 1.09895, top=1.0992, bottom=1.0987, meta={"swept_liquidity": False})
+    fz = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD")
+    inject(fz, kinds={**kinds, "order_block": [deep]})
+    (far,) = entries(run(IctSetup(zone_swept="extreme"), fz, start=299, gate_regime=False))
+    assert (
+        far.entry == 1.0992
+        and far.stop is not None
+        and far.stop < 1.0985
+        and "furthest" in " ".join(far.rationale)
+    )
+    assert entries(run(IctSetup(), fz, start=299, gate_regime=False))[0].entry == 1.1000  # off by default
+    ok = det("order_block", 1, 292, 1.09975, top=1.1000, bottom=1.0995, meta={"swept_liquidity": True})
+    fs = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD")
+    inject(fs, kinds={**{k: v for k, v in kinds.items() if k != "fvg"}, "order_block": [deep, ok]})
+    for m in ("require", "extreme"):  # the newest zone took stops: trade it
+        assert entries(run(IctSetup(zone_swept=m), fs, start=299, gate_regime=False))[0].entry == 1.1000
     mid = run(IctSetup(entry_mode="midpoint"), f, start=299, gate_regime=False)
     assert entries(mid)[0].entry == pytest.approx(1.09975)
     f2 = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD")
