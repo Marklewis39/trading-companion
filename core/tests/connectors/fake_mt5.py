@@ -131,6 +131,11 @@ class FakeMt5:
         notional = price * info.trade_tick_value / info.trade_tick_size * volume
         return notional / self.account.leverage
 
+    def order_calc_profit(self, kind: int, name: str, volume: float, opened: float, closed: float) -> float:
+        info = self.symbols[name]
+        value = getattr(info, "true_tick_value", info.trade_tick_value)
+        return round((closed - opened) / info.trade_tick_size * value * volume, 2)
+
     def copy_rates_range(self, name: str, tf: int, start: datetime, end: datetime) -> list[dict[str, float]]:
         s, e = start.timestamp(), end.timestamp()
         return [r for r in self.rates.get((name, tf), []) if s <= r["time"] <= e]

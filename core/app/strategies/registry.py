@@ -15,7 +15,13 @@ from app.strategies.library.news import PostReleaseContinuation, PostReleaseFade
 from app.strategies.library.price_action import BreakoutRetest, CandleAtLevel, PullbackContinuation
 from app.strategies.library.reversion import BollingerReversion, ConnorsRsi2
 from app.strategies.library.smc import FiveBoxPlan, IctSetup
-from app.strategies.library.trend import CarryTilt, MaPullback, TimeSeriesMomentum, TurtleBreakout
+from app.strategies.library.trend import (
+    CarryTilt,
+    CryptoTrend,
+    MaPullback,
+    TimeSeriesMomentum,
+    TurtleBreakout,
+)
 from app.strategies.runner import latest
 from app.strategies.status import Status, StatusStore
 
@@ -26,6 +32,7 @@ STRATEGIES: tuple[type[Strategy], ...] = (
     OpeningRangeGap,
     CarryTilt, IctSetup, CandleAtLevel, PullbackContinuation, BreakoutRetest, FiveBoxPlan,
     PostReleaseContinuation, PostReleaseFade, PreFomcDrift, MultiSpeedTrend, LateDayMomentum,
+    CryptoTrend,
 )  # fmt: skip
 REGISTRY: dict[str, type[Strategy]] = {s.id: s for s in STRATEGIES}
 

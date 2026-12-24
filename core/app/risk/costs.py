@@ -9,7 +9,7 @@ from decimal import Decimal
 from app.domain import FxConverter, SymbolSpec
 from app.domain.market_hours import rollovers_between, swap_multiplier
 from app.domain.money import ZERO
-from app.domain.sizing import value_per_price_unit
+from app.domain.sizing import swap_per_night, value_per_price_unit
 from app.domain.symbols import SwapMode
 from app.domain.trading import Side
 
@@ -57,12 +57,10 @@ def round_trip_costs(
         commission = m.commission_per_lot_round_trip * lots
     slippage = 2 * m.expected_slippage_ticks * spec.tick_size * vpu
     swap = ZERO
-    if hold is not None and now is not None and spec.swap_mode is SwapMode.MONEY:
-        per_night = spec.swap_long if side is Side.BUY else spec.swap_short
+    if hold is not None and now is not None and spec.swap_mode is not SwapMode.NONE:
         nights = sum(swap_multiplier(r, spec.swap_triple_weekday) for r in rollovers_between(now, now + hold))
-        swap = (
-            -per_night * lots * nights
-        )  # broker swap is signed from the trader's view; cost is the negative
+        # broker swap is signed from the trader's view; cost is the negative
+        swap = -swap_per_night(spec, side, lots, account_ccy, fx) * nights
     return TradeCosts(spread=spread_cost, commission=commission, slippage=slippage, swap=max(swap, ZERO))
 
 

@@ -255,9 +255,15 @@ class Mt5Connector:
         if info is None:
             raise NotFound(f"{symbol} is not offered by this broker")
         tick = await self._call("symbol_info_tick", symbol)
-        margin = None
+        margin = tick_value = None
         if tick is not None and float(tick.ask) > 0:
             margin = await self._call("order_calc_margin", m.ORDER_TYPE_BUY, symbol, 1.0, float(tick.ask))
+            if hasattr(self._mt5, "order_calc_profit"):  # MetaTrader 4 has no such calculator
+                ask, move = float(tick.ask), float(tick.ask) * 0.001
+                profit = await self._call(
+                    "order_calc_profit", m.ORDER_TYPE_BUY, symbol, m.CHECK_LOTS, ask, ask + move
+                )
+                tick_value = m.checked_tick_value(info, move, profit)
         spec = m.symbol_spec(
             info,
             account_ccy=self.account_currency,
@@ -265,6 +271,7 @@ class Mt5Connector:
             margin_one_lot=float(margin) if margin else None,
             price=float(tick.ask) if tick is not None else None,
             leverage=self.leverage,
+            tick_value=tick_value,
         )
         self._specs[symbol], self._infos[symbol] = spec, info
         return spec

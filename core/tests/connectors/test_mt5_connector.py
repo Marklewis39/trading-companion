@@ -215,6 +215,23 @@ async def test_cent_account_reports_real_currency() -> None:
         await c.disconnect()
 
 
+async def test_a_wrong_tick_value_is_replaced_by_the_brokers_own_calculation(
+    fake_conn: tuple[FakeMt5, Mt5Connector],
+) -> None:
+    """HFM's GER40: one point is a euro, reported as if it were a dollar. Sizes and fees must use the real value."""
+    fake, c = fake_conn
+    good = await c.spec("EURUSD")
+    assert good.tick_value == Decimal("1.0")  # agrees with the calculator: left exactly as reported
+    info = fake.symbols["EURUSD"]
+    info.true_tick_value = 1.0675
+    info.swap_mode, info.swap_long, info.currency_margin = 3, -4.0, info.currency_profit
+    info.trade_contract_size = 1 / info.trade_tick_size
+    c.account_currency = "GBP"
+    spec = await c.spec("EURUSD", refresh=True)
+    assert float(spec.tick_value) == pytest.approx(1.0675, rel=1e-3)
+    assert float(spec.swap_long) == pytest.approx(-4.0 * 1.0675, rel=1e-3)
+
+
 async def test_symbol_closed_by_broker_is_refused(fake_conn: tuple[FakeMt5, Mt5Connector]) -> None:
     fake, c = fake_conn
     fake.symbols["EURUSD"].trade_mode = m.SYMBOL_TRADE_MODE_CLOSEONLY

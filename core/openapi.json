@@ -2654,6 +2654,7 @@
   },
   "/v1/chart/{symbol}": {
    "get": {
+    "description": "The chart now, or as it stood at ``until`` (a past trade replayed from the journal).",
     "operationId": "chart_v1_chart__symbol__get",
     "parameters": [
      {
@@ -2682,6 +2683,23 @@
        "default": 300,
        "title": "Count",
        "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "until",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Until"
       }
      }
     ],
@@ -3556,6 +3574,27 @@
      }
     },
     "summary": "Debriefs"
+   }
+  },
+  "/v1/journal/export": {
+   "post": {
+    "description": "Save every closed trade as a spreadsheet file (CSV, opens in Excel) in the data folder.",
+    "operationId": "export_journal_v1_journal_export_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Export Journal V1 Journal Export Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Export Journal"
    }
   },
   "/v1/journal/notes/{position_id}": {

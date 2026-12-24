@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -23,6 +24,7 @@ from app.lab.backtest.fast import simulate
 from app.lab.backtest.suite import backtest
 from app.lab.costs import CostSettings, Slippage, spread_series, typical_spread
 from app.lab.metrics import compute, drawdowns, longest_losing_streak, sharpe, sortino
+from app.lab.registry import LabRegistry
 from app.lab.report import save, to_html, verdict
 from app.strategies import Rationale, Signal, Strategy
 from app.strategies.library.trend import MaPullback, TurtleBreakout
@@ -349,3 +351,26 @@ def test_closed_trades_explain_the_whole_equity_change(markets: list[Market]) ->
     change = res.equity["equity"].iloc[-1] - float(CFG.start_balance)
     assert sum(t.net for t in res.trades) == pytest.approx(change, abs=0.01)
     assert any(t.reason == "end of test" for t in res.trades) or res.equity["open_positions"].iloc[-2] == 0
+
+
+def test_a_test_ending_at_fridays_close_still_closes_its_trades(markets: list[Market]) -> None:
+    """The market shuts at the moment the last candle ends, and a shut market refuses orders."""
+    ends = set()
+    for back in range(1, 8):
+        cut = [replace(m, df=m.df.iloc[: len(m.df) - back].reset_index(drop=True)) for m in markets]
+        res = run_backtest(TurtleBreakout(), cut, CFG)
+        ends.add(res.end.weekday())
+        assert res.equity["open_positions"].iloc[-1] == 0
+        change = res.equity["equity"].iloc[-1] - float(CFG.start_balance)
+        assert sum(t.net for t in res.trades) == pytest.approx(change, abs=0.01)
+    assert 4 in ends  # a Friday was among them
+
+
+def test_a_market_without_trades_does_not_cancel_the_random_comparison(markets: list[Market]) -> None:
+    short = replace(markets[2], df=markets[2].df.iloc[:40].reset_index(drop=True))  # shorter than the warm-up
+    _, alone = backtest(TurtleBreakout(), markets[:2], CFG, seeds=5, registry=LabRegistry())
+    _, both = backtest(TurtleBreakout(), [*markets[:2], short], CFG, seeds=5, registry=LabRegistry())
+    assert both["benchmarks"]["random"]["runs"] == 5
+    assert both["benchmarks"]["random"]["median"] == pytest.approx(alone["benchmarks"]["random"]["median"])
+    _, none = backtest(TurtleBreakout(), short, CFG, seeds=5, registry=LabRegistry())
+    assert none["benchmarks"]["random"]["runs"] == 0  # nothing traded: nothing to compare

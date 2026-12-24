@@ -306,6 +306,13 @@ def test_planner_needs_market_data(api: Ctx) -> None:
     assert api.post("/v1/planner/run", {}).status_code in (422, 503)
 
 
+def test_journal_export_saves_a_spreadsheet(api: Ctx) -> None:
+    r = api.post("/v1/journal/export", {}).json()
+    assert r["trades"] == 0 and Path(r["path"]).read_text(encoding="utf-8-sig").startswith(
+        "position_id,symbol"
+    )
+
+
 def test_journal_endpoint_has_the_weekly_review(api: Ctx) -> None:
     api.post("/v1/orders", {"symbol": "EURUSD", "side": "buy"})  # no stop: rejected, journaled
     j = api.get("/v1/journal").json()

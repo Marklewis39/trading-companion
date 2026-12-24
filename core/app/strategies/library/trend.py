@@ -146,6 +146,51 @@ class TimeSeriesMomentum(Strategy):
         return out
 
 
+class CryptoTrend(Strategy):
+    """S15: hold a coin only while it trades above its price of four weeks ago. Never sells short."""
+
+    id = "s15_crypto_trend"
+    name = "Crypto trend (buy only)"
+    description = ("Once a day, compares a coin's price with four weeks earlier. It buys while the price is higher and "
+                   "steps aside when it is lower. It never bets on a fall.")  # fmt: skip
+    evidence_grade = "moderate"
+    family = "trend"
+    asset_classes = frozenset({"crypto_spot", "crypto_perp", "crypto_cfd"})
+    timeframes = frozenset({"D1"})
+    suitable_regimes = ANY_REGIME  # the four-week change is its own filter
+    expectation = ("Loses on more trades than it wins, and can go a year or more without a gain. In our test "
+                   "nearly half the gain came in 2021, and it has been weak since 2025.")  # fmt: skip
+    params = (
+        Param("lookback", 28, 7, 180, help="Days to look back"),
+        Param("stop_atr", 4.0, 2.0, 8.0, help="Protective stop in ATR(20); also sets the size"),
+        # the account's own safety rule refuses crypto stops more than 10% away, and the fill can move a little
+        Param(
+            "max_stop", 0.09, 0.04, 0.1, help="Never place the stop further away than this share of the price"
+        ),
+    )
+
+    def warmup(self) -> int:
+        return max(int(self.p["lookback"]) + 1, 40)
+
+    def on_bar(self, ctx: StrategyContext) -> list[Signal]:
+        n = int(self.p["lookback"])
+        move = float(ctx.c[-1] / ctx.c[-1 - n] - 1)
+        why = Rationale()
+        if ctx.trade is not None:
+            if move > 0:
+                return []
+            why.note(f"The price is no longer above its level {n} days ago ({move:+.1%}): stepping aside")
+            return [self.exit(ctx, why)]
+        atr = float(ctx.ind("atr", 20)[-1])
+        if move <= 0 or not np.isfinite(atr) or atr <= 0:
+            return []
+        why.note(f"The price is {move:.1%} above its level {n} days ago")
+        gap = min(self.p["stop_atr"] * atr, self.p["max_stop"] * ctx.close)
+        why.note(f"Stop {gap / ctx.close:.1%} below the price")
+        return [self.entry(ctx, 1, stop=ctx.close - gap, why=why, confidence=0.5,
+                           exit_plan=f"Closed when the price falls below its level {n} days earlier, or at the stop.")]  # fmt: skip
+
+
 class MaPullback(Strategy):
     """S3: buy pullbacks to the 20/50 EMA in an EMA200 uptrend (mirror for downtrends)."""
 

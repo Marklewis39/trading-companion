@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -54,6 +54,19 @@ def test_chart_with_overlays_markers_and_a_plain_read(panel: P) -> None:
     assert all(x["time"] >= ts[0] for x in o["labels"])
     assert c["explain"]["market"].endswith(".") and c["explain"]["chart"]
     assert panel.c.get("/v1/chart/NOPE", headers=panel.h).status_code in (404, 422)
+
+
+def test_chart_of_a_past_moment_holds_nothing_from_later(panel: P) -> None:
+    now = panel.get("/v1/chart/XAUUSD?timeframe=H1&count=200")
+    cut = now["bars"][100]["time"]
+    until = datetime.fromtimestamp(cut, UTC).isoformat().replace("+00:00", "Z")
+    then = panel.get(f"/v1/chart/XAUUSD?timeframe=H1&count=200&until={until}")
+    ts = [b["time"] for b in then["bars"]]
+    assert len(ts) == 200 and ts[-1] == now["bars"][99]["time"]  # the last candle closed by then
+    assert then["bars"][-1]["close"] == now["bars"][99]["close"]
+    assert all(m["time"] <= cut for m in then["markers"])
+    bad = panel.c.get("/v1/chart/XAUUSD?until=2026-01-01T00:00:00", headers=panel.h)
+    assert bad.status_code == 422  # a time without a time zone is refused
 
 
 def test_market_detail_says_why_it_is_moving(panel: P) -> None:

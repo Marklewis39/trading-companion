@@ -161,8 +161,10 @@ def weekly_review(trades: Sequence[TradeRecord], signals: Sequence[SignalRecord]
     if reasons:
         lines.append("Why I said no: " + ", ".join(f"{r} x{n}" for r, n in reasons) + ".")
     missed = missed_winners(signals)
-    if missed:
-        lines.append(f"{len(missed)} skipped idea{'s' if len(missed) != 1 else ''} would have reached the target. "
+    avoided = sum(1 for s in signals if not s.taken and s.outcome_if_taken == "stop")
+    if missed or avoided:
+        lines.append(f"{len(missed)} skipped idea{'s' if len(missed) != 1 else ''} would have reached the target and "
+                     f"{avoided} would have hit the stop first. "
                      "Rule changes still have to pass the validation lab.")  # fmt: skip
     if trades and len(trades) < 20:
         lines.append(

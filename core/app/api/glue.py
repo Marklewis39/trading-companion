@@ -36,6 +36,7 @@ from app.domain import AutonomyLevel, Side, SymbolSpec, Timeframe, TradePlanRequ
 from app.domain.risk import HARD_MAX_RISK_PER_TRADE
 from app.domain.sizing import price_pnl
 from app.execution import ExecutionEngine, ManagedOrder, OrderState
+from app.journal.replay import replay_skipped
 from app.journal.trades import SignalRecord
 from app.lab.registry import LabRegistry
 from app.news.calendar import Calendar
@@ -284,6 +285,18 @@ class PlanService:
         return {"symbol": symbol, "timeframe": tf.value, "market": rd.mtf.summary(), "tradeable": rd.mtf.tradeable,
                 "levels": rd.mtf.levels_text(), "chart": rd.chart.summary(),
                 "strategies": self._news_skips(symbol, self.strategy_view(rd.signals, rd.rec, rd.range))}  # fmt: skip
+
+    async def replay_skipped(self) -> int:
+        """T20: find out what the ideas the bot skipped would have done, for the weekly review."""
+        if self.engine.journal is None:
+            return 0
+        conn, _ = self.conn()
+
+        async def bars(symbol: str, start: datetime, end: datetime) -> list[Any]:
+            found = await conn.get_bars(await self.resolve(conn, symbol), Timeframe.M15, start, end)
+            return [b for b in found if b.complete]
+
+        return await replay_skipped(self.engine.journal, bars, self.clock())
 
     # ------------------------------------------------------------ backtests (T13)
 

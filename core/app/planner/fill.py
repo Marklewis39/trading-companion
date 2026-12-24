@@ -89,6 +89,7 @@ class FilledPlan:
     resistance: Decimal | None  # opposing level before the target
     notes: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # reasons the plan can't be built
+    swap: Decimal = ZERO  # overnight fees inside ``costs``
 
     @property
     def stop_distance_atr(self) -> Decimal:
@@ -238,14 +239,14 @@ def fill(
 
     # ---- target from the profit wanted
     target = entry
-    reward_money = costs = margin = ZERO
+    reward_money = costs = margin = swap = ZERO
     realism = 0.0
     resistance: Decimal | None = None
     if side and lots > 0:
         vpu = value_per_price_unit(spec, lots, ctx.account.currency, ctx.fx)
         tc = round_trip_costs(spec, side, lots, entry, spread, ctx.account.currency, model=ctx.costs,
                               hold=req.time_limit, now=ctx.now, fx=ctx.fx)  # fmt: skip
-        costs = tc.total
+        costs, swap = tc.total, tc.swap
         if req.target is not None and (req.target - entry) * side.sign > 0:
             target = price_round(req.target, spec.tick_size)
         else:
@@ -275,5 +276,6 @@ def fill(
     return FilledPlan(
         side=side, direction_reason=why, timeframe=tf, n_steps=n_steps, entry=entry, stop=stop, target=target,
         lots=lots, risk_money=risk_money, risk_budget=budget, reward_money=reward_money, costs=costs, margin=margin,
+        swap=swap,
         atr=atr_d, stop_basis=basis, realism=realism, resistance=resistance, notes=notes, problems=problems,
     )  # fmt: skip

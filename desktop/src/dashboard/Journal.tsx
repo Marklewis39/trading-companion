@@ -1,5 +1,5 @@
 // T22 Journal: closed trades with filters, the weekly review, a debrief, notes and a replay on the chart.
-import { ChartCandlestick, Save } from "lucide-react";
+import { ChartCandlestick, FileSpreadsheet, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import { Empty, ErrorNote } from "../components/bits";
@@ -7,11 +7,11 @@ import { money } from "../format";
 import { Term } from "../learn";
 import { DebriefCard } from "../tabs/TradesTab";
 import type { Debrief, JournalTrade } from "../types";
-import type { FocusLine } from "./ChartView";
+import type { FocusLine, Replay } from "./ChartView";
 
 type Result = "all" | "wins" | "losses";
 
-export function Journal({ currency, onReplay }: { currency: string; onReplay: (symbol: string, lines: FocusLine[], title: string) => void }) {
+export function Journal({ currency, onReplay }: { currency: string; onReplay: (symbol: string, lines: FocusLine[], title: string, replay: Replay) => void }) {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<{ trades: JournalTrade[]; review: string } | null>(null);
   const [debriefs, setDebriefs] = useState<Debrief[]>([]);
@@ -22,6 +22,7 @@ export function Journal({ currency, onReplay }: { currency: string; onReplay: (s
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [exported, setExported] = useState<string | null>(null);
 
   const load = () => api<{ trades: JournalTrade[]; review: string }>(`/v1/journal?days=${days}`).then(setData, (e) => setError(e instanceof ApiError ? e.message : "Could not load the journal"));
   useEffect(() => {
@@ -48,9 +49,24 @@ export function Journal({ currency, onReplay }: { currency: string; onReplay: (s
     }
   };
 
+  const exportTrades = async () => {
+    try {
+      const r = await api<{ trades: number; path: string }>("/v1/journal/export", { method: "POST" });
+      setExported(`Saved ${r.trades} trade${r.trades === 1 ? "" : "s"} to ${r.path}`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not save the spreadsheet");
+    }
+  };
+
   return (
     <div className="stack">
       <ErrorNote text={error} />
+      <div className="filters">
+        <button className="btn btn-ghost" onClick={() => void exportTrades()}>
+          <FileSpreadsheet size={16} aria-hidden /> Save all trades as a spreadsheet
+        </button>
+        {exported && <p role="status">{exported}</p>}
+      </div>
       {data?.review && (
         <section className="card stack-s" aria-label="Weekly review">
           <h2>Review</h2>
@@ -148,7 +164,8 @@ export function Journal({ currency, onReplay }: { currency: string; onReplay: (s
               ...(sel.planned_stop ? [{ price: Number(sel.planned_stop), label: "stop", kind: "stop" as const }] : []),
               ...(sel.planned_target ? [{ price: Number(sel.planned_target), label: "target", kind: "target" as const }] : []),
               { price: Number(sel.exit), label: "exit", kind: "exit" },
-            ], `Replay: ${sel.side} ${sel.symbol}, opened ${new Date(sel.opened_at).toLocaleString()} and closed ${new Date(sel.closed_at).toLocaleString()}.`)}>
+            ], `Replay: ${sel.side} ${sel.symbol}, opened ${new Date(sel.opened_at).toLocaleString()} and closed ${new Date(sel.closed_at).toLocaleString()}.`,
+              { opened: Date.parse(sel.opened_at) / 1000, closed: Date.parse(sel.closed_at) / 1000, side: sel.side })}>
               <ChartCandlestick size={18} aria-hidden /> Replay on the chart
             </button>
           </div>

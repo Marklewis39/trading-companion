@@ -63,6 +63,13 @@ class TradeRecord(DomainModel):
         return self.opened_at.strftime("%A")
 
 
+def _cell(value: Any) -> Any:
+    """Text that starts like a formula is quoted, so a trade comment can never run as one in Excel."""
+    if value is None:
+        return ""
+    return f"'{value}" if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+
+
 class SignalRecord(DomainModel):
     """A trade idea, taken or skipped. Skipped ideas keep every reason (risk, news, pre-send audit)."""
 
@@ -228,15 +235,17 @@ class TradeJournal:
         return [SignalRecord.model_validate_json(b) for (b,) in self.db.execute(q + " order by at", args)]
 
     def export_csv(self, path: Path) -> int:
-        rows = self.trades()
+        """All closed trades as a spreadsheet file. Returns the number of trades."""
+        rows, notes = self.trades(), self.notes()
         cols = ["position_id", "symbol", "side", "strategy", "opened_at", "closed_at", "lots", "entry", "exit",
                 "planned_stop", "planned_target", "planned_risk", "planned_r", "realised_r", "gross", "commission",
                 "swap", "net", "mae", "mfe", "session", "regime", "note", "emotion"]  # fmt: skip
-        with path.open("w", newline="", encoding="utf-8") as f:
+        with path.open("w", newline="", encoding="utf-8-sig") as f:  # the mark makes Excel read it as UTF-8
             w = csv.writer(f)
             w.writerow(cols)
             for t in rows:
                 d = t.model_dump()
                 d["realised_r"] = t.realised_r
-                w.writerow([d.get(c, "") if d.get(c) is not None else "" for c in cols])
+                d["note"] = notes.get(t.position_id) or t.note
+                w.writerow([_cell(d.get(c)) for c in cols])
         return len(rows)

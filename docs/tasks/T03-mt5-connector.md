@@ -53,6 +53,8 @@ multi-account support. **Out:** MT4 (T04), MQL5 EA mode for Mac/VPS (optional st
 - `MetaTrader5` only works on Windows with the terminal running and logged in.
 - Hedging vs netting accounts behave differently (`account_info().margin_mode`).
 - Some brokers reject SL/TP on market orders for certain fill modes — fall back to send-then-modify.
+- `trade_tick_value` can be wrong (HFM: 11 of 26 symbols). `spec()` compares it with `order_calc_profit` and uses the calculated value
+  when they differ by more than 2%.
 - Prices and stops must be rounded to `digits`/tick size or the order is rejected.
 
 ## References

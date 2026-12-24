@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -10,7 +11,7 @@ import pandas as pd
 import pytest
 
 from app.connectors.paper import PaperBroker, PaperConfig
-from app.domain import AccountState, Direction, Quote, Side, Timeframe, TradePlanRequest
+from app.domain import AccountState, Direction, Quote, Side, SwapMode, Timeframe, TradePlanRequest
 from app.news import EconomicEvent, Impact, Tier
 from app.planner import (
     BarReturns,
@@ -157,6 +158,26 @@ def test_carry_charged_only_while_open() -> None:
     )
     still_open = np.mean(base.exit_step > 20)
     assert base.ev - fund.ev == pytest.approx(2.0 * still_open)
+
+
+def test_overnight_fees_are_charged_once_however_they_are_stated(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[tuple[float, float]] = []
+
+    def spy(trade: TradeSpec, *a: Any, **kw: Any) -> Any:
+        seen.append((trade.fixed_costs, sum(c.cost for c in kw["carries"])))
+        return simulate(trade, *a, **kw)
+
+    monkeypatch.setattr("app.planner.planner.simulate", spy)
+    ctx = gold_ctx()
+    for spec in (
+        xauusd(swap_mode=SwapMode.NONE),
+        xauusd(swap_long=Decimal(-45)),
+        xauusd(swap_mode=SwapMode.POINTS, swap_long=Decimal(-45)),  # 45 points = 45 dollars a lot
+    ):
+        planner().plan(gold_req(time_limit=timedelta(hours=24)), replace(ctx, spec=spec))
+    free, money, points = seen[0], seen[len(seen) // 3], seen[2 * len(seen) // 3]
+    assert free[1] == 0 and money[1] > 0 and money == points
+    assert money[0] == pytest.approx(free[0], rel=0.2)  # the fee is not also part of the fixed costs
 
 
 def test_speed_ten_thousand_paths_five_hundred_steps() -> None:

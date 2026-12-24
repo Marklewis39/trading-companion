@@ -89,7 +89,7 @@ A no-code screen where the user's plan has exactly four sections — **Entry cri
     Confident signals on both sides give "no trade". `p_win` stays empty until T27 calibrates it.
   - `status.py`: `StatusStore`. Only `by="validation_lab"` (T14/T15) can approve; anything else raises.
   - `rules.py`: the Trading Plan backend: four sections, condition vocabulary, `compile_plan()` and 3 templates.
-  - `registry.py`: the 18 strategies, `catalog()`, and `evaluate()` (strategies that suit the timeframe, carry
+  - `registry.py`: the 19 strategies, `catalog()`, and `evaluate()` (strategies that suit the timeframe, carry
     tilt applied, controls skipped, one failing strategy logged and skipped).
   - `library/`: S1-S12, N1-N3. `cards/`: one markdown card per strategy.
 - **Library:** S1 Turtle (system 1/2, skip-after-winner), S2 time-series momentum (weekly review), S3 MA pullback,
@@ -122,6 +122,8 @@ A no-code screen where the user's plan has exactly four sections — **Entry cri
   - Volatility scaling for S2 is the risk manager's job: the signal only gives direction.
 - **Added 2026-12-23:** S6b, the opening-range breakout with a gap check, a closer stop and a target of twice the risk
   (`library/intraday.py`, card `s6b_orb_gap.md`). In a first test it did not clearly beat luck. S6 itself is unchanged.
+- **Added 2026-12-23:** S15, a buy-only crypto trend rule (`library/trend.py`, card `s15_crypto_trend.md`), from the study
+  [Areas not covered](../studies/uncovered-areas.md). Not validated by the lab; paper only.
 - **Added 2026-12-20:** S13 multi-speed trend and S14 late-day momentum (`library/institutional.py`), from the study
   [How institutions trade](../studies/how-institutions-trade.md). Both failed validation and stay on paper.
 - **Naming note:** `app.strategies.Signal` is the library's rich signal. `app.domain.Signal` stays the small

@@ -35,7 +35,7 @@ def backtest(strategy: Strategy, markets: Market | Sequence[Market], cfg: Backte
     per_seed = np.zeros(seeds)
     strat_fast = 0.0
     holds = []
-    complete = seeds > 0
+    complete, compared = seeds > 0, 0
     for m in mkts:
         inp = prepare(m, cfg)
         mine = simulate(strategy, m, cfg, inp).total_return
@@ -43,10 +43,12 @@ def backtest(strategy: Strategy, markets: Market | Sequence[Market], cfg: Backte
         b = random_entries(strategy, m, cfg, seeds=seeds, inputs=inp, strategy_return=mine)
         if len(b.returns) == seeds:
             per_seed += np.asarray(b.returns)
-        else:  # the strategy never traded here: nothing to randomise
+            compared += 1
+        elif mine != 0:  # traded here but could not be randomised: no fair comparison
             complete = False
+        # a market the strategy never traded (often too little history) adds nothing to either side
         holds.append(buy_and_hold(m, cfg))
-    if complete:
+    if complete and compared:
         rnd = RandomBenchmark(returns=per_seed.tolist(), strategy_return=strat_fast)
     bh = [h["total_return"] for h in holds if h["total_return"] is not None]
     dds = [h["max_drawdown"] for h in holds if h["max_drawdown"] is not None]

@@ -86,6 +86,11 @@ over historical data, with honest costs — plus a vectorised fast path for para
     call it an edge. Buy-and-hold averaged +88% over the three markets.
   - S3 MA pullback: -5.7%, lost money even before costs; beat 43 of 100 random runs.
   - On a $10,000 account most gold and US30 Turtle trades are refused: even 0.01 lots would risk more than 0.5%.
+- **Fixed 2026-12-24:** a test whose last candle ended at Friday's close could not close its open trades, because the market was
+  shut. Their profit counted in the total return but not in the trade list, profit factor or verdict. S2 on ten years of daily data
+  showed a profit factor of 0.79 while the account was up 10%. Reports saved before this date can have the same fault.
+- **Fixed 2026-12-24:** one market the strategy never traded, often for lack of history, cancelled the random-entry comparison for all
+  the others. It now adds nothing to either side.
 - **Not built:** historical funding rates for crypto perpetuals (the broker charges a funding rate when one is
   set; none is loaded from history yet). Lower-timeframe data to resolve "stop or target first" (stop first is
   always assumed).

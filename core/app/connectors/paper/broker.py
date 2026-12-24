@@ -51,7 +51,7 @@ from app.domain import (
     lots_valid,
     margin_required,
     price_pnl,
-    value_per_price_unit,
+    swap_per_night,
 )
 from app.domain.base import DomainModel, MutableDomainModel
 from app.domain.market_hours import funding_times_between, is_market_open, rollovers_between, swap_multiplier
@@ -622,11 +622,7 @@ class PaperBroker:
                 nights = swap_multiplier(r, spec.swap_triple_weekday)
                 if nights == 0:
                     continue
-                rate = spec.swap_long if pos.side is Side.BUY else spec.swap_short
-                if spec.swap_mode is SwapMode.MONEY:
-                    amount = self._to_account(rate * pos.lots * nights, spec.swap_ccy or spec.tick_value_ccy)
-                else:
-                    amount = rate * spec.point * value_per_price_unit(spec, pos.lots, ccy, self._fx) * nights
+                amount = swap_per_night(spec, pos.side, pos.lots, ccy, self._fx) * nights
                 self._book_cost(pos, DealKind.SWAP, amount, r)
         for pos in list(self.state.positions.values()):
             spec = self._spec(pos.symbol)

@@ -18,7 +18,7 @@ from app.domain import Direction, OrderAck, OrderIntent, Quote, Side, TradePlanR
 from app.domain.base import DomainModel
 from app.domain.market_hours import funding_times_between, rollovers_between, swap_multiplier
 from app.domain.money import ZERO, uuid7
-from app.domain.symbols import SwapMode
+from app.domain.sizing import swap_per_night
 from app.news import Impact, Tier
 from app.risk import MarketContext, RiskManager, TradeRequest
 from app.risk.costs import breakeven_win_rate
@@ -170,10 +170,10 @@ class Planner:
         # carry: swap at rollovers, funding on perpetuals (charged to paths still open)
         side = f.side or Side.BUY
         spec = ctx.spec
-        if spec.swap_mode is SwapMode.MONEY:
-            per_night = spec.swap_long if side is Side.BUY else spec.swap_short
+        per_night = swap_per_night(spec, side, f.lots, ctx.account.currency, ctx.fx)
+        if per_night:
             for r in rollovers_between(ctx.now, end):
-                cost = float(-per_night * f.lots * swap_multiplier(r, spec.swap_triple_weekday))
+                cost = float(-per_night * swap_multiplier(r, spec.swap_triple_weekday))
                 if cost:
                     carries.append(Carry(step_of(r), cost))
         if spec.funding_interval_hours and ctx.funding_rate is not None:
@@ -198,7 +198,8 @@ class Planner:
             stop=float(f.stop),
             target=float(f.target),
             money_per_price_unit=vpu,
-            fixed_costs=max(float(f.costs) - spread_cost, 0.0),  # spread is already in the prices
+            # spread is already in the prices; overnight fees are charged night by night in ``carries``
+            fixed_costs=max(float(f.costs - f.swap) - spread_cost, 0.0),
         )
         block = max(1, int(8 * 3600 / f.timeframe.seconds))  # one trading session
         res = simulate(trade, hist, max(f.n_steps, 1), n_paths=paths, block=block,

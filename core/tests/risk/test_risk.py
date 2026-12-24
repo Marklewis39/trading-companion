@@ -18,6 +18,7 @@ from app.domain import (
     RiskSettings,
     Side,
     StaticFxConverter,
+    SwapMode,
     SymbolSpec,
     beginner_settings,
     max_open_trades_text,
@@ -38,6 +39,7 @@ from app.risk import (
     weekend_flatten_due,
 )
 from app.risk.correlation import Exposure
+from app.risk.costs import round_trip_costs
 from tests.factories import btc_perp, btcusdt, eurusd, flat_bar, usdjpy, xauusd
 
 TUE = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)  # Tuesday
@@ -199,6 +201,22 @@ def test_reward_risk_costs_and_breakeven() -> None:
         and Decimal("0.35") < good.breakeven_win_rate < Decimal("0.38")
     )  # 1/(1+1.86) plus costs
     assert breakeven_win_rate(Decimal(100), Decimal(200), Decimal(0)) == 1 / Decimal(3)
+
+
+@pytest.mark.parametrize(
+    ("spec", "want"),
+    [
+        (eurusd(), "7.5"),  # stated in money
+        (eurusd(swap_mode=SwapMode.POINTS), "7.5"),  # the same fee stated in points
+        (eurusd(swap_mode=SwapMode.NONE), "0"),
+        (eurusd(swap_ccy="EUR"), "8.25"),  # charged in euros, account in dollars
+    ],
+)
+def test_overnight_fees_count_however_the_broker_states_them(spec: SymbolSpec, want: str) -> None:
+    fx = StaticFxConverter({("EUR", "USD"): Decimal("1.1")})
+    costs = round_trip_costs(spec, Side.BUY, Decimal(1), Decimal("1.08"), Decimal("0.0001"), "USD", fx=fx,
+                             hold=timedelta(days=1), now=datetime(2026, 1, 12, 12, tzinfo=UTC))  # fmt: skip
+    assert costs.swap == Decimal(want)  # Monday to Tuesday: one night
 
 
 def test_spread_backstop() -> None:

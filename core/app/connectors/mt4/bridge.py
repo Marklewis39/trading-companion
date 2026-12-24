@@ -28,13 +28,14 @@ from pathlib import Path
 from types import SimpleNamespace as Row
 from typing import Any
 
-from app.news.sources import common_files_dir
-
 from ..errors import AuthFailed, ConnectionLost, ConnectorError, NotFound, UnknownError
 from ..mt5 import mapping as m
 from ..mt5.terminals import data_dirs
 
 PROTOCOL = 1
+# MODE_SWAPTYPE: 0 points, 1 base currency, 2 yearly interest, 3 margin currency
+MT4_SWAP = {0: m.SWAP_MODE_POINTS, 1: m.SWAP_MODE_CURRENCY_SYMBOL, 2: m.SWAP_MODE_INTEREST_CURRENT,
+            3: m.SWAP_MODE_CURRENCY_MARGIN}  # fmt: skip
 EA_NAME = "TradeBridge.mq4"
 ALIVE_S = 5.0  # no heartbeat for this long: MetaTrader is closed, frozen or the EA was removed
 HISTORY_LOADING = 4066  # the terminal is downloading the candles: ask again
@@ -87,6 +88,8 @@ class Bridge:
     def __init__(
         self, root: Path | None = None, *, login: int | None = None, now: Callable[[], float] = time.time
     ) -> None:
+        from app.news.sources import common_files_dir  # here, not above: app.news loads the connectors itself
+
         self.root = root or common_files_dir() / "TradingCompanion" / "mt4"
         self.wanted, self._now = login, now
         self.folder: Path | None = None
@@ -230,11 +233,12 @@ class Mt4Api:
         )
         info = Row(
             name=r["name"], visible=True, path=r.get("path", ""), currency_base=r["base"] if forex else "",
+            currency_margin=r["base"] if forex else "",  # not reported for CFDs: fee type 3 is then logged, not guessed
             currency_profit=r["profit"], trade_calc_mode=m.SYMBOL_CALC_MODE_FOREX if forex else m.SYMBOL_CALC_MODE_CFDINDEX,
             digits=r["digits"], point=r["point"], trade_tick_size=r["tick_size"], trade_tick_value=r["tick_value"],
             trade_contract_size=r["contract"], volume_min=r["lot_min"], volume_max=r["lot_max"],
             volume_step=r["lot_step"], trade_stops_level=r["stops"], trade_mode=r["trade_mode"], filling_mode=0,
-            swap_mode=m.SWAP_MODE_POINTS if int(r["swap_type"]) == 0 else m.SWAP_MODE_DISABLED,
+            swap_mode=MT4_SWAP.get(int(r["swap_type"]), m.SWAP_MODE_DISABLED),
             swap_long=r["swap_long"], swap_short=r["swap_short"], swap_rollover3days=r["swap_day"], margin=r["margin"],
         )  # fmt: skip
         self._infos[str(r["name"])] = info

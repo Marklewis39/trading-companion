@@ -16,6 +16,7 @@ from app.connectors import Connector
 from app.connectors.errors import ConnectionLost, UnknownError
 from app.connectors.mt4 import Bridge, Mt4Connector, bridge
 from app.connectors.mt4.bridge import ea_source, install
+from app.connectors.mt5 import mapping as m
 from app.domain import CloseReason, DealKind, ErrorCode, OrderIntent, Side, Timeframe
 from tests.connectors.conformance import ConnectorConformance
 from tests.connectors.fake_mt4 import FakeMt4
@@ -112,6 +113,18 @@ async def test_losing_metatrader_is_noticed_and_it_reconnects(pair: tuple[Mt4Con
     fake.beat()
     with pytest.raises(ConnectionLost, match="MetaTrader 4"):
         await c.account()
+
+
+@pytest.mark.parametrize(("kind", "mode"), [(0, "points"), (1, "money"), (2, "money"), (3, "money")])
+async def test_every_overnight_fee_type_is_read(
+    pair: tuple[Mt4Connector, FakeMt4], monkeypatch: pytest.MonkeyPatch, kind: int, mode: str
+) -> None:
+    api: Any = pair[0]._api
+    real = api.bridge.get
+    monkeypatch.setattr(api.bridge, "get", lambda *a, **kw: [r | {"swap_type": kind} for r in real(*a, **kw)])
+    info = api.symbols_get()[0]
+    spec = m.symbol_spec(info, account_ccy="USD", leverage=100, price=1.1)
+    assert spec.swap_mode.value == mode
 
 
 async def test_helper_version_and_two_terminals_are_explained(tmp_path: Path) -> None:

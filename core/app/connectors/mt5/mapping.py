@@ -7,6 +7,7 @@ MetaTrader5 5.0.62xx) so mapping can be unit-tested on any machine.
 from __future__ import annotations
 
 import hashlib
+import logging
 from collections import defaultdict
 from decimal import Decimal
 from typing import Any
@@ -32,6 +33,8 @@ from app.domain import (
 
 from .server_time import ServerClock
 
+log = logging.getLogger(__name__)
+
 # --- MetaTrader5 constants -------------------------------------------------------------------
 ACCOUNT_TRADE_MODE_DEMO, ACCOUNT_TRADE_MODE_CONTEST, ACCOUNT_TRADE_MODE_REAL = 0, 1, 2
 ACCOUNT_MARGIN_MODE_NETTING, ACCOUNT_MARGIN_MODE_EXCHANGE, ACCOUNT_MARGIN_MODE_HEDGING = 0, 1, 2
@@ -47,7 +50,8 @@ SYMBOL_TRADE_MODE_DISABLED, SYMBOL_TRADE_MODE_LONGONLY = 0, 1
 SYMBOL_TRADE_MODE_SHORTONLY, SYMBOL_TRADE_MODE_CLOSEONLY = 2, 3
 SYMBOL_CALC_MODE_FOREX, SYMBOL_CALC_MODE_CFDINDEX, SYMBOL_CALC_MODE_FOREX_NO_LEVERAGE = 0, 3, 5
 SYMBOL_CALC_MODE_EXCH_STOCKS, SYMBOL_CALC_MODE_EXCH_STOCKS_MOEX = 32, 38
-SWAP_MODE_DISABLED, SWAP_MODE_POINTS, SWAP_MODE_CURRENCY_DEPOSIT = 0, 1, 4
+SWAP_MODE_DISABLED, SWAP_MODE_POINTS, SWAP_MODE_CURRENCY_SYMBOL, SWAP_MODE_CURRENCY_MARGIN = 0, 1, 2, 3
+SWAP_MODE_CURRENCY_DEPOSIT, SWAP_MODE_INTEREST_CURRENT, SWAP_MODE_INTEREST_OPEN = 4, 5, 6
 DEAL_TYPE_BUY, DEAL_TYPE_SELL = 0, 1
 DEAL_TYPES_COMMISSION = {7, 8, 9, 10, 11}
 DEAL_ENTRY_IN, DEAL_ENTRY_OUT, DEAL_ENTRY_INOUT, DEAL_ENTRY_OUT_BY = 0, 1, 2, 3
@@ -200,6 +204,59 @@ def classify(info: Any) -> AssetClass:
     return AssetClass.INDEX
 
 
+def _swap(
+    info: Any, account_ccy: str, money_divisor: int, price: float | None, tick_value: float
+) -> tuple[SwapMode, Decimal]:
+    """How the overnight fee is stated, and what to multiply it by to get points or account money per lot per night."""
+    mode = int(getattr(info, "swap_mode", SWAP_MODE_DISABLED))
+    if mode == SWAP_MODE_POINTS:
+        return SwapMode.POINTS, Decimal(1)
+    if mode == SWAP_MODE_CURRENCY_DEPOSIT:
+        return SwapMode.MONEY, Decimal(1) / money_divisor
+    size = float(info.trade_tick_size or info.point)
+    per_unit = tick_value / money_divisor / size  # account money when the price of one lot moves by 1.0
+    factor: float | None = None
+    if mode in (SWAP_MODE_CURRENCY_SYMBOL, SWAP_MODE_CURRENCY_MARGIN):
+        field = "currency_base" if mode == SWAP_MODE_CURRENCY_SYMBOL else "currency_margin"
+        ccy = str(getattr(info, field, "") or "")
+        if ccy == account_ccy:
+            factor = 1.0
+        elif ccy and ccy == str(getattr(info, "currency_profit", "") or ""):
+            factor = per_unit / float(info.trade_contract_size)
+        elif ccy and ccy == str(getattr(info, "currency_base", "") or "") and price:
+            factor = per_unit * float(price) / float(info.trade_contract_size)
+    elif mode in (SWAP_MODE_INTEREST_CURRENT, SWAP_MODE_INTEREST_OPEN) and price:
+        factor = (
+            per_unit * float(price) / 100 / 360
+        )  # yearly percentage of the position, on a 360-day bank year
+    if factor is not None:
+        return SwapMode.MONEY, Decimal(repr(factor))
+    if mode != SWAP_MODE_DISABLED and any(getattr(info, k, 0) for k in ("swap_long", "swap_short")):
+        log.warning("%s: overnight fee type %s is not supported, so its cost is not counted", info.name, mode)
+    return SwapMode.NONE, Decimal(1)
+
+
+CHECK_LOTS = (
+    1000.0  # only a calculation, never an order: large, because MetaTrader rounds the answer to cents
+)
+
+
+def checked_tick_value(info: Any, move: float, profit: float | None) -> float | None:
+    """The tick value MetaTrader's own calculator implies, when the reported one disagrees; otherwise None.
+
+    Some brokers leave it in the instrument's currency or simply wrong (HFM: GER40 7% low, USA500 ten times high),
+    which makes trades risk more or less than the plan says. ``profit`` is for ``CHECK_LOTS`` lots over ``move``."""
+    reported = float(info.trade_tick_value or getattr(info, "trade_tick_value_profit", 0) or 0)
+    if not profit or profit < 1 or move <= 0:  # no answer, or lost in rounding to cents
+        return None
+    implied = profit / CHECK_LOTS / move * float(info.trade_tick_size or info.point)
+    if reported > 0 and abs(implied / reported - 1) <= 0.02:
+        return None
+    log.warning("%s: broker reports tick value %s but its own profit calculation gives %.6g; using that",
+                info.name, reported, implied)  # fmt: skip
+    return implied
+
+
 def symbol_spec(
     info: Any,
     *,
@@ -208,11 +265,14 @@ def symbol_spec(
     margin_one_lot: float | None = None,
     price: float | None = None,
     leverage: int = 0,
+    tick_value: float | None = None,
 ) -> SymbolSpec:
     """Build a SymbolSpec. ``tick_value`` is converted to the REAL account currency (cent → /100)."""
     digits = int(info.digits)
     raw_tick_size = float(info.trade_tick_size or info.point)
-    raw_tick_value = float(info.trade_tick_value or getattr(info, "trade_tick_value_profit", 0) or 0)
+    raw_tick_value = tick_value or float(
+        info.trade_tick_value or getattr(info, "trade_tick_value_profit", 0) or 0
+    )
     if raw_tick_size <= 0 or raw_tick_value <= 0:
         raise ValueError(f"{info.name}: tick size/value not available (no quotes yet?)")
     asset = classify(info)
@@ -226,13 +286,7 @@ def symbol_spec(
         rate = 1 / leverage if leverage > 0 else 1.0
     rate = min(max(rate, 1e-5), 1.0)
 
-    mode = int(getattr(info, "swap_mode", SWAP_MODE_DISABLED))
-    if mode == SWAP_MODE_POINTS:
-        swap_mode, swap_div = SwapMode.POINTS, 1
-    elif mode == SWAP_MODE_CURRENCY_DEPOSIT:
-        swap_mode, swap_div = SwapMode.MONEY, money_divisor
-    else:  # other modes (base/margin currency, interest) are not modelled yet
-        swap_mode, swap_div = SwapMode.NONE, 1
+    swap_mode, swap_factor = _swap(info, account_ccy, money_divisor, price, raw_tick_value)
 
     base = str(getattr(info, "currency_base", "") or "") or canonical_symbol(str(info.name))[:3]
     quote = str(getattr(info, "currency_profit", "") or "") or account_ccy
@@ -252,8 +306,8 @@ def symbol_spec(
         margin_rate=Decimal(repr(round(rate, 6))),
         stops_level_points=int(getattr(info, "trade_stops_level", 0) or 0),
         swap_mode=swap_mode,
-        swap_long=Decimal(repr(float(getattr(info, "swap_long", 0.0)))) / swap_div,
-        swap_short=Decimal(repr(float(getattr(info, "swap_short", 0.0)))) / swap_div,
+        swap_long=Decimal(repr(float(getattr(info, "swap_long", 0.0)))) * swap_factor,
+        swap_short=Decimal(repr(float(getattr(info, "swap_short", 0.0)))) * swap_factor,
         swap_triple_weekday=(int(getattr(info, "swap_rollover3days", 3)) - 1) % 7,  # MQL: 0 = Sunday
         trading_hours=TradingHours.ALWAYS if asset is AssetClass.CRYPTO_CFD else TradingHours.FX_WEEK,
     )

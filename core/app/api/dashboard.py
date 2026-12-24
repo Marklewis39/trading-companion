@@ -199,18 +199,20 @@ def _times(frame: Any) -> list[int]:
 
 
 async def chart(svc: PlanService, symbol: str, tf: Timeframe = Timeframe.H1, count: int = 300,
-                paper: bool | None = None) -> dict[str, Any]:  # fmt: skip
+                paper: bool | None = None, until: datetime | None = None) -> dict[str, Any]:  # fmt: skip
     """Candles, 50/200 moving averages, the chart reading's drawings (zones, gaps, order blocks, structure
-    labels), the strategy ideas as markers and a plain-language read. Times are UTC seconds."""
+    labels), the strategy ideas as markers and a plain-language read. Times are UTC seconds.
+    ``until`` shows the chart as it stood at a past moment (replaying a journal trade)."""
     from app.api.glue import PLAN_BARS, PlanError
 
     count = max(50, min(count, CHART_MAX))
     conn, _ = svc.conn(paper)
     symbol = await svc.resolve(conn, symbol)
     spec = next(s for s in await conn.list_symbols() if s.symbol == symbol)
-    now = svc.clock()
+    past = until is not None and until < svc.clock()
+    now = until if past and until is not None else svc.clock()
     raw = await conn.get_bars(symbol, tf, now - tf.delta * PLAN_BARS * 2 - timedelta(days=7), now)
-    done = [b for b in raw if b.complete][-PLAN_BARS:]
+    done = [b for b in raw if b.complete and (not past or b.ts_close <= now)][-PLAN_BARS:]
     if len(done) < 300:
         raise PlanError(f"Not enough price history for {symbol} yet ({len(done)} bars)")
     frame = bars_to_frame(done)
@@ -229,8 +231,8 @@ async def chart(svc: PlanService, symbol: str, tf: Timeframe = Timeframe.H1, cou
     closes = frame["close"].to_numpy(dtype=float)
     out_bars = [{"time": times[i], "open": float(frame["open"].iat[i]), "high": float(frame["high"].iat[i]),
                  "low": float(frame["low"].iat[i]), "close": float(closes[i])} for i in range(first, n)]  # fmt: skip
-    forming = [b for b in raw if not b.complete]
-    get_forming = getattr(conn, "forming_bar", None)
+    forming = [] if past else [b for b in raw if not b.complete]
+    get_forming = None if past else getattr(conn, "forming_bar", None)
     if not forming and get_forming is not None:  # shown on the chart only; the reading above used closed bars
         b = await get_forming(symbol, tf)
         forming = [b] if b is not None else []

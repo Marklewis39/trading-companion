@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { candleAt, ChartView, replayTimeframe } from "./dashboard/ChartView";
 import { Dashboard, SCREENS } from "./dashboard/Dashboard";
 import { Home } from "./dashboard/Home";
 import { IdeaCard } from "./dashboard/Ideas";
@@ -164,6 +165,33 @@ describe("every number has a glossary term and a unit", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Chased the move." } });
     fireEvent.click(screen.getByRole("button", { name: /Save note/ }));
     await waitFor(() => expect(puts).toEqual([{ text: "Chased the move." }]));
+  });
+
+  it("replaying a trade opens the chart at the time of the trade, without today's price", async () => {
+    const day = 86_400, opened = Date.parse("2026-03-02T10:00:00Z") / 1000, hour = 3600;
+    const bars = Array.from({ length: 30 }, (_, i) => ({ time: opened + (i - 10) * hour, open: 1, high: 2, low: 0.5, close: 1.5 }));
+    const urls: string[] = [];
+    mockFetch({ ...ROUTES, "/v1/chart/": { ...ROUTES["/v1/chart/"], bars } });
+    const real = fetch;
+    vi.stubGlobal("fetch", (u: string, i?: RequestInit) => (urls.push(u), real(u, i)));
+    drawn.updates.length = 0;
+    const replay = { opened, closed: opened + 4 * day, side: "buy" as const };
+    wrap(<ChartView symbols={["EURUSD.m"]} symbol="EURUSD.m" onSymbol={() => {}} focus={[]} replay={replay} tick={{ bid: 9, at: opened + 300 * day }} />);
+    await waitFor(() => expect(drawn.markers).toBe(2)); // the idea and the entry; the exit is after these candles
+    expect(urls[0]).toContain("timeframe=H1");
+    expect(new Date(decodeURIComponent(urls[0].split("until=")[1])).getTime() / 1000).toBe(opened + 4 * day + 40 * hour);
+    expect(drawn.updates).toEqual([]);
+    expect(replayTimeframe({ ...replay, closed: opened + hour })).toBe("M15");
+    expect(replayTimeframe({ ...replay, closed: opened + 90 * day })).toBe("D1");
+    expect(candleAt(bars, opened + 1800, hour)).toBe(opened);
+    expect(candleAt(bars, opened - 20 * hour, hour)).toBeNull();
+  });
+
+  it("Journal saves the trades as a spreadsheet and says where", async () => {
+    mockFetch({ ...ROUTES, "/v1/journal/export": { trades: 1, path: "C:\\data\\exports\\trades.csv" } });
+    wrap(<Journal currency="USD" onReplay={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: /spreadsheet/ }));
+    expect((await screen.findByRole("status")).textContent).toBe("Saved 1 trade to C:\\data\\exports\\trades.csv");
   });
 });
 

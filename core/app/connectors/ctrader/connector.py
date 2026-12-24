@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 from collections.abc import AsyncIterator, Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -35,6 +36,7 @@ from app.domain import (
     Position,
     Quote,
     Side,
+    SwapMode,
     SymbolSpec,
     Timeframe,
     TradingHours,
@@ -50,6 +52,8 @@ from ..candles import CandleStore
 from ..errors import AuthFailed, ConnectionLost, MarketClosed, NotFound, RateLimited, UnknownError
 from ..registry import register
 from ..wsrpc import Dial, JsonSocket, dial
+
+log = logging.getLogger(__name__)
 
 HOSTS = {True: "wss://demo.ctraderapi.com:5036", False: "wss://live.ctraderapi.com:5036"}
 SCALE = Decimal(100_000)  # prices in price and candle messages are whole numbers of 1/100000
@@ -115,6 +119,29 @@ def _money(v: Any, digits: Any) -> Decimal:
 
 def _reject(coid: str, code: ErrorCode, message: str) -> OrderAck:
     return OrderAck(client_order_id=coid, status=OrderStatus.REJECTED, error=code, message=message)
+
+
+_DAYS = ("NONE", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+
+
+def overnight(full: dict[str, Any], digits: int, name: str) -> dict[str, Any]:
+    """Overnight fee fields of a symbol, as points per lot per night. The API leaves out fields at their default."""
+    rates = [Decimal(str(full.get(k) or 0)) for k in ("swapLong", "swapShort")]
+    if not any(rates):
+        return {}
+    kind = str(full.get("swapCalculationType", 0))
+    if kind in ("0", "PIPS"):
+        scale = Decimal(10) ** (digits - int(full.get("pipPosition", digits)))
+    elif kind in ("2", "POINTS"):
+        scale = Decimal(1)
+    else:  # a yearly percentage needs the price, which is not known when symbols load
+        log.warning("%s: overnight fee type %s is not supported, so its cost is not counted", name, kind)
+        return {}
+    scale *= Decimal(24) / int(full.get("swapPeriod") or 24)  # some symbols are charged several times a day
+    day = str(full.get("swapRollover3Days", 1))
+    number = int(day) if day.isdigit() else _DAYS.index(day)
+    out = {"swap_mode": SwapMode.POINTS, "swap_long": rates[0] * scale, "swap_short": rates[1] * scale}
+    return out | ({"swap_triple_weekday": number - 1} if number else {})
 
 
 def asset_class(base: str, quote: str, name: str) -> AssetClass:
@@ -287,6 +314,7 @@ class CTraderConnector:
             margin_rate=min(Decimal(1), 1 / max(self._leverage, Decimal(1))),
             stops_level_points=int(full.get("slDistance") or 0) if in_points else 0,
             trading_hours=TradingHours.ALWAYS if kind is AssetClass.CRYPTO_CFD else TradingHours.FX_WEEK,
+            **overnight(full, digits, name),
         )  # fmt: skip
         self._ids[name], self._names[sid], self._lot[name] = sid, name, lot
 

@@ -17,7 +17,7 @@ import { DEFAULT_FORM, PlanTab, type PlanForm } from "../tabs/PlanTab";
 import { SettingsTab } from "../tabs/SettingsTab";
 import { TradesTab } from "../tabs/TradesTab";
 import type { HomeData, Idea, OrderRow, PositionRow, Summary, WatchRow } from "../types";
-import { ChartView, type FocusLine, type LiveTick } from "./ChartView";
+import { ChartView, type FocusLine, type LiveTick, type Replay } from "./ChartView";
 import { CopyTrading } from "./CopyTrading";
 import { Home } from "./Home";
 import { Ideas } from "./Ideas";
@@ -77,7 +77,7 @@ export function Dashboard({ hasToken, startError }: { hasToken: boolean; startEr
   const [toast, setToast] = useState<string | null>(null);
   const [market, setMarket] = useState<string | null>(null);
   const [chartSym, setChartSym] = useState("XAUUSD");
-  const [focus, setFocus] = useState<{ lines: FocusLine[]; title: string } | undefined>(undefined);
+  const [focus, setFocus] = useState<{ lines: FocusLine[]; title: string; replay: Replay } | undefined>(undefined);
   const [form, setForm] = useState<PlanForm>(DEFAULT_FORM);
   const [runKey, setRunKey] = useState(0);
 
@@ -166,7 +166,7 @@ export function Dashboard({ hasToken, startError }: { hasToken: boolean; startEr
         return <Markets rows={watch} ticks={ticks} selected={market} onSelect={setMarket} onChart={(s) => (setChartSym(s), setFocus(undefined), setScreen("chart"))}
           onPlan={(s) => (setForm({ ...DEFAULT_FORM, symbol: s.replace(/\.[a-z]+$/i, "") }), setScreen("planner"))} />;
       case "chart":
-        return <ChartView symbols={symbols} symbol={chartSym} onSymbol={(s) => (setChartSym(s), setFocus(undefined))} focus={focus?.lines} title={focus?.title} tick={live[chartSym]} />;
+        return <ChartView symbols={symbols} symbol={chartSym} onSymbol={(s) => (setChartSym(s), setFocus(undefined))} focus={focus?.lines} title={focus?.title} replay={focus?.replay} tick={live[chartSym]} />;
       case "ideas":
         return <Ideas onSimulate={simulate} />;
       case "planner":
@@ -186,7 +186,7 @@ export function Dashboard({ hasToken, startError }: { hasToken: boolean; startEr
       case "strategies":
         return <StrategyLibrary />;
       case "journal":
-        return <Journal currency={ccy} onReplay={(s, lines, title) => (setChartSym(s), setFocus({ lines, title }), setScreen("chart"))} />;
+        return <Journal currency={ccy} onReplay={(s, lines, title, replay) => (setChartSym(s), setFocus({ lines, title, replay }), setScreen("chart"))} />;
       case "learn":
         return <LearnTab withTools={false} />;
       case "copy":

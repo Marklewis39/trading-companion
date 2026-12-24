@@ -26,7 +26,7 @@ import weakref
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
@@ -199,7 +199,9 @@ def _build_features(m: Market, tf: Timeframe) -> Features:
     if higher is None:
         higher = {} if tf.delta.days >= 7 else {
             k: v for k, v in resample_stack(df, stack_for(tf), ac).items() if k is not tf}  # fmt: skip
-    swap = (float(m.spec.swap_long), float(m.spec.swap_short)) if m.spec.swap_mode is SwapMode.MONEY else None
+    swap = (
+        (float(m.spec.swap_long), float(m.spec.swap_short)) if m.spec.swap_mode is not SwapMode.NONE else None
+    )
     return Features(m.symbol, tf.value, df, digits=m.spec.digits, asset_class=ac, events=list(m.events),
                     higher=higher, swap=swap)  # fmt: skip
 
@@ -387,6 +389,10 @@ async def _run(strats: list[Strategy], mkts: list[Market], cfg: BacktestConfig) 
             rows.append((now, float(acct.balance), float(acct.equity),
                          float(exposure / acct.equity) if acct.equity > 0 else 0.0, len(positions)))  # fmt: skip
         # the test ends: close what is still open at the last price, so every result is a closed trade
+        # (candles that end at Friday's close leave the clock on a shut market, which refuses orders: step just before it)
+        if broker.state.now is not None:
+            clock["now"] = broker.state.now = broker.state.now - timedelta(seconds=1)
+            fx.set_time(clock["now"])
         for p in await broker.positions():
             if await engine.apply(Action("close", p.id, reason="end of test"), paper=True):
                 ended.add(p.id)

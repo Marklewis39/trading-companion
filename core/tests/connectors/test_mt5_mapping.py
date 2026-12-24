@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace as NS
+from typing import Any
 
 import pytest
 from hypothesis import given
@@ -95,6 +96,39 @@ def test_eurusd_spec_from_symbol_info() -> None:
     assert spec.margin_rate == Decimal("0.01")
     assert spec.swap_mode is SwapMode.POINTS
     assert spec.swap_triple_weekday == 2  # MQL Wednesday (3) -> Python Wednesday (2)
+
+
+@pytest.mark.parametrize(
+    ("kw", "account", "want"),
+    [
+        # HFM's US and German indices: money per lot per night, in the margin currency
+        (
+            dict(swap_mode=3, currency_margin="USD", currency_profit="USD", trade_tick_value=0.01),
+            "USD",
+            -1.57,
+        ),
+        (
+            dict(swap_mode=3, currency_margin="EUR", currency_profit="EUR", trade_tick_value=0.011),
+            "USD",
+            -1.727,
+        ),
+        (dict(swap_mode=2, currency_base="USD", trade_tick_value=0.01), "USD", -1.57),
+        # 1.57% a year of a 7,200 dollar position
+        (dict(swap_mode=5, trade_tick_value=0.01), "USD", -0.314),
+    ],
+)
+def test_other_overnight_fee_types_become_account_money(
+    kw: dict[str, Any], account: str, want: float
+) -> None:
+    base = dict(name="USA500", trade_contract_size=1.0, swap_long=-1.57, swap_short=0.0)
+    info = gold_info(**(base | kw))
+    spec = m.symbol_spec(info, account_ccy=account, leverage=100, price=7200.0)
+    assert spec.swap_mode is SwapMode.MONEY and float(spec.swap_long) == pytest.approx(want)
+
+
+def test_an_unknown_overnight_fee_type_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    spec = m.symbol_spec(gold_info(swap_mode=8), account_ccy="USD", leverage=100)
+    assert spec.swap_mode is SwapMode.NONE and "overnight fee type 8" in caplog.text
 
 
 def test_cent_account_converts_tick_value_and_swaps() -> None:

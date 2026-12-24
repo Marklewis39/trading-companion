@@ -25,6 +25,27 @@ export interface FocusLine {
   kind: "entry" | "stop" | "target" | "exit";
 }
 
+/** A closed trade shown at the time it happened. Times in seconds. */
+export interface Replay {
+  opened: number;
+  closed: number;
+  side: "buy" | "sell";
+}
+
+const AFTER = 40; // candles shown after the exit
+
+/** The smallest timeframe that still leaves room around the whole trade in 300 candles. */
+export function replayTimeframe(r: Replay): (typeof TFS)[number] {
+  return (["M15", "H1", "H4"] as const).find((t) => (r.closed - r.opened) / TF_SECONDS[t] <= 150) ?? "D1";
+}
+
+/** The candle a moment belongs to; null when it is outside the loaded candles. */
+export function candleAt(bars: ChartBar[], time: number, seconds: number): number | null {
+  const b = [...bars].reverse().find((x) => x.time <= time);
+  // a weekend or a gap can sit between two candles, but not after the last one
+  return b && (b !== bars[bars.length - 1] || time < b.time + seconds) ? b.time : null;
+}
+
 /** Newest live price; ``at`` is the broker's own time in seconds. */
 export interface LiveTick {
   bid: number;
@@ -55,10 +76,12 @@ interface Rect {
   text: string;
 }
 
-export function ChartView({ symbols, symbol, onSymbol, focus, title, tick }: {
-  symbols: string[]; symbol: string; onSymbol: (s: string) => void; focus?: FocusLine[]; title?: string; tick?: LiveTick;
+export function ChartView({ symbols, symbol, onSymbol, focus, title, tick: live, replay }: {
+  symbols: string[]; symbol: string; onSymbol: (s: string) => void; focus?: FocusLine[]; title?: string; tick?: LiveTick; replay?: Replay;
 }) {
-  const [tf, setTf] = useState<(typeof TFS)[number]>("H1");
+  const [tf, setTf] = useState<(typeof TFS)[number]>(() => (replay ? replayTimeframe(replay) : "H1"));
+  const tick = replay ? undefined : live; // today's price does not belong on an old chart
+  const until = replay ? new Date((replay.closed + AFTER * TF_SECONDS[tf]) * 1000).toISOString() : null;
   const [data, setData] = useState<ChartData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [show, setShow] = useState<Record<Layer, boolean>>(() => ({ zones: true, gaps: true, structure: false, averages: true, ideas: true, ...JSON.parse(localStorage.getItem("tc.layers") ?? "{}") }));
@@ -73,14 +96,14 @@ export function ChartView({ symbols, symbol, onSymbol, focus, title, tick }: {
   useEffect(() => {
     setData(null);
     setError(null);
-  }, [symbol, tf]);
+  }, [symbol, tf, until]);
 
   useEffect(() => {
     let on = true;
-    api<ChartData>(`/v1/chart/${encodeURIComponent(symbol)}?timeframe=${tf}&count=300`).then((d) => on && setData(d),
+    api<ChartData>(`/v1/chart/${encodeURIComponent(symbol)}?timeframe=${tf}&count=300${until ? `&until=${encodeURIComponent(until)}` : ""}`).then((d) => on && setData(d),
       (e) => on && setError(e instanceof ApiError ? e.message : "Could not load the chart"));
     return () => void (on = false);
-  }, [symbol, tf, closed]);
+  }, [symbol, tf, until, closed]);
 
   // live prices draw the newest candle; once it closes, the closed chart is read again for the analysis
   const bid = tick?.bid, at = tick?.at;
@@ -122,7 +145,14 @@ export function ChartView({ symbols, symbol, onSymbol, focus, title, tick }: {
       const b = chart.addSeries(LineSeries, { color: cssVar("--warn"), lineWidth: 2, priceLineVisible: false, lastValueVisible: false, title: "MA 200" });
       b.setData(data.ema200.map((p) => ({ time: p.time as UTCTimestamp, value: p.value })));
     }
+    const trade = (["opened", "closed"] as const).flatMap((k) => {
+      const time = replay ? candleAt(data.bars, replay[k], TF_SECONDS[data.timeframe]) : null;
+      const up = (replay?.side === "buy") === (k === "opened"); // buying: arrow up from below; selling: arrow down from above
+      return time === null ? [] : [{ time: time as UTCTimestamp, position: up ? ("belowBar" as const) : ("aboveBar" as const), shape: up ? ("arrowUp" as const) : ("arrowDown" as const),
+        color: cssVar("--accent"), text: k === "opened" ? "Entry" : "Exit" }];
+    });
     const marks = [
+      ...trade,
       ...(show.ideas ? data.markers.map((m) => ({ time: m.time as UTCTimestamp, position: m.side === "buy" ? ("belowBar" as const) : ("aboveBar" as const),
         shape: m.side === "buy" ? ("arrowUp" as const) : ("arrowDown" as const), color: m.side === "buy" ? gain : loss, text: `${m.side === "buy" ? "Buy" : "Sell"}: ${m.name}` })) : []),
       ...(show.structure ? data.overlays.labels.filter((l) => /bos|choch|HH|HL|LH|LL|sweep/i.test(l.kind)).map((l) => ({ time: l.time as UTCTimestamp,
@@ -141,7 +171,7 @@ export function ChartView({ symbols, symbol, onSymbol, focus, title, tick }: {
       series.createPriceLine({ price: f.price, title: f.label, lineWidth: 2, lineStyle: f.kind === "exit" ? LineStyle.Solid : LineStyle.Dashed,
         color: f.kind === "stop" ? loss : f.kind === "target" ? gain : f.kind === "exit" ? cssVar("--accent") : text });
     }
-    const key = `${data.symbol} ${data.timeframe}`;
+    const key = `${data.symbol} ${data.timeframe} ${until ?? ""}`;
     if (view.current.key === key && view.current.range) chart.timeScale().setVisibleLogicalRange(view.current.range);
     else chart.timeScale().fitContent();
 
@@ -177,7 +207,7 @@ export function ChartView({ symbols, symbol, onSymbol, focus, title, tick }: {
       candles.current = null;
       chart.remove();
     };
-  }, [data, show, focus]);
+  }, [data, show, focus, replay, until]);
 
   return (
     <div className="chart-screen">

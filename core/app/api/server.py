@@ -28,7 +28,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.autopilot import Autopilot
@@ -613,10 +613,15 @@ def create_app(
 
     @api.get("/v1/chart/{symbol}")
     async def chart(
-        _: Read, symbol: str, timeframe: Timeframe = Timeframe.H1, count: int = 300
+        _: Read,
+        symbol: str,
+        timeframe: Timeframe = Timeframe.H1,
+        count: int = 300,
+        until: AwareDatetime | None = None,
     ) -> dict[str, Any]:
+        """The chart now, or as it stood at ``until`` (a past trade replayed from the journal)."""
         try:
-            return await dashboard.chart(need_plans(), symbol, timeframe, count)
+            return await dashboard.chart(need_plans(), symbol, timeframe, count, until=until)
         except PlanError as e:
             raise HTTPException(422, str(e)) from e
 
@@ -694,6 +699,14 @@ def create_app(
         return {"trades": [t.model_dump(mode="json") | {"realised_r": None if t.realised_r is None else str(t.realised_r),
                                                         "note": notes.get(t.position_id) or t.note or None} for t in trades],
                 "review": weekly_review(trades, core.journal.signals(start))}  # fmt: skip
+
+    @api.post("/v1/journal/export")
+    async def export_journal(_: Trade) -> dict[str, Any]:
+        """Save every closed trade as a spreadsheet file (CSV, opens in Excel) in the data folder."""
+        folder = (core.home or core.engine.data_dir) / "exports"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"trades-{core.clock():%Y-%m-%d-%H%M%S}.csv"
+        return {"trades": core.journal.export_csv(path), "path": str(path)}
 
     # -------------------------------------------------- learn mode and coaching (T30)
 
@@ -1416,7 +1429,14 @@ async def serve(
                             core.alerts.event("strategy_paused", {"strategy": key, "reason": reason})
                 await asyncio.sleep(300)
 
+        async def replay_ideas() -> None:  # T20: what skipped ideas would have done
+            while True:
+                await asyncio.sleep(3600)
+                with contextlib.suppress(Exception):
+                    await plans.replay_skipped()
+
         background.append(asyncio.create_task(watch_approvals()))
+        background.append(asyncio.create_task(replay_ideas()))
         background.append(asyncio.create_task(plans.copier().run()))
     try:
         await uvicorn.Server(config).serve()

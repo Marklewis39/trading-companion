@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from app.domain import AutonomyLevel, Side
+from app.domain import AutonomyLevel, Bar, Side
 from app.journal import (
     AuditLog,
     AuditType,
@@ -22,9 +22,11 @@ from app.journal import (
     TradeRecord,
     by,
     green_but_bad,
+    idea_outcome,
     r_distribution,
     redact,
     reject_reasons,
+    replay_skipped,
     stats,
     stop_discipline,
     weekly_review,
@@ -164,7 +166,7 @@ def test_weekly_review_from_fixture_data() -> None:
     assert "1 trade lost more than planned" in text
     assert "1 winning trade closed far below plan" in text
     assert "Why I said no: Spread is more than of the stop x7" in text
-    assert "1 skipped idea would have reached the target" in text
+    assert "1 skipped idea would have reached the target and 0 would have hit the stop first" in text
     assert reject_reasons(sig)[0][1] == 7
     assert weekly_review([]) == "No trades closed this week."
 
@@ -183,7 +185,10 @@ def test_journal_annotate_and_export(tmp_path: Path) -> None:
         t.tags == {"zone": "OB", "rule_break": "chased"}
         and TradeJournal(tmp_path / "state.db").trades()[1].emotion == "FOMO"
     )
+    j.set_note(j.trades()[0].position_id, "=1+1", TUE)
     assert j.export_csv(tmp_path / "trades.csv") == 3
+    saved = (tmp_path / "trades.csv").read_bytes()
+    assert saved.startswith(b"\xef\xbb\xbf") and b"'=1+1" in saved  # Excel reads it as text, not as a formula
     header, first, *_ = (tmp_path / "trades.csv").read_text(encoding="utf-8").splitlines()
     assert "realised_r" in header and first.startswith("P0,XAUUSD,buy,S1")
 
@@ -243,3 +248,47 @@ def test_remote_approvals_rules() -> None:
             r.check("telegram", chat_id="42", pin="000000")
     with pytest.raises(RemoteApprovalRefused, match="locked"):
         r.check("telegram", chat_id="42", pin="246810")
+
+
+def _bar(minutes: int, low: str, high: str, spread: str = "0") -> Bar:
+    at = TUE + timedelta(minutes=minutes)
+    return Bar(ts_open=at, ts_close=at + timedelta(minutes=15), open=Decimal(low), high=Decimal(high),
+               low=Decimal(low), close=Decimal(high), spread=Decimal(spread))  # fmt: skip
+
+
+def _idea(side: Side, stop: str, target: str, **kw: object) -> SignalRecord:
+    base: dict[str, object] = {"id": "i1", "at": TUE, "symbol": "EURUSD", "side": side, "taken": False,
+                               "entry": Decimal(100), "stop": Decimal(stop), "target": Decimal(target)}  # fmt: skip
+    return SignalRecord.model_validate(base | kw)
+
+
+def test_skipped_ideas_are_replayed_fairly() -> None:
+    buy = _idea(Side.BUY, "98", "104")
+    assert idea_outcome(buy, [_bar(0, "99", "103")]) is None
+    assert idea_outcome(buy, [_bar(0, "99", "103"), _bar(15, "101", "104")]) == "target"
+    assert idea_outcome(buy, [_bar(0, "97", "105")]) == "stop"  # both in one bar: the bad one counts
+    assert idea_outcome(buy, [_bar(-15, "97", "105")]) is None  # that bar began before the idea
+    sell = _idea(Side.SELL, "102", "96")
+    assert idea_outcome(sell, [_bar(0, "96", "101")]) == "target"
+    assert idea_outcome(sell, [_bar(0, "96", "101", "0.5")]) is None  # a sell closes at the ask
+    assert idea_outcome(sell, [_bar(0, "97", "101.6", "0.5")]) == "stop"
+
+
+async def test_replay_fills_in_only_decided_skipped_ideas() -> None:
+    j = TradeJournal()
+    for sid, kw in {"won": {}, "taken": {"taken": True}, "nostop": {"stop": None}, "gone": {"symbol": "NOPE"},
+                    "fresh": {"at": TUE + timedelta(hours=9, minutes=30)}}.items():  # fmt: skip
+        j.record_signal(_idea(Side.BUY, "98", "104", id=sid).model_copy(update=kw))
+
+    async def bars(symbol: str, start: datetime, end: datetime) -> list[Bar]:
+        if symbol == "NOPE":
+            raise ValueError("not offered")
+        return [_bar(600, "101", "105")] if end >= TUE + timedelta(hours=10) else []
+
+    assert await replay_skipped(j, bars, TUE + timedelta(hours=10)) == 1
+    assert {s.id: s.outcome_if_taken for s in j.signals()} == {
+        "won": "target", "taken": None, "nostop": None, "gone": None, "fresh": None}  # fmt: skip
+    assert await replay_skipped(j, bars, TUE + timedelta(hours=10)) == 0  # not checked twice
+    j.record_signal(_idea(Side.BUY, "90", "120", id="flat"))
+    assert await replay_skipped(j, bars, TUE + timedelta(days=11)) >= 1
+    assert next(s for s in j.signals() if s.id == "flat").outcome_if_taken == "neither"

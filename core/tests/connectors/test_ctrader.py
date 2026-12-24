@@ -14,8 +14,9 @@ import pytest
 
 from app.connectors import Connector
 from app.connectors.ctrader import CTraderConnector, CTraderSettings
+from app.connectors.ctrader.connector import overnight
 from app.connectors.errors import AuthFailed, ConnectionLost
-from app.domain import AssetClass, CloseReason, ErrorCode, OrderIntent, Side, Timeframe
+from app.domain import AssetClass, CloseReason, ErrorCode, OrderIntent, Side, SwapMode, Timeframe
 from tests.connectors.conformance import ConnectorConformance
 
 NOW = datetime(2026, 12, 15, 12, 30, tzinfo=UTC)
@@ -239,6 +240,27 @@ async def test_markets_lots_and_money_are_translated(line: tuple[CTraderConnecto
     assert p.stop_loss == Decimal("1.09500") and p.commission == Decimal("-0.30")  # then set exactly
     a = await c.account()
     assert a.balance == 10_000 and a.equity == Decimal("9998.5") and a.margin_used == 11
+
+
+@pytest.mark.parametrize(
+    ("extra", "want"),
+    [
+        ({"swapCalculationType": 0}, (SwapMode.POINTS, Decimal("-7.5"), 2)),  # -0.75 pips
+        ({"swapCalculationType": "POINTS"}, (SwapMode.POINTS, Decimal("-0.75"), 2)),
+        ({"swapPeriod": 8}, (SwapMode.POINTS, Decimal("-22.5"), 2)),  # three times a day
+        ({"swapRollover3Days": "FRIDAY"}, (SwapMode.POINTS, Decimal("-7.5"), 4)),
+    ],
+)
+def test_overnight_fees_become_points(extra: dict[str, Any], want: tuple[SwapMode, Decimal, int]) -> None:
+    got = overnight(
+        {"swapLong": -0.75, "swapShort": 0.2, "pipPosition": 4, "swapRollover3Days": 3} | extra, 5, "EURUSD"
+    )
+    assert (got["swap_mode"], got["swap_long"], got["swap_triple_weekday"]) == want
+
+
+def test_a_yearly_percentage_fee_is_logged_not_guessed(caplog: pytest.LogCaptureFixture) -> None:
+    assert overnight({"swapLong": -5, "swapCalculationType": 1, "pipPosition": 2}, 2, "US500") == {}
+    assert "US500" in caplog.text and overnight({}, 5, "EURUSD") == {}
 
 
 async def test_only_the_changed_side_of_a_price_is_sent(line: tuple[CTraderConnector, FakeCTrader]) -> None:

@@ -13,6 +13,7 @@ from .sizing import (
     margin_required,
     money_at_risk,
     price_pnl,
+    swap_per_night,
     value_per_price_unit,
 )
 from .symbols import AssetClass, SwapMode, SymbolSpec, TradingHours, canonical_symbol
@@ -79,6 +80,7 @@ __all__ = [
     "money_at_risk",
     "price_pnl",
     "price_round",
+    "swap_per_night",
     "uuid7",
     "value_per_price_unit",
 ]

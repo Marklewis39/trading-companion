@@ -168,7 +168,7 @@ def test_desktop_handshake_free_port_and_token_on_stdout(tmp_path: Path) -> None
 
 def test_strategy_library_and_analysis(panel: P) -> None:
     lib = panel.get("/v1/strategies")
-    assert len(lib) == 17 and all(x["card"].startswith("# ") for x in lib)
+    assert len(lib) == 19 and all(x["card"].startswith("# ") for x in lib)
     assert {x["status"] for x in lib} == {"paper", "control"}  # nothing approved without the validation lab
     assert len(panel.get("/v1/strategies/templates")) == 3
     ok = panel.post(

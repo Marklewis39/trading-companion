@@ -70,6 +70,11 @@ Code: `core/app/journal/`
 - [x] Hash-chain verification detects a modified row and a deleted row.
 - [x] Weekly review generated from fixture data.
 - [x] Secrets scanner test: stored database bytes, JSON export and log output contain no secret.
-- Not yet: live apprise channels (needs the user's own Telegram/ntfy setup), setup screenshot data (needs T29 chart),
-  missed-winner replay of skipped ideas, Excel export, "benched" view (needs T14), assistant voice, migrations for the
+- Added 2026-12-24: skipped ideas are replayed hourly on 15-minute prices (`replay.py`), and the review says how many would have reached
+  the target and how many the stop. The Journal screen saves all trades as a CSV file that opens in Excel.
+- Added 2026-12-24: "Replay on the chart" opens the chart at the time of the trade, with entry and exit marked and no live price. Before,
+  it drew an old trade's levels on today's candles. This replaces the stored setup screenshot: candles are read again from the broker,
+  so a trade older than the broker's history cannot be shown.
+- Not yet: live apprise channels (needs the user's own Telegram/ntfy setup),
+  "benched" view (needs T14), assistant voice, migrations for the
   remaining spec tables (added as each owning task lands).

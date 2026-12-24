@@ -12,7 +12,7 @@ from decimal import Decimal
 
 from .base import DomainModel
 from .money import ZERO, FxConverter, floor_to_step
-from .symbols import SymbolSpec
+from .symbols import SwapMode, SymbolSpec
 from .trading import Side
 
 
@@ -29,6 +29,18 @@ def value_per_price_unit(
 ) -> Decimal:
     raw = spec.tick_value / spec.tick_size * lots
     return _convert(raw, spec.tick_value_ccy, account_ccy, fx)
+
+
+def swap_per_night(
+    spec: SymbolSpec, side: Side, lots: Decimal, account_ccy: str, fx: FxConverter | None = None
+) -> Decimal:
+    """Overnight money for one night in the account currency (negative = the trader pays)."""
+    rate = spec.swap_long if side is Side.BUY else spec.swap_short
+    if spec.swap_mode is SwapMode.NONE or not rate:
+        return ZERO
+    if spec.swap_mode is SwapMode.MONEY:
+        return _convert(rate * lots, spec.swap_ccy or spec.tick_value_ccy, account_ccy, fx)
+    return rate * spec.point * value_per_price_unit(spec, lots, account_ccy, fx)
 
 
 def money_at_risk(

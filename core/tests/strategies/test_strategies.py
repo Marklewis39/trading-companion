@@ -37,7 +37,13 @@ from app.strategies.library.news import PostReleaseContinuation, PostReleaseFade
 from app.strategies.library.price_action import BreakoutRetest, CandleAtLevel, PullbackContinuation
 from app.strategies.library.reversion import BollingerReversion, ConnorsRsi2
 from app.strategies.library.smc import FiveBoxPlan, IctSetup
-from app.strategies.library.trend import CarryTilt, MaPullback, TimeSeriesMomentum, TurtleBreakout
+from app.strategies.library.trend import (
+    CarryTilt,
+    CryptoTrend,
+    MaPullback,
+    TimeSeriesMomentum,
+    TurtleBreakout,
+)
 from tests.data.helpers import make_bars
 
 T0 = datetime(2024, 1, 1, tzinfo=UTC)
@@ -593,6 +599,26 @@ def test_s13_reads_markets_on_one_scale() -> None:
     assert [s.at for s in entries(run(MultiSpeedTrend(), feats(rows)))] == [
         s.at for s in entries(run(MultiSpeedTrend(), feats(big)))
     ]
+
+
+def test_s15_holds_a_coin_only_while_it_is_above_four_weeks_ago() -> None:
+    rows = [*flat(60), *trend(40, 100, 1.0), *trend(60, 140, -1.0)]
+    res = run(CryptoTrend(), feats(rows, asset_class="crypto_spot", symbol="BTC/USDT"))
+    got = entries(res)
+    assert got and all(s.side == "buy" and s.stop is not None and s.stop < s.entry for s in got)
+    exits = [s for s in res.signals if s.kind == "exit"]
+    assert exits or res.trades[-1].reason == "stop"
+    last = max(s.at for s in got)
+    assert last < 100 + 28  # nothing bought once the fall has outlasted the look-back
+    assert not CryptoTrend().applies("fx", "D1")
+
+
+def test_s15_stop_stays_inside_the_accounts_ten_percent_limit() -> None:
+    wild = [*flat(60, amp=8.0), *trend(40, 100, 2.0)]
+    got = entries(run(CryptoTrend(), feats(wild, asset_class="crypto_spot", symbol="BTC/USDT")))
+    assert got
+    for s in got:
+        assert s.stop is not None and s.entry is not None and 0.08 < 1 - s.stop / s.entry <= 0.0901
 
 
 def index_days(last_move: float) -> Features:
