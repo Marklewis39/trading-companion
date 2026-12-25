@@ -182,4 +182,5 @@ USA500-USA30 -0.64, USA500-USA100 -0.74.
 ## Limits
 - Today's overnight fees were applied to the whole history. Fees were lower when interest rates were near zero.
 - About 25 rules were tried in this round, so one or two good-looking results are expected by chance.
-- Not tested, because the data is missing: single stocks (momentum, earnings drift), options, and interest-rate carry history.
+- Not tested, because the data is missing: single stocks (momentum, earnings drift) and options. Interest-rate carry was
+  tested later: see [market-links-and-carry.md](market-links-and-carry.md).
