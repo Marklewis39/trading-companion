@@ -11,10 +11,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from app.api.glue import PlanError, PlanService
 from app.connectors.mt5 import mapping as m
 from app.connectors.mt5.server_time import ServerClock, ny_close_offset
-from app.domain import AssetClass, CloseReason, DealKind, ErrorCode, SwapMode, canonical_symbol
+from app.data.sessions import EXCHANGE_FOR_INDEX
+from app.domain import AssetClass, CloseReason, DealKind, ErrorCode, SwapMode, SymbolSpec, canonical_symbol
+from app.news.mapping import InstrumentMap
+from app.risk.correlation import Correlations
 from tests.connectors.fake_mt5 import eurusd_info, gold_info
+from tests.factories import xauusd
 
 
 def utc(*a: int) -> datetime:
@@ -78,12 +83,36 @@ def test_detects_ny_close_fixed_offset_and_stale_ticks() -> None:
         ("US30m", "US30"),
         ("US30.cash", "US30"),
         ("USTEC", "NAS100"),
+        ("USA30", "US30"),
+        ("USA500", "US500"),
+        ("USA100", "NAS100"),
+        ("USA500.F", "US500"),
+        ("JPN225", "JP225"),
         ("DE40", "GER40"),
         ("XTIUSD", "USOIL"),
     ],
 )
 def test_broker_suffixes_and_aliases(raw: str, canon: str) -> None:
     assert canonical_symbol(raw) == canon
+
+
+def test_hfm_index_names_share_risk_news_and_holidays() -> None:
+    """HFM says USA30, not US30: unknown names once counted as unrelated markets, with no US news pause."""
+    assert Correlations().rho("USA30", "USA500") == Correlations().rho("US30", "US500") > 0.8
+    assert all(InstrumentMap().affects("USD", s) for s in ("USA30", "USA500", "USA100"))
+    assert all(canonical_symbol(s) in EXCHANGE_FOR_INDEX for s in ("USA30", "USA500", "USA100", "JPN225"))
+
+
+async def test_a_market_is_found_under_the_brokers_other_name() -> None:
+    class Broker:
+        async def list_symbols(self) -> list[SymbolSpec]:
+            return [xauusd(), xauusd().model_copy(update={"symbol": "USA30", "canonical": "US30"})]
+
+    svc = NS(_names={})
+    assert await PlanService.resolve(svc, Broker(), "US30") == "USA30"  # type: ignore[arg-type]
+    assert svc._names == {"US30": "USA30"}
+    with pytest.raises(PlanError):
+        await PlanService.resolve(svc, Broker(), "US500")  # type: ignore[arg-type]
 
 
 def test_eurusd_spec_from_symbol_info() -> None:

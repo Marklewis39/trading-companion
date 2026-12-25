@@ -124,7 +124,8 @@ class PlanService:
 
     async def resolve(self, conn: Connector, symbol: str) -> str:
         """Accept 'XAUUSD' when the broker calls it 'XAUUSD.m' (suffix handling)."""
-        names = [s.symbol for s in await conn.list_symbols()]
+        specs = await conn.list_symbols()
+        names = [s.symbol for s in specs]
         if symbol in names:
             return symbol
         base = symbol.upper().replace("/", "")
@@ -132,6 +133,11 @@ class PlanService:
             if n.upper().replace("/", "").startswith(base):
                 self._names[symbol] = n
                 return n
+        want = canonical_symbol(symbol)  # another name for the same market: HFM calls US30 "USA30"
+        for s in specs:
+            if s.canonical == want:
+                self._names[symbol] = s.symbol
+                return s.symbol
         raise PlanError(f"{symbol} is not available on this account")
 
     def watch_symbols(self) -> list[str]:
