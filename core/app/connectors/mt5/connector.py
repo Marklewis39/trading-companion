@@ -48,7 +48,7 @@ from app.domain import (
 )
 from app.domain.base import DomainModel
 from app.domain.money import uuid7
-from app.domain.validation import pending_price_error, stops_error
+from app.domain.validation import frozen_error, pending_price_error, stops_error
 
 from . import mapping as m
 from .server_time import ServerClock
@@ -703,7 +703,9 @@ class Mt5Connector:
             q = await self.quote(spec.symbol)
             sl = price_round(stop_loss, spec.tick_size) if stop_loss is not None else None
             tp = price_round(take_profit, spec.tick_size) if take_profit is not None else None
-            err = stops_error(spec, side, q.bid if side is Side.BUY else q.ask, sl, tp)
+            ref = q.bid if side is Side.BUY else q.ask
+            held = [Decimal(repr(float(x))) if x else None for x in (p.sl, p.tp)]
+            err = frozen_error(spec, ref, held[0], held[1]) or stops_error(spec, side, ref, sl, tp)
             if err:
                 return _reject(ref_id, ErrorCode.INVALID_STOPS, err)
             request = {

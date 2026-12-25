@@ -25,6 +25,7 @@ interface Perms {
   auto_unlocked: boolean;
   auto_lock_reason: string;
   real_money?: boolean;
+  confirm_again?: boolean;
 }
 
 type Settings = Record<string, unknown> & { risk_per_trade: string; daily_loss_lock: string; max_open_positions: number };
@@ -140,6 +141,14 @@ export function SettingsTab({ onChanged }: { onChanged: () => void }) {
       <section className="card stack-s" aria-label="What the bot may do">
         <h2>What the bot may do</h2>
         {perms?.state.auto_paused && <div className="note note-warn">Auto is paused: the app and the platform disagreed about open trades. Check your trades first.</div>}
+        {perms?.confirm_again && (
+          <div className="note note-warn stack-s">
+            <p>A raised risk limit is now in force. The bot only practises until you confirm real-money trading again.</p>
+            <button className="btn" onClick={() => void setMode(perms.state.account)}>
+              Look at the limits and confirm
+            </button>
+          </div>
+        )}
         <div role="radiogroup" aria-label="Mode" className="stack-s">
           {MODES.map((m) => (
             <label key={m.id} className={`mode ${perms?.state.account === m.id ? "mode-on" : ""}`}>

@@ -146,10 +146,13 @@ quarter of each history was kept back and not looked at. The shorter the candle,
 | S5 Bollinger band reversion | 1 hour | -13.9% | 291 | 0.81 | 33% | Failed |
 | S11 Breakout and retest | 4 hours | -22.4% | 2501 | 0.96 | 65% | Failed |
 | S3 Moving-average pullback | 4 hours | -45.6% | 2376 | 0.90 | 55% | Failed |
+| S11 Breakout and retest | 15 min | -48.4% | 3708 | 0.93 | 93% | Failed |
 | S1 Turtle | 4 hours | -62.5% | 2174 | 0.81 | 3% | Failed |
 | S10 Pullback continuation | 4 hours | -63.8% | 1380 | 0.74 | 3% | Failed |
+| S11 Breakout and retest | 1 hour | -71.6% | 3061 | 0.83 | 55% | Failed |
 | S3 Moving-average pullback | 1 hour | -74.7% | 2915 | 0.80 | 85% | Failed |
 | S9 Candle signal at support or resistance | 4 hours | -81.4% | 3063 | 0.80 | 10% | Failed |
+| S9 Candle signal at support or resistance | 1 hour | -84.2% | 3142 | 0.78 | 90% | Failed |
 
 None of these passed, so none went to the full lab. S6 came closest: it made money and beat almost every random run, but a profit factor
 of 1.04 leaves about 4 cents of profit per dollar lost, which slightly worse fills would remove.

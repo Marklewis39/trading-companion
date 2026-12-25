@@ -41,6 +41,8 @@ class PermissionStore:
         # With real money the typed phrase is not enough: Auto waits for the whole list.
         self.missing: Callable[[], list[str]] | None = None
         self.real_money: Callable[[], bool] = lambda: False
+        # T23: a raised risk limit took effect. Real money waits in Paper until the user confirms again.
+        self.confirm_again: Callable[[], bool] = lambda: False
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.execute(
             "create table if not exists permissions (account text primary key, body text not null)"
@@ -115,6 +117,8 @@ class PermissionStore:
         self._save()
 
     def effective(self, strategy_id: str | None) -> AutonomyLevel:
+        if self.real_money() and self.confirm_again():
+            return AutonomyLevel.PAPER
         acct = self.state.account
         if acct is AutonomyLevel.AUTO and self.state.auto_paused:
             acct = AutonomyLevel.APPROVE

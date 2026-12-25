@@ -156,8 +156,9 @@ a glossary — and an experienced trader can open "Advanced" panels for depth.
 Still open:
 - The usability test with 3 people new to trading (first criterion).
 - Accessibility: contrast, roles, labels and keyboard use are in place and tested, but no Lighthouse run has been
-  done yet. The idle CPU and memory of the packaged Tauri window have not been measured yet (the browser
-  numbers above suggest it is well under the limits).
+  done yet.
+- Idle load of the installed app, measured 2026-12-25 over 30 s with the panel open, without the core: 1.1% of one core and
+  152 MB of private memory. The working sets add up to 339 MB, which counts memory shared between its processes several times.
+  Whether the 300 MB limit is met depends on the measure. The dashboard window was closed.
 - A per-strategy autonomy setting is not built: strategies are paper or approved through the validation lab.
-- The replay draws the trade's levels on the latest 300 bars, so the candles of an older trade can be off the
-  chart.
+- Fixed 2026-12-24: the replay of an older trade now shows the candles of that time (see T20).

@@ -85,4 +85,10 @@ Added 23 December 2026: the alerts step, the trading-plan step (choose a templat
 the plan's ideas are shown on paper and have no vote in the bot's verdict) and the connection guides
 (`docs/guides/connect.md`). MetaTrader 4 and cTrader have no screenshots yet, because neither has been tried for real.
 
-Not built: a free editor for the plan's entry rules, UI density by experience, the "same confirmation after a risk-limit increase takes effect" rule, scalping lock for non-experienced users.
+Added 25 December 2026:
+- **Raised limits:** when a raised risk limit takes effect, real-money trading waits in Paper until the user types the confirmation again.
+  The text names the new limits. Practice and demo accounts are not affected.
+- **Fast candles:** strategies on 1 to 15 minute candles trade only in the practice account until the user is "Experienced" and has 30 days
+  of paper trading. Practising them is open to everyone, because that is how the 30 days are earned.
+
+Not built: a free editor for the plan's entry rules, UI density by experience.

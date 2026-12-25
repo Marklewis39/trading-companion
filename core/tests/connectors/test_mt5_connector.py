@@ -162,6 +162,26 @@ async def test_modify_keeps_the_value_not_given(fake_conn: tuple[FakeMt5, Mt5Con
     assert fake.requests[-1]["tp"] == 1.09  # not 0.0, which MT5 would treat as "remove the target"
 
 
+async def test_a_frozen_trade_is_not_changed_but_can_still_be_closed(
+    fake_conn: tuple[FakeMt5, Mt5Connector],
+) -> None:
+    """Freeze level: the broker refuses changes while the price is close to the stop, so nothing is sent."""
+    fake, c = fake_conn
+    ack = await c.place(buy(take_profit=Decimal("1.09000")))
+    assert ack.position_id
+    spec = await c.spec("EURUSD")
+    bid = (await c.quote("EURUSD")).bid
+    stop = Decimal(repr(fake.positions[int(ack.position_id)].sl))
+    away = int((bid - stop) / spec.point)
+    for freeze, ok in ((away, True), (away + 1, False)):
+        c._specs["EURUSD"] = spec.model_copy(update={"freeze_level_points": freeze})
+        sent = len(fake.requests)
+        res = await c.modify(ack.position_id, take_profit=Decimal("1.09500"))
+        assert res.ok is ok and len(fake.requests) == sent + ok
+    assert res.error is ErrorCode.INVALID_STOPS and "too close to the stop loss" in res.message
+    assert (await c.close(ack.position_id)).ok  # the broker decides about closing, never this check
+
+
 async def test_closing_a_vanished_position_sends_nothing(fake_conn: tuple[FakeMt5, Mt5Connector]) -> None:
     fake, c = fake_conn
     ack = await c.place(buy())

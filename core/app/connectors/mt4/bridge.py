@@ -237,7 +237,8 @@ class Mt4Api:
             currency_profit=r["profit"], trade_calc_mode=m.SYMBOL_CALC_MODE_FOREX if forex else m.SYMBOL_CALC_MODE_CFDINDEX,
             digits=r["digits"], point=r["point"], trade_tick_size=r["tick_size"], trade_tick_value=r["tick_value"],
             trade_contract_size=r["contract"], volume_min=r["lot_min"], volume_max=r["lot_max"],
-            volume_step=r["lot_step"], trade_stops_level=r["stops"], trade_mode=r["trade_mode"], filling_mode=0,
+            volume_step=r["lot_step"], trade_stops_level=r["stops"], trade_freeze_level=r.get("freeze", 0),
+            trade_mode=r["trade_mode"], filling_mode=0,
             swap_mode=MT4_SWAP.get(int(r["swap_type"]), m.SWAP_MODE_DISABLED),
             swap_long=r["swap_long"], swap_short=r["swap_short"], swap_rollover3days=r["swap_day"], margin=r["margin"],
         )  # fmt: skip

@@ -48,6 +48,7 @@ from .store import OrderStore
 
 AuditFn = Callable[[str, dict[str, Any]], None]
 START_SMALL_TRADES = 20
+FAST = (Timeframe.M1, Timeframe.M5, Timeframe.M15)
 START_SMALL_RISK = Decimal("0.0025")
 
 
@@ -100,6 +101,8 @@ class ExecutionEngine:
     shadow: ShadowLog | None = (
         None  # T26: what the connected account would have done with each practice trade
     )
+    # T23: may this user trade 1 to 15 minute candles outside the practice account? None = no such rule (backtests)
+    fast_trading_ok: Callable[[], bool] | None = None
     live_account: str = "live"  # whose orders and positions ``store`` keeps
     _tracked: dict[str, dict[str, Position]] = field(default_factory=lambda: {"live": {}, "paper": {}})
     _at_approval: dict[str, set[str]] = field(default_factory=dict)
@@ -203,6 +206,10 @@ class ExecutionEngine:
                      and not gate.live_allowed(str(req.strategy_id), req.symbol))  # fmt: skip
         if held_back:
             mode = AutonomyLevel.PAPER  # not approved by the validation lab: paper only
+        too_fast = (mode is not AutonomyLevel.PAPER and req.strategy_id is not None and timeframe in FAST
+                    and self.fast_trading_ok is not None and not self.fast_trading_ok())  # fmt: skip
+        if too_fast:
+            mode = AutonomyLevel.PAPER
         paper = mode is AutonomyLevel.PAPER
         conn = self._conn(paper)
         ctx = await self._context(conn, req.symbol)
@@ -218,7 +225,9 @@ class ExecutionEngine:
                              planned_entry=planned_entry or ref, atr=req.atr, timeframe=timeframe,
                              signal_bar_close=signal_bar_close, approved_lots=decision.lots or None,
                              warnings=[*decision.warnings, *([f"Strategy {req.strategy_id} is not approved by the "
-                                       "validation lab yet: paper trade only"] if held_back else [])])  # fmt: skip
+                                       "validation lab yet: paper trade only"] if held_back else []),
+                                       *(["Trading on 1 to 15 minute candles is for experienced users after 30 days of "
+                                          "paper trading: paper trade only"] if too_fast else [])])  # fmt: skip
         self.orders[order.client_order_id] = order
         self._log("order_created", order, mode=mode.value, origin=intent.origin)
         stop = self.stop_file()

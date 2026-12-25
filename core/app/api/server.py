@@ -911,7 +911,8 @@ def create_app(
     async def get_permissions(_: Settings) -> dict[str, Any]:
         pm = core.engine.permissions
         return {"state": pm.state.model_dump(mode="json"), "auto_unlocked": pm.auto_unlocked(core.clock()),
-                "auto_lock_reason": pm.auto_lock_reason(core.clock()), "real_money": pm.real_money()}  # fmt: skip
+                "auto_lock_reason": pm.auto_lock_reason(core.clock()), "real_money": pm.real_money(),
+                "confirm_again": pm.real_money() and pm.confirm_again()}  # fmt: skip
 
     @api.put("/v1/permissions")
     async def put_permissions(p: Settings, body: PermissionBody) -> dict[str, Any]:
@@ -922,6 +923,7 @@ def create_app(
             real_money and body.level in (AutonomyLevel.APPROVE, AutonomyLevel.AUTO) and not body.strategy_id
         )
         if go_live:
+            core.engine.risk.ledger.apply_due(core.clock())  # the text below names the limits in force
             if core.setup is not None and core.setup.state.live_locked:
                 raise HTTPException(409, "Real-money trading stays locked until you confirm in Setup that this is "
                                          "money you could lose entirely without affecting rent, food or emergencies")  # fmt: skip
@@ -945,6 +947,8 @@ def create_app(
                 pm.set_account_mode(body.level, core.clock(), typed_phrase=body.typed_phrase)
         except AutoLockedError as e:
             raise HTTPException(409, str(e)) from None
+        if go_live:
+            core.engine.risk.ledger.confirm_raise()
         core.audit.append(AuditType.PERMISSION_CHANGED, "mode", {"by": p.name, "level": body.level.value,
                           "strategy": body.strategy_id, "override_phrase_used": bool(body.typed_phrase),
                           "real_money_confirmed": go_live})  # fmt: skip

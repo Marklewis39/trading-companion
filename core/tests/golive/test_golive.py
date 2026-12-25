@@ -12,6 +12,7 @@ import pytest
 
 from app import broker_test
 from app.api.alerts import AlertError, PhoneAlerts, message
+from app.api.setup import Onboarding
 from app.api.vault import CredentialKind, MemoryBackend, Vault
 from app.autopilot import Autopilot, Job, JobError
 from app.domain import AutonomyLevel, RiskSettings, Side, Timeframe
@@ -22,7 +23,7 @@ from app.journal import TradeJournal
 from app.journal.notify import Kind, Notification, Sender
 from app.journal.trades import TradeRecord
 from app.lab.registry import Approval, ApprovalStatus, LabRegistry
-from app.risk import RiskLedger, RiskManager
+from app.risk import RiskLedger, RiskManager, TradeRequest
 from app.strategies import REGISTRY, Strategy
 from tests.connectors.fake_mt5 import FakeMt5
 from tests.connectors.test_mt5_connector import make as mt5
@@ -114,6 +115,29 @@ def test_a_demo_unlock_does_not_carry_over_to_a_real_account(tmp_path: Path) -> 
     assert w.perms.effective(None) is AutonomyLevel.AUTO
     w.live.is_real = True  # type: ignore[attr-defined]
     assert w.perms.effective(None) is AutonomyLevel.APPROVE and not w.perms.auto_unlocked(NOW)
+
+
+async def test_fast_candles_stay_in_the_practice_account_until_allowed(tmp_path: Path) -> None:
+    w = World(tmp_path)
+    w.perms.set_account_mode(AutonomyLevel.APPROVE, NOW)
+    allowed = False
+    w.engine.fast_trading_ok = lambda: allowed
+    req = TradeRequest(
+        symbol="EURUSD", side=Side.BUY, stop=Decimal("1.0750"), target=Decimal("1.0900"), strategy_id="mine"
+    )
+    m15 = await w.engine.submit(req, timeframe=Timeframe.M15)
+    assert m15.paper and "experienced users" in " ".join(m15.warnings)
+    h1 = await w.engine.submit(req, timeframe=Timeframe.H1)
+    assert not h1.paper
+    allowed = True
+    assert not (await w.engine.submit(req, timeframe=Timeframe.M15)).paper
+
+
+def test_fast_trading_needs_experience_and_30_days() -> None:
+    ob = Onboarding(experience="experienced")
+    assert ob.fast_trading_ok(NOW - timedelta(days=30), NOW)
+    assert not ob.fast_trading_ok(NOW - timedelta(days=29), NOW) and not ob.fast_trading_ok(None, NOW)
+    assert not Onboarding(experience="some").fast_trading_ok(NOW - timedelta(days=90), NOW)
 
 
 def test_every_item_needs_its_own_evidence(tmp_path: Path) -> None:

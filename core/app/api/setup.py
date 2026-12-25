@@ -16,6 +16,7 @@ from app.connectors.base import Connector
 from app.domain import AssetClass, Timeframe
 from app.domain.base import MutableDomainModel
 from app.domain.sizing import money_at_risk
+from app.execution.permissions import PAPER_DAYS_FOR_AUTO
 
 GO_LIVE_PHRASE = "I ACCEPT THE RISK"
 # T30: beginners practise on paper for 14 days after setup; this typed phrase skips the wait (T23 style).
@@ -68,6 +69,11 @@ class Onboarding(MutableDomainModel):
             return 0 if self.experience != "new" else BEGINNER_PAPER_DAYS
         left = self.completed_at + timedelta(days=BEGINNER_PAPER_DAYS) - now
         return max(0, -(-int(left.total_seconds()) // 86400))
+
+    def fast_trading_ok(self, paper_started: datetime | None, now: datetime) -> bool:
+        """Trades on 1 to 15 minute candles: only for experienced users after 30 days of paper trading."""
+        practised = paper_started is not None and now - paper_started >= timedelta(days=PAPER_DAYS_FOR_AUTO)
+        return self.experience == "experienced" and practised
 
     @property
     def live_locked(self) -> bool:

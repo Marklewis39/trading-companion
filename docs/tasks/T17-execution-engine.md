@@ -77,4 +77,5 @@ files, run loop), `management.py` (ATR/chandelier trailing, partial take-profit 
 - [x] Reconciliation adopts a trade opened outside the app on the next cycle (paper broker).
       [ ] Same with a trade opened by hand in MT5 (live check with the user).
 - Audit events go to an in-memory `AuditTrail` until T20's persistent log exists.
-- Not yet: freeze-level check (MT5 exposes it per symbol; add to `SymbolSpec`), approval cards in the UI.
+- Added 2026-12-25: freeze-level check. A stop or target is not changed while the price is closer to it than the broker allows
+  (`SymbolSpec.freeze_level_points`, read from MT5 and MT4). Closing a trade is always tried: the broker decides.

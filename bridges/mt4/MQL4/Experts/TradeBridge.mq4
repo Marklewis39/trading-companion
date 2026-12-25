@@ -263,7 +263,7 @@ string OneSymbol(string s)
           Pair("tick_size",Num(MarketInfo(s,MODE_TICKSIZE)))+","+Pair("tick_value",Num(MarketInfo(s,MODE_TICKVALUE)))+","+
           Pair("contract",Num(MarketInfo(s,MODE_LOTSIZE),4))+","+Pair("lot_min",Num(MarketInfo(s,MODE_MINLOT),4))+","+
           Pair("lot_max",Num(MarketInfo(s,MODE_MAXLOT),4))+","+Pair("lot_step",Num(MarketInfo(s,MODE_LOTSTEP),4))+","+
-          Pair("stops",Int((long)MarketInfo(s,MODE_STOPLEVEL)))+","+Pair("margin",Num(MarketInfo(s,MODE_MARGINREQUIRED),4))+","+
+          Pair("stops",Int((long)MarketInfo(s,MODE_STOPLEVEL)))+","+Pair("freeze",Int((long)MarketInfo(s,MODE_FREEZELEVEL)))+","+Pair("margin",Num(MarketInfo(s,MODE_MARGINREQUIRED),4))+","+
           Pair("trade_mode",Int(SymbolInfoInteger(s,SYMBOL_TRADE_MODE)))+","+
           Pair("swap_type",Int((long)MarketInfo(s,MODE_SWAPTYPE)))+","+Pair("swap_long",Num(MarketInfo(s,MODE_SWAPLONG),4))+","+
           Pair("swap_short",Num(MarketInfo(s,MODE_SWAPSHORT),4))+","+

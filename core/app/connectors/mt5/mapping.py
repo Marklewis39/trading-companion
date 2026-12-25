@@ -305,6 +305,7 @@ def symbol_spec(
         lot_step=lots(info.volume_step),
         margin_rate=Decimal(repr(round(rate, 6))),
         stops_level_points=int(getattr(info, "trade_stops_level", 0) or 0),
+        freeze_level_points=int(getattr(info, "trade_freeze_level", 0) or 0),
         swap_mode=swap_mode,
         swap_long=Decimal(repr(float(getattr(info, "swap_long", 0.0)))) * swap_factor,
         swap_short=Decimal(repr(float(getattr(info, "swap_short", 0.0)))) * swap_factor,

@@ -395,6 +395,18 @@ def test_risk_increases_wait_24_hours(tmp_path: Path) -> None:
     assert led2.settings.risk_per_trade == Decimal("0.01")
 
 
+def test_a_raised_limit_stays_unconfirmed_until_the_user_confirms(tmp_path: Path) -> None:
+    led = RiskLedger(tmp_path / "r.sqlite")
+    led.change_settings(RiskSettings(risk_per_trade=Decimal("0.01")), TUE)
+    assert not led.raise_unconfirmed(TUE + timedelta(hours=23))
+    assert led.raise_unconfirmed(TUE + timedelta(hours=24))  # due counts, applied or not
+    led.apply_due(TUE + timedelta(hours=24))
+    other = RiskLedger(tmp_path / "r.sqlite", "alpaca")  # shared by every platform, survives a restart
+    assert other.settings.risk_per_trade == Decimal("0.01") and other.raise_unconfirmed(TUE)
+    other.confirm_raise()
+    assert not RiskLedger(tmp_path / "r.sqlite").raise_unconfirmed(TUE + timedelta(hours=25))
+
+
 def test_stage_b_quality_scaling_is_capped() -> None:
     m = manager()
     base = m.evaluate(

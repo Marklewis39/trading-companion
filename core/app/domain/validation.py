@@ -27,6 +27,17 @@ def stops_error(
     return None
 
 
+def frozen_error(spec: SymbolSpec, price: Decimal, sl: Decimal | None, tp: Decimal | None) -> str | None:
+    """Brokers refuse changes while the price is this close to the stop or target the trade already has."""
+    gap = spec.point * spec.freeze_level_points
+    for name, level in (("stop loss", sl), ("take profit", tp)):
+        if level is not None and abs(price - level) < gap:
+            return (
+                f"the price {price} is too close to the {name} {level} to change this trade now (needs {gap})"
+            )
+    return None
+
+
 def pending_price_error(side: Side, kind: OrderType, price: Decimal, q: Quote) -> str | None:
     if side is Side.BUY and kind is OrderType.LIMIT and price >= q.ask:
         return "a buy limit must be below the current ask; use a market order instead"

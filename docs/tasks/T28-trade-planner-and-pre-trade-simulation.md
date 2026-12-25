@@ -125,6 +125,8 @@ staleness, confirmation text, `send`), `journal.py` (plan ↔ order ↔ outcome)
 - [x] 10,000 × 500 steps < 1.5 s (≈0.5 s here).
 - [x] Every number has a plain-language explanation (`TradePlan.explain`).
 - Weekend crossing applies the gap model; perpetual crossing a funding time pays funding.
-- Not yet: limit-entry alternatives in the optimiser; strategy outcome distributions (T27); real news reactions
+- Left out on purpose (2026-12-25): limit-entry alternatives in the optimiser. The simulation assumes no drift, so waiting for a better
+  price would look better than it is: it ignores that good trades often run away without filling the order.
+- Not yet: strategy outcome distributions (T27); real news reactions
   (T08 part B); API endpoints and WebSocket progress (T21); the screen (T29).
 - Found while testing: pandas date ranges can come back in microseconds; the planner converts them to nanoseconds.

@@ -57,6 +57,10 @@ def attach(core: "CoreServices", data_dir: Path, shared: Path | None = None) -> 
     core.golive = GoLive(core.engine, plans.lab, home / "golive.json", str(core.source.get("account", "")), core.clock,
                          phone=lambda: core.alerts is not None and core.alerts.confirmed)  # fmt: skip
     lock_auto(core.engine, core.golive)
+    core.engine.fast_trading_ok = lambda: (
+        core.setup is not None
+        and core.setup.state.fast_trading_ok(core.engine.permissions.state.paper_started, core.clock())
+    )
     core.autopilot = Autopilot(plans, data_dir / "autopilot.json")
 
 

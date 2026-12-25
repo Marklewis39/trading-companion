@@ -4,6 +4,7 @@ import { AlertsCard, linkFor } from "./components/AlertsCard";
 import { AutopilotCard } from "./components/AutopilotCard";
 import { GoLiveCard } from "./components/GoLiveCard";
 import { KillSwitch } from "./components/KillSwitch";
+import { SettingsTab } from "./tabs/SettingsTab";
 import { mockFetch } from "./test-utils";
 
 afterEach(() => (cleanup(), vi.unstubAllGlobals()));
@@ -31,6 +32,24 @@ describe("Before real money (T26)", () => {
     render(<GoLiveCard />);
     await screen.findByText("item demo_test");
     expect(screen.queryByText("Test this broker")).toBeNull();
+  });
+});
+
+describe("A raised risk limit", () => {
+  it("asks for the real-money confirmation again, although the mode is already chosen", async () => {
+    const sent: { level: string; go_live_phrase?: string }[] = [];
+    mockFetch({
+      "/v1/permissions": (b: unknown) =>
+        b
+          ? (sent.push(b as { level: string }), { __status: 409, error: { code: "conflict", message: 'Up to 1.00% per trade. To confirm, type exactly: "I ACCEPT THE RISK"' } })
+          : { state: { account: "approve", auto_paused: false }, auto_unlocked: false, auto_lock_reason: "", real_money: true, confirm_again: true },
+      "/v1/settings": { settings: { risk_per_trade: "0.01", daily_loss_lock: "0.03", max_open_positions: 5 }, pending: {} },
+      "/v1/accounts": {},
+    });
+    render(<SettingsTab onChanged={() => {}} />);
+    fireEvent.click(await screen.findByText("Look at the limits and confirm"));
+    expect(await screen.findByText(/1.00% per trade/)).toBeTruthy();
+    expect(sent.map((s) => s.level)).toEqual(["approve"]);
   });
 });
 

@@ -122,6 +122,25 @@ def test_real_money_needs_risk_capital_check_and_the_typed_phrase(app: C) -> Non
     assert app.send("PUT", "/v1/permissions", {"level": "paper"}).status_code == 200  # going down: no phrase
 
 
+def test_real_money_waits_in_paper_after_a_raised_limit_takes_effect(app: C) -> None:
+    app.core.engine.live = RealAccount()
+    app.send("PUT", "/v1/setup", {"risk_capital_ok": True})
+    yes = {"level": "approve", "go_live_phrase": GO_LIVE_PHRASE}
+    assert app.send("PUT", "/v1/permissions", yes).json()["effective"] == "approve"
+    ledger, pm = app.core.engine.risk.ledger, app.core.engine.permissions
+    ledger.change_settings(
+        ledger.settings.model_copy(update={"risk_per_trade": Decimal("0.01")}), TUESDAY - timedelta(hours=24)
+    )
+    assert (
+        pm.effective(None).value == "paper"
+        and app.send("GET", "/v1/permissions").json()["confirm_again"] is True
+    )
+    msg = app.send("PUT", "/v1/permissions", {"level": "approve"}).json()["error"]["message"]
+    assert "1.00%" in msg  # the new limit is named before the user agrees
+    assert app.send("PUT", "/v1/permissions", yes).json()["effective"] == "approve"
+    assert app.send("GET", "/v1/permissions").json()["confirm_again"] is False
+
+
 def test_beginners_practise_on_paper_for_14_days_and_skill_never_raises_risk(app: C) -> None:
     """T30: a beginner's real-money switch waits 14 days after setup unless they type the early phrase."""
     app.core.engine.live = RealAccount()

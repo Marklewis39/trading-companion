@@ -189,3 +189,4 @@ def _when(hit: dict[str, Any] | None) -> str:
 def attach(engine: ExecutionEngine, checklist: GoLive) -> None:
     engine.permissions.missing = checklist.missing
     engine.permissions.real_money = lambda: bool(getattr(engine.live, "is_real", False))
+    engine.permissions.confirm_again = lambda: engine.risk.ledger.raise_unconfirmed(engine.clock())

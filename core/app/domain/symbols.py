@@ -93,6 +93,11 @@ class SymbolSpec(DomainModel):
     lot_step: Decimal = Field(gt=0)
     margin_rate: Decimal = Field(gt=0, le=1, description="Fraction of notional required as margin")
     stops_level_points: int = Field(default=0, ge=0, description="Min SL/TP distance from price, points")
+    freeze_level_points: int = Field(
+        default=0,
+        ge=0,
+        description="Closer than this to its stop or target, a trade cannot be changed, points",
+    )
     swap_mode: SwapMode = SwapMode.NONE
     swap_long: Decimal = ZERO
     swap_short: Decimal = ZERO

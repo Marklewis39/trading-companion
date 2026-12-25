@@ -74,9 +74,17 @@ class LedgerState(MutableDomainModel):
     stop_discipline_events: int = 0  # this week
     settings: RiskSettings = Field(default_factory=RiskSettings)
     pending: dict[str, PendingChange] = Field(default_factory=dict)
+    raised: bool = (
+        False  # a looser limit took effect and was not confirmed since (T23; matters with real money)
+    )
 
 
-_SHARED = ("settings", "pending", "kill_switch")  # the user's limits, the same whatever platform is connected
+_SHARED = (
+    "settings",
+    "pending",
+    "raised",
+    "kill_switch",
+)  # the user's limits, the same whatever platform is connected
 
 
 class RiskLedger:
@@ -222,7 +230,21 @@ class RiskLedger:
         self.state.settings = _valid_or_keep(merged, self.state.settings)
         for k in due:
             del self.state.pending[k]
+        self.state.raised = True
         return True
+
+    def raise_unconfirmed(self, now: datetime) -> bool:
+        """True from the moment a raised limit is due, even before ``roll`` has applied it."""
+        return self.state.raised or any(p.effective_at <= now for p in self.state.pending.values())
+
+    def apply_due(self, now: datetime) -> None:
+        if self._apply_due(now):
+            self.save()
+
+    def confirm_raise(self) -> None:
+        """The user typed the real-money confirmation, which names the limits now in force."""
+        self.state.raised = False
+        self.save()
 
 
 def _valid_or_keep(values: dict[str, Any], old: RiskSettings) -> RiskSettings:
