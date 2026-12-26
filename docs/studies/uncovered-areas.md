@@ -149,6 +149,7 @@ quarter of each history was kept back and not looked at. The shorter the candle,
 | S11 Breakout and retest | 15 min | -48.4% | 3708 | 0.93 | 93% | Failed |
 | S1 Turtle | 4 hours | -62.5% | 2174 | 0.81 | 3% | Failed |
 | S10 Pullback continuation | 4 hours | -63.8% | 1380 | 0.74 | 3% | Failed |
+| S9 Candle signal at support or resistance | 15 min | -70.6% | 2835 | 0.85 | 100% | Failed |
 | S11 Breakout and retest | 1 hour | -71.6% | 3061 | 0.83 | 55% | Failed |
 | S3 Moving-average pullback | 1 hour | -74.7% | 2915 | 0.80 | 85% | Failed |
 | S9 Candle signal at support or resistance | 4 hours | -81.4% | 3063 | 0.80 | 10% | Failed |
@@ -156,6 +157,8 @@ quarter of each history was kept back and not looked at. The shorter the candle,
 
 None of these passed, so none went to the full lab. S6 came closest: it made money and beat almost every random run, but a profit factor
 of 1.04 leaves about 4 cents of profit per dollar lost, which slightly worse fills would remove.
+
+S9 on 15-minute candles beat every random run and made a small profit before costs, but costs were about 6.5 times that profit.
 
 ## US indices
 USA100, USA500 and USA30 together, daily, from September 2018.
