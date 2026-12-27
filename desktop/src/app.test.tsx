@@ -205,6 +205,26 @@ describe("desktop shell", () => {
     vi.unstubAllGlobals();
   });
 
+  it("loads the page afresh when the core was started again", async () => {
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    const on: Record<string, (e: { payload: unknown }) => void> = {};
+    vi.doMock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => ({ port: 50123, token: "abc" })) }));
+    vi.doMock("@tauri-apps/api/event", () => ({ listen: vi.fn(async (name: string, cb: (e: { payload: unknown }) => void) => ((on[name] = cb), () => {})) }));
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    const shell = await import("./shell");
+    const errors: string[] = [];
+    expect(await shell.connectShell((m) => errors.push(m))).toBe(true);
+    on["core-ready"]({ payload: { port: 50123, token: "abc" } }); // the first start, heard late
+    expect(reload).not.toHaveBeenCalled();
+    on["core-error"]({ payload: "The trading core stopped. Starting it again…" });
+    expect(errors).toHaveLength(1);
+    on["core-ready"]({ payload: { port: 50999, token: "def" } });
+    expect(reload).toHaveBeenCalledOnce();
+    expect(sessionStorage.getItem("tc.token")).toBe("def");
+    vi.unstubAllGlobals();
+  });
+
   it("is a no-op in a normal browser", async () => {
     const shell = await import("./shell");
     expect(shell.inShell).toBe(false);

@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import os
 import time
 from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
@@ -26,6 +27,7 @@ from typing import Any
 
 from app.config import default_data_dir, load_config
 from app.connectors.manual import ManualConnector
+from app.connectors.mt5.terminals import terminal_running
 from app.connectors.paper import LivePaperBroker, PaperConfig, SqliteStateStore
 from app.execution import ExecutionEngine, PermissionStore
 from app.execution.shadow import ShadowLog
@@ -147,8 +149,11 @@ async def build_live(
             await asyncio.sleep(wait)
 
     extra: list[Callable[[], Coroutine[Any, Any, None]]] = [mirror]
-    if mt5 and reconnect:
-        extra.append(lambda: server_mode.keep_connected(conn, str(source["account"]), engine))
+    if mt5:
+        may = (lambda: True) if reconnect else terminal_running
+        extra.append(
+            lambda: server_mode.keep_connected(conn, str(source["account"]), engine, may_connect=may)
+        )
     elif not mt5:  # over the internet: lines drop, so always watch them
         account = (await conn.account()).account_id if live is not None else None
         name = PLATFORMS[str(source["kind"])].name
@@ -223,7 +228,13 @@ async def main(port: int, ui_origin: str | None, *, headless: bool = False) -> N
     if core.alerts is not None:
         extra = [*extra, core.alerts.run]
     if core.autopilot is not None:
-        extra = [*extra, core.autopilot.run]
+        if "error" in source:  # made-up prices only because the platform is missing: strategies wait
+            core.autopilot.pause(f"Waiting: {source['error']}")
+        else:
+            extra = [*extra, core.autopilot.run]
+    if "error" in source and setup.state.platform == "mt5" and os.environ.get("TC_SHELL"):
+        path = setup.state.mt5_terminal
+        extra = [*extra, lambda: server_mode.restart_when_ready(lambda: connect_mt5(path), terminal_running)]
     if core.plans is not None and core.plans.calendar is not None:
         with contextlib.suppress(Exception):
             await core.plans.calendar.refresh()

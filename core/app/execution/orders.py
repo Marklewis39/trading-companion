@@ -93,6 +93,9 @@ class ManagedOrder(MutableDomainModel):
     p_target: float | None = None  # T28 planner odds of reaching the target first (shown in the T30 debrief)
     atr: Decimal | None = None
     signal_bar_close: datetime | None = None
+    tradable_from: datetime | None = (
+        None  # first price after that candle, when the market was shut at its close
+    )
     timeframe: Timeframe | None = None
     approval_expires_at: datetime | None = None
     approved_lots: Decimal | None = None

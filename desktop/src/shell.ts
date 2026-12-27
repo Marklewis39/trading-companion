@@ -23,7 +23,12 @@ export async function connectShell(onError: (msg: string) => void): Promise<bool
   return new Promise<boolean>((resolve) => {
     let done = false;
     const finish = (ok: boolean) => !done && ((done = true), resolve(ok));
-    void listen<CoreInfo>("core-ready", (e) => (use(e.payload), finish(true)));
+    void listen<CoreInfo>("core-ready", (e) => {
+      const restarted = done && sessionStorage.getItem("tc.token") !== e.payload.token;
+      use(e.payload);
+      if (restarted) window.location.reload(); // the core was started again: load the page afresh with its new port
+      else finish(true);
+    });
     void listen<string>("core-error", (e) => (onError(e.payload), finish(false)));
     invoke<CoreInfo | null>("core_info").then(
       (info) => info && (use(info), finish(true)),

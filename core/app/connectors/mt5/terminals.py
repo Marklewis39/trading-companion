@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,6 +16,13 @@ class Terminal:
     @property
     def name(self) -> str:
         return self.exe.parent.name
+
+
+def terminal_running() -> bool:
+    """Is any MetaTrader 5 open? Asked before connecting, because connecting would start a closed one."""
+    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq terminal64.exe", "/NH", "/FO", "CSV"], capture_output=True,
+                         timeout=20, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # fmt: skip
+    return b"terminal64.exe" in out.stdout.lower()
 
 
 def _roots() -> list[Path]:

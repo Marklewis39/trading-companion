@@ -3,6 +3,7 @@
 //! - Starts the Python core as a child process, reads its one-line JSON handshake
 //!   `{"event":"ready","port":…,"token":…}` from the pipe and hands port + token to the web view. The token never
 //!   touches a file or a URL. The core is stopped when the window app exits.
+//! - If the core stops by itself it is started again, after a pause that grows while it keeps failing.
 //! - Window behaviours: dock to the left/right edge of the monitor the panel is on (remembered per monitor layout),
 //!   float, mini bar (380 × 56), always-on-top, and a global Ctrl+Alt+J hotkey to show/hide.
 //! - Nothing here calls `set_focus` on updates, so the panel never takes keyboard focus away from MT5.
@@ -13,7 +14,9 @@ use std::collections::HashMap;
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, RunEvent, WebviewWindow};
@@ -36,6 +39,8 @@ struct Shell {
     side: Mutex<String>, // "left" | "right" | "float"
     mini: Mutex<bool>,
     error: Mutex<Option<String>>,
+    run: AtomicU32,   // goes up whenever the core is started or stopped on purpose
+    fails: AtomicU32, // stops in a row, each soon after a start
 }
 
 // ------------------------------------------------------------------ core process
@@ -83,8 +88,43 @@ fn core_command(app: &AppHandle, log: Option<std::fs::File>) -> Command {
     piped(cmd, log)
 }
 
+const GIVE_UP: u32 = 10;
+const SETTLED: Duration = Duration::from_secs(300); // a core that ran this long was healthy
+
+/// How many stops in a row this is, and how long to wait before starting again (None: give up).
+fn next_try(fails: u32, ran: Duration) -> (u32, Option<Duration>) {
+    let fails = if ran >= SETTLED { 1 } else { fails + 1 };
+    let wait = (fails < GIVE_UP).then(|| Duration::from_secs((1u64 << fails).min(60)));
+    (fails, wait)
+}
+
+/// The core stopped without being asked to: say so, wait, start it again. Runs on the thread that read its output.
+fn core_stopped(app: &AppHandle, run: u32, ran: Duration, failure: Option<String>) {
+    let shell = app.state::<Shell>();
+    if shell.run.load(Ordering::SeqCst) != run {
+        return; // stopped or replaced on purpose
+    }
+    let (fails, wait) = next_try(shell.fails.load(Ordering::SeqCst), ran);
+    shell.fails.store(fails, Ordering::SeqCst);
+    *shell.core.lock().unwrap() = None;
+    let why = failure.unwrap_or_else(|| "The trading core stopped".into());
+    let msg = match wait {
+        Some(_) => format!("{why}. Starting it again…"),
+        None => format!("{why}. It keeps stopping, so the app no longer restarts it. Close the app and open it again."),
+    };
+    eprintln!("[shell] {msg}");
+    *shell.error.lock().unwrap() = Some(msg.clone());
+    let _ = app.emit("core-error", msg);
+    let Some(wait) = wait else { return };
+    std::thread::sleep(wait);
+    if shell.run.load(Ordering::SeqCst) == run {
+        start_core(app);
+    }
+}
+
 /// stdout carries only the handshake; the core's own messages go to the log file; no console window.
 fn piped(mut cmd: Command, log: Option<std::fs::File>) -> Command {
+    cmd.env("TC_SHELL", "1"); // someone starts the core again when it ends itself
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(log.map(Stdio::from).unwrap_or_else(Stdio::null));
@@ -98,9 +138,12 @@ fn piped(mut cmd: Command, log: Option<std::fs::File>) -> Command {
 
 fn start_core(app: &AppHandle) {
     let shell = app.state::<Shell>();
+    let run = shell.run.fetch_add(1, Ordering::SeqCst) + 1;
+    let began = Instant::now();
     // The core's own messages (stderr) go to core.log in the app's log folder; stdout carries only the handshake.
     let log = app.path().app_log_dir().ok().and_then(|d| {
         std::fs::create_dir_all(&d).ok()?;
+        let _ = std::fs::rename(d.join("core.log"), d.join("core.previous.log")); // why the last one stopped
         std::fs::File::create(d.join("core.log")).ok()
     });
     let cmd = core_command(app, log);
@@ -135,6 +178,7 @@ fn start_core(app: &AppHandle) {
                     if let (Some(port), Some(token)) = (v["port"].as_u64(), v["token"].as_str()) {
                         let info = CoreInfo { port: port as u16, token: token.to_string() };
                         *app.state::<Shell>().core.lock().unwrap() = Some(info.clone());
+                        *app.state::<Shell>().error.lock().unwrap() = None;
                         eprintln!("[shell] core ready on port {}", info.port);
                         let _ = app.emit("core-ready", info);
                         ready = true;
@@ -142,18 +186,12 @@ fn start_core(app: &AppHandle) {
                 }
             }
         }
-        if !ready {
-            let msg = failure.unwrap_or_else(|| {
-                "The trading core stopped before it was ready (see core.log in the app's log folder)".into()
-            });
-            eprintln!("[shell] {msg}");
-            *app.state::<Shell>().error.lock().unwrap() = Some(msg.clone());
-            let _ = app.emit("core-error", msg);
-        }
+        core_stopped(&app, run, began.elapsed(), failure);
     });
 }
 
 fn stop_core(app: &AppHandle) {
+    app.state::<Shell>().run.fetch_add(1, Ordering::SeqCst);
     if let Some(mut child) = app.state::<Shell>().child.lock().unwrap().take() {
         let _ = child.kill();
         let _ = child.wait();
@@ -263,6 +301,7 @@ fn set_on_top(win: WebviewWindow, on: bool) -> Result<(), String> {
 #[tauri::command]
 fn restart_core(app: AppHandle) {
     stop_core(&app);
+    app.state::<Shell>().fails.store(0, Ordering::SeqCst);
     {
         let shell = app.state::<Shell>();
         *shell.core.lock().unwrap() = None;
@@ -382,4 +421,25 @@ pub fn run() {
             stop_core(handle);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn restarts_wait_longer_each_time_then_give_up() {
+        let (mut fails, mut waits) = (0, vec![]);
+        loop {
+            let (n, wait) = next_try(fails, Duration::from_secs(5));
+            fails = n;
+            match wait {
+                Some(w) => waits.push(w.as_secs()),
+                None => break,
+            }
+        }
+        assert_eq!(waits, [2, 4, 8, 16, 32, 60, 60, 60, 60]);
+        // a crash after a long healthy run starts the count again
+        assert_eq!(next_try(9, SETTLED), (1, Some(Duration::from_secs(2))));
+    }
 }

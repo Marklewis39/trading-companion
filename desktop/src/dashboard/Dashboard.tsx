@@ -102,7 +102,13 @@ export function Dashboard({ hasToken, startError }: { hasToken: boolean; startEr
   useEffect(() => {
     if (!hasToken) return;
     void refresh();
-    api<WatchRow[]>("/v1/watchlist").then((w) => (setWatch(w), w[0] && setChartSym((c) => (w.some((x) => x.symbol === c) ? c : w[0].symbol))), () => setWatch([]));
+    // again every minute: markets without a price are left out until they open, and trends change
+    const markets = (first = false) => void api<WatchRow[]>("/v1/watchlist").then(
+      (w) => (setWatch(w), first && w[0] && setChartSym((c) => (w.some((x) => x.symbol === c) ? c : w[0].symbol))),
+      () => setWatch((w) => w ?? []),
+    );
+    markets(true);
+    const everyMinute = setInterval(markets, 60_000);
     const every = setInterval(() => void refresh(), 3000);
     const stop = openStream((m: StreamMsg) => {
       if (m.kind === "tick") {
@@ -120,7 +126,7 @@ export function Dashboard({ hasToken, startError }: { hasToken: boolean; startEr
         }
       }
     }, setStreamUp);
-    return () => (clearInterval(every), stop());
+    return () => (clearInterval(every), clearInterval(everyMinute), stop());
   }, [hasToken, refresh]);
 
   useEffect(() => {

@@ -43,11 +43,8 @@ def pre_send_audit(
     # 1. fresh data
     if now - quote.ts > MAX_TICK_AGE:
         problems.append(f"Price is {int((now - quote.ts).total_seconds())} s old: no fresh quote")
-    if (
-        order.signal_bar_close
-        and order.timeframe
-        and now - order.signal_bar_close > 2 * order.timeframe.delta + MAX_TICK_AGE
-    ):
+    since = order.tradable_from or order.signal_bar_close
+    if since and order.timeframe and now - since > 2 * order.timeframe.delta + MAX_TICK_AGE:
         problems.append("The signal is from an old bar: re-check before trading")
     # 4. sane numbers (first: later checks need them)
     if not _finite(i.lots, i.stop_loss, quote.bid, quote.ask) or (

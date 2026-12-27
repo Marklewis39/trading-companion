@@ -169,7 +169,7 @@ export function Markets({ rows, ticks, selected, onSelect, onChart, onPlan }: {
     api<MarketDetail>(`/v1/markets/${encodeURIComponent(sym)}`).then(setDetail, (e) => setError(e instanceof ApiError ? e.message : "Could not read this market"));
   }, [sym]);
   if (!rows) return <Empty>Loading markets…</Empty>;
-  if (rows.length === 0) return <Empty>No markets to watch yet. Choose them in Settings → Setup.</Empty>;
+  if (rows.length === 0) return <Empty>Your markets have no price yet. They appear here when trading opens. To change them, open Settings → Setup.</Empty>;
   return (
     <div className="split">
       <ul className="market-list" aria-label="Markets">

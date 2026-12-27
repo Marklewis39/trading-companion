@@ -197,7 +197,8 @@ class ExecutionEngine:
     # ---------------------------------------------------------------- submit
 
     async def _submit(self, req: TradeRequest, *, planned_entry: Decimal | None = None, timeframe: Timeframe | None = None,
-                     signal_bar_close: datetime | None = None, force_paper: bool = False) -> ManagedOrder:  # fmt: skip
+                     signal_bar_close: datetime | None = None, tradable_from: datetime | None = None,
+                     force_paper: bool = False) -> ManagedOrder:  # fmt: skip
         now = self.clock()
         # "Paper-trade it" is always allowed: it never touches the real account
         mode = AutonomyLevel.PAPER if force_paper else self.permissions.effective(req.strategy_id)
@@ -223,7 +224,7 @@ class ExecutionEngine:
                              p_win=req.p_win, p_win_by=req.p_win_by, p_target=req.p_target,
                              wide_stop_ok=req.wide_stop_ok,
                              planned_entry=planned_entry or ref, atr=req.atr, timeframe=timeframe,
-                             signal_bar_close=signal_bar_close, approved_lots=decision.lots or None,
+                             signal_bar_close=signal_bar_close, tradable_from=tradable_from, approved_lots=decision.lots or None,
                              warnings=[*decision.warnings, *([f"Strategy {req.strategy_id} is not approved by the "
                                        "validation lab yet: paper trade only"] if held_back else []),
                                        *(["Trading on 1 to 15 minute candles is for experienced users after 30 days of "
@@ -258,12 +259,14 @@ class ExecutionEngine:
     # ---------------------------------------------------------------- approval
 
     async def submit(self, req: TradeRequest, *, planned_entry: Decimal | None = None, timeframe: Timeframe | None = None,
-                     signal_bar_close: datetime | None = None, force_paper: bool = False) -> ManagedOrder:  # fmt: skip
+                     signal_bar_close: datetime | None = None, tradable_from: datetime | None = None,
+                     force_paper: bool = False) -> ManagedOrder:  # fmt: skip
         order = await self._submit(
             req,
             planned_entry=planned_entry,
             timeframe=timeframe,
             signal_bar_close=signal_bar_close,
+            tradable_from=tradable_from,
             force_paper=force_paper,
         )
         self._journal_signal(order)

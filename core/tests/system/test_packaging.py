@@ -268,6 +268,63 @@ async def test_lost_mt5_is_reconnected_and_orders_wait() -> None:
     assert not seen[-1] and live.connects >= 4
 
 
+async def test_a_closed_mt5_is_not_opened_behind_the_users_back() -> None:
+    connects, naps, opened = [], [], [False]
+
+    class Live:
+        connected = False
+
+        async def connect(self) -> None:
+            connects.append(1)
+            self.connected = True
+
+        async def account(self) -> Any:
+            return SimpleNamespace(account_id="srv:1")
+
+        async def disconnect(self) -> None:
+            self.connected = False
+
+    engine = SimpleNamespace(holds={})
+
+    async def sleep(_: float) -> None:
+        naps.append(dict(engine.holds))
+        if len(naps) == 3:
+            assert not connects and "lost" in engine.holds["connection"]
+            opened[0] = True  # the user opens MetaTrader again
+        if len(naps) == 4:
+            raise asyncio.CancelledError
+
+    with pytest.raises(asyncio.CancelledError):
+        await headless.keep_connected(Live(), "srv:1", engine, may_connect=lambda: opened[0], sleep=sleep)  # type: ignore[arg-type]
+    assert connects == [1] and not engine.holds
+
+
+async def test_made_up_prices_end_when_mt5_is_ready() -> None:
+    state = {"open": False, "logged_in": False, "tries": 0, "closed": 0, "naps": 0}
+
+    class Live:
+        async def disconnect(self) -> None:
+            state["closed"] += 1
+
+    async def connect() -> Any:
+        state["tries"] += 1
+        if not state["logged_in"]:
+            raise ConnectionLost("not logged in")
+        return Live(), {}
+
+    async def sleep(_: float) -> None:
+        state["naps"] += 1
+        if state["naps"] == 3:
+            assert state["tries"] == 0, "a closed MetaTrader is left alone"
+            state["open"] = True
+        if state["naps"] == 5:
+            state["logged_in"] = True
+
+    with pytest.raises(SystemExit) as stop:
+        await headless.restart_when_ready(connect, lambda: bool(state["open"]), sleep=sleep)
+    assert stop.value.code == headless.RESTART and state["tries"] == 3 and state["closed"] == 1
+
+
 async def test_mt5_is_awaited_after_a_reboot() -> None:
     tries, waits = [], []
 

@@ -239,9 +239,9 @@ class PlanService:
         return self._models
 
     def probabilities(self, f: Features, spec: Any, sigs: list[Signal],
-                      rec: Recommendation) -> tuple[list[Signal], Recommendation]:  # fmt: skip
+                      rec: Recommendation, *, journal: bool = True) -> tuple[list[Signal], Recommendation]:  # fmt: skip
         """T27: attach P(win) to each idea; skip ideas whose cautious estimate is below breakeven after costs
-        (they stay in the journal with the reason) and re-weigh the rest."""
+        (they stay in the journal with the reason, unless ``journal`` is off) and re-weigh the rest."""
         from app.strategies import REGISTRY
 
         out: list[Signal] = []
@@ -257,7 +257,7 @@ class PlanService:
                 continue
             ok, why = decide(p)
             out.append(s.model_copy(update={"p_win": p, "skip_reason": why}))
-            if not ok and self.engine.journal is not None and s.time is not None:
+            if not ok and journal and self.engine.journal is not None and s.time is not None:
                 self.engine.journal.record_signal(SignalRecord(
                     id=f"{s.strategy_id}:{f.symbol}:{s.time.isoformat()}", at=s.time, symbol=f.symbol,
                     side=Side(s.side), strategy=s.strategy_id, taken=False, reasons=[why],

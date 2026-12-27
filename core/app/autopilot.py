@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from app.analysis.mtf import STACKS, stack_for
+from app.connectors.errors import ConnectorError
 from app.data.frames import bars_to_frame
 from app.domain import OrderType, Side, SwapMode, SymbolSpec, Timeframe
 from app.execution import Action, ManagedOrder, OrderState
@@ -34,6 +35,7 @@ log = logging.getLogger("app.autopilot")
 BARS = 1500
 MIN_BARS = 300
 HISTORY = 500  # enough for a strategy's own state (as ``runner.latest``)
+FRESH = timedelta(minutes=1)  # an older price means the market is shut or very quiet
 GRACE = timedelta(seconds=3)  # the candle's last ticks arrive first
 OPEN = (
     OrderState.FILLED,
@@ -131,6 +133,10 @@ class Autopilot:
 
     # ------------------------------------------------------------ the loop
 
+    def pause(self, why: str) -> None:
+        """Say why nothing runs, instead of "waiting for the next candle"."""
+        self.last = {j.key: why for j in self.jobs}
+
     async def run(self, interval: float = 2.0) -> None:
         while True:
             for job in list(self.jobs):
@@ -149,6 +155,9 @@ class Autopilot:
         tf = job.timeframe
         conn, _ = self.plans.conn()
         symbol = await self.plans.resolve(conn, job.symbol)
+        track = getattr(conn, "track", None)
+        if track is not None:
+            track(symbol)  # keep it priced, also when it is not on the watchlist
         last = self.seen.get(job.key)
         if last is not None and now < last + tf.delta + GRACE:
             return []
@@ -162,8 +171,14 @@ class Autopilot:
         closed = recent[-1].ts_close
         if last == closed:
             return []
+        opened = await self._opened(conn, symbol, closed, now)
+        if opened is None:
+            self.last[job.key] = (
+                f"The candle of {closed:%d %b %H:%M} UTC has closed. Waiting for the next price to act on it."
+            )
+            return []
         self.seen[job.key] = closed
-        if now - closed > late_after(tf):
+        if now - opened > late_after(tf):
             self.last[job.key] = (
                 f"The candle of {closed:%d %b %H:%M} UTC closed before the bot was watching: not traded."
             )
@@ -190,14 +205,31 @@ class Autopilot:
             return f, run_rules(REGISTRY[job.strategy](), f, start=f.n - HISTORY)
 
         f, res = await asyncio.to_thread(think)
-        return await self._act(job, spec, f, res, closed)
+        return await self._act(job, spec, f, res, closed, opened)
+
+    async def _opened(self, conn: Any, symbol: str, closed: datetime, now: datetime) -> datetime | None:
+        """When the market first traded after the candle closed; None while it has not. Indices and gold stop for an hour
+        exactly at the daily close, and everything stops at the weekend: the signal then waits for the first price,
+        which is also where the backtest fills it."""
+        try:
+            q = await conn.quote(symbol)
+        except ConnectorError:
+            return None
+        if q.ts < closed or now - q.ts > FRESH:
+            return None
+        try:
+            first = await conn.get_bars(symbol, Timeframe.M1, closed, now)
+        except ConnectorError:
+            return closed
+        start: datetime = first[0].ts_open if first else q.ts  # else: only just opened
+        return start
 
     def _mine(self, job: Job, symbol: str) -> list[ManagedOrder]:
         return [o for o in self.plans.engine.orders.values() if o.strategy_id == job.strategy
                 and o.intent.symbol == symbol and o.timeframe is job.timeframe and o.state in OPEN]  # fmt: skip
 
     async def _act(
-        self, job: Job, spec: SymbolSpec, f: Features, res: RunResult, closed: datetime
+        self, job: Job, spec: SymbolSpec, f: Features, res: RunResult, closed: datetime, opened: datetime
     ) -> list[ManagedOrder]:
         """Exits first, then waiting orders that ran out, then one new entry: the order the backtest uses."""
         engine = self.plans.engine
@@ -219,7 +251,7 @@ class Autopilot:
             if self._mine(job, spec.symbol):
                 done.append("a signal came, but this strategy still has a trade here")
                 break
-            order = await self._enter(job, spec, f, s, closed)
+            order = await self._enter(job, spec, f, s, closed, opened)
             if order is None:
                 done.append("a signal came, but its chance of winning is below what the costs need")
                 break
@@ -231,11 +263,17 @@ class Autopilot:
         return out
 
     async def _enter(
-        self, job: Job, spec: SymbolSpec, f: Features, s: Signal, closed: datetime
+        self, job: Job, spec: SymbolSpec, f: Features, s: Signal, closed: datetime, opened: datetime
     ) -> ManagedOrder | None:
-        (kept,), _ = self.plans.probabilities(f, spec, [s], combine([s]))
-        if kept.skip_reason:
-            return None
+        store = self.plans.engine.strategy_status
+        tested = (
+            store is None or not store.governs(job.strategy) or store.live_allowed(job.strategy, spec.symbol)
+        )
+        (kept,), _ = self.plans.probabilities(f, spec, [s], combine([s]), journal=tested)
+        if kept.skip_reason and tested:
+            return (
+                None  # an unapproved strategy only practises: every signal counts, or its record says nothing
+            )
         kind = OrderType(s.order_type)
         atr = float(f.ind("atr", 14)[-1])
         req = TradeRequest(
@@ -245,4 +283,6 @@ class Autopilot:
             strategy_id=job.strategy, atr=price(atr, spec) if atr > 0 else None, wide_stop_ok=True,
             p_win=kept.p_win.point if kept.p_win is not None else None, p_win_by=job.strategy if kept.p_win is not None else None,
         )  # fmt: skip
-        return await self.plans.engine.submit(req, timeframe=job.timeframe, signal_bar_close=s.time or closed)
+        return await self.plans.engine.submit(
+            req, timeframe=job.timeframe, signal_bar_close=s.time or closed, tradable_from=opened
+        )

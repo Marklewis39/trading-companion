@@ -57,7 +57,10 @@ export function App({ hasToken, startError }: { hasToken: boolean; startError?: 
   useEffect(() => {
     if (!hasToken) return;
     void refresh();
-    api<WatchRow[]>("/v1/watchlist").then(setWatch, () => setWatch([]));
+    // again every minute: markets without a price are left out until they open, and trends change
+    const markets = () => void api<WatchRow[]>("/v1/watchlist").then(setWatch, () => setWatch((w) => w ?? []));
+    markets();
+    const everyMinute = setInterval(markets, 60_000);
     const every = setInterval(() => void refresh(), 3000);
     const stop = openStream((m: StreamMsg) => {
       if (m.kind === "tick") setTicks((t) => ({ ...t, [String(m.data.symbol)]: String(m.data.bid) }));
@@ -79,7 +82,7 @@ export function App({ hasToken, startError }: { hasToken: boolean; startError?: 
         }
       }
     }, setStreamUp);
-    return () => (clearInterval(every), stop());
+    return () => (clearInterval(every), clearInterval(everyMinute), stop());
   }, [hasToken, refresh]);
 
   useEffect(() => {

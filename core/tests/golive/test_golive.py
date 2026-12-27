@@ -435,7 +435,7 @@ def pilot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Autopilot:
     touch_prices(core.engine.paper, at)  # type: ignore[arg-type]
     assert core.plans is not None and core.autopilot is not None
     core.engine.permissions.set_account_mode(AutonomyLevel.PAPER, at)
-    monkeypatch.setattr(core.plans, "probabilities", lambda f, spec, sigs, rec: (sigs, rec))
+    monkeypatch.setattr(core.plans, "probabilities", lambda f, spec, sigs, rec, **_: (sigs, rec))
     return core.autopilot
 
 
@@ -475,11 +475,51 @@ async def test_a_strategy_trades_once_per_candle_and_closes_on_its_exit(pilot: A
     assert await e.paper.positions() == [] and "exit rule" in pilot.last[job.key]
 
 
-async def test_an_old_candle_is_never_traded(pilot: Autopilot) -> None:
+async def test_an_old_candle_is_never_traded(pilot: Autopilot, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.api.devserver import touch_prices
+
     job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
     late = datetime(2026, 12, 8, 10, 4, tzinfo=UTC)
     pilot.plans.clock = lambda: late
+    assert await pilot.step(job) == [] and "Waiting for the next price" in pilot.last[job.key]
+    conn, _ = pilot.plans.conn()
+    get_bars = conn.get_bars
+
+    async def with_minutes(symbol: str, tf: Timeframe, a: datetime, b: datetime) -> list[Any]:
+        if tf is not Timeframe.M1:
+            return await get_bars(symbol, tf, a, b)
+        (m,) = (await get_bars(symbol, Timeframe.M15, a - timedelta(minutes=15), a))[-1:]
+        return [m.model_copy(update={"ts_open": a, "ts_close": a + timedelta(minutes=1)})]
+
+    monkeypatch.setattr(conn, "get_bars", with_minutes)  # it traded straight after the candle
+    touch_prices(pilot.plans.engine.paper, late)  # type: ignore[arg-type]
     assert await pilot.step(job) == [] and "before the bot was watching" in pilot.last[job.key]
+
+
+async def test_a_signal_at_the_daily_close_waits_for_the_market_to_open(
+    pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Indices stop trading for an hour exactly when their daily candle ends, and for two days on a Friday."""
+    from app.api.devserver import touch_prices
+
+    job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    paper = pilot.plans.engine.paper
+    reopen = datetime(2026, 12, 8, 12, 0, 5, tzinfo=UTC)
+    conn, _ = pilot.plans.conn()
+    get_bars = conn.get_bars
+
+    async def shut(symbol: str, tf: Timeframe, a: datetime, b: datetime) -> list[Any]:
+        ten = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
+        return [] if tf is Timeframe.M1 else await get_bars(symbol, tf, a, min(b, ten))
+
+    monkeypatch.setattr(conn, "get_bars", shut)
+    for clocked in (pilot.plans, pilot.plans.engine):
+        monkeypatch.setattr(clocked, "clock", lambda: reopen)
+    assert await pilot.step(job) == [] and "Waiting for the next price" in pilot.last[job.key]
+    touch_prices(paper, reopen)  # type: ignore[arg-type]
+    (o,) = await pilot.step(job)
+    assert o.state is OrderState.FILLED, o.reasons
+    assert o.signal_bar_close == datetime(2026, 12, 8, 10, 0, tzinfo=UTC) and o.tradable_from is not None
 
 
 async def test_unapproved_strategies_stay_in_practice_even_in_auto(pilot: Autopilot) -> None:
@@ -510,9 +550,16 @@ async def test_jobs_are_checked_kept_and_removed(pilot: Autopilot) -> None:
 async def test_a_signal_below_breakeven_is_not_traded(
     pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def skip(_f: Any, _spec: Any, sigs: list[Any], rec: Any) -> Any:
+    def skip(_f: Any, _spec: Any, sigs: list[Any], rec: Any, **_: Any) -> Any:
         return [s.model_copy(update={"skip_reason": "below breakeven"}) for s in sigs], rec
 
     monkeypatch.setattr(pilot.plans, "probabilities", skip)
     job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    store = pilot.plans.engine.strategy_status
+    assert store is not None
+    monkeypatch.setattr(store, "live_allowed", lambda *_: True)
     assert await pilot.step(job) == [] and "chance of winning" in pilot.last[job.key]
+    monkeypatch.setattr(store, "live_allowed", lambda *_: False)  # only practising: the signal is measured
+    pilot.seen.clear()
+    (o,) = await pilot.step(job)
+    assert o.paper and o.state is OrderState.FILLED

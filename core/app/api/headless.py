@@ -20,12 +20,13 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
-from app.connectors.errors import AuthFailed, ConnectorError
+from app.connectors.errors import AuthFailed, ConnectionLost, ConnectorError
 from app.connectors.reconnect import backoff_delays
 from app.execution import ExecutionEngine
 
 log = logging.getLogger("app.headless")
 HOLD = "connection"
+RESTART = 4  # exit code: nothing is wrong, start me again
 
 
 def token(data_dir: Path) -> str:
@@ -60,15 +61,37 @@ async def connect_patiently[T](connect: Callable[[], Awaitable[T]],
     raise AssertionError("unreachable")
 
 
+async def restart_when_ready(connect: Callable[[], Awaitable[Any]], may_connect: Callable[[], bool], *, every: float = 15,
+                             sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:  # fmt: skip
+    """The app started without MetaTrader 5 and shows made-up prices. As soon as MetaTrader answers, end the core:
+    the desktop window starts it again, this time on real prices."""
+    while True:
+        await sleep(every)
+        if not may_connect():
+            continue
+        try:
+            live, _ = await connect()
+        except (ConnectorError, TimeoutError):
+            continue
+        with contextlib.suppress(Exception):
+            await live.disconnect()
+        log.warning("MetaTrader 5 is ready: starting again on real prices")
+        raise SystemExit(RESTART)
+
+
 async def keep_connected(live: Any, account_id: str | None, engine: ExecutionEngine, *, every: float = 10,
-                         name: str = "MetaTrader 5", sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:  # fmt: skip
+                         name: str = "MetaTrader 5", may_connect: Callable[[], bool] = lambda: True,
+                         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:  # fmt: skip
     """Watch the platform and reconnect it. Orders are held back from the moment it is found missing.
 
-    ``account_id`` None: a price connection without an account, where only the line itself is watched."""
+    ``account_id`` None: a price connection without an account, where only the line itself is watched.
+    ``may_connect``: connecting starts MetaTrader when it is closed. With a user at the screen that must be their choice."""
     delays = backoff_delays(base=5, cap=60)
     while True:
         try:
             if not live.connected:
+                if not may_connect():
+                    raise ConnectionLost(f"{name} is closed")
                 await asyncio.wait_for(live.connect(), 90)
             if account_id is not None:
                 acct = await asyncio.wait_for(live.account(), 20)

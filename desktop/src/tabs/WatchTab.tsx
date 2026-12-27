@@ -12,7 +12,7 @@ const TREND = {
 
 export function WatchTab({ rows, ticks, onPlan }: { rows: WatchRow[] | null; ticks: Record<string, string>; onPlan: (symbol: string) => void }) {
   if (rows === null) return <Empty>Loading markets…</Empty>;
-  if (rows.length === 0) return <Empty>No markets on the watchlist yet.</Empty>;
+  if (rows.length === 0) return <Empty>Your markets have no price yet. They appear here when trading opens.</Empty>;
   return (
     <ul className="stack-s" aria-label="Watchlist">
       {rows.map((r) => {
