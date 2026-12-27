@@ -30,14 +30,36 @@ export function AutopilotCard() {
   };
 
   if (!view) return null;
+  const demo = view.demo?.on && view.demo.available && view.demo.mode !== "paper";
   const picked = view.choices.find((c) => c.id === strategy);
   const frames = picked?.timeframes.length ? picked.timeframes : ALL;
   return (
     <section className="card stack-s" aria-label="Strategies that run by themselves">
       <h2>Strategies that run by themselves</h2>
       <p className="small muted">
-        At every candle close the bot applies the strategy's rules. In Paper mode its signals become practice trades. A strategy that has not passed the validation lab stays in the practice account in every mode.
+        At every candle close the bot applies the strategy's rules. In Paper mode its signals become practice trades. A strategy that has not passed the validation lab never trades real money.
       </p>
+      {view.demo && (view.demo.available || view.demo.on) && (
+        <div className="stack-s">
+          <label className="check">
+            <input type="checkbox" checked={view.demo.on} onChange={(e) => void send("/v1/autopilot:demo", { on: e.target.checked })} />
+            <span>Let strategies that are not approved yet trade my demo account</span>
+          </label>
+          <span className="small muted">
+            {!view.demo.on
+              ? "Off: they trade in the app's own practice account."
+              : !view.demo.available
+                ? "On, but no demo account is connected: they stay in the practice account."
+                : view.demo.mode === "paper"
+                  ? "On, but the bot is in Paper mode, so trades still go to the practice account. Choose Approve or Auto in Settings to use the demo account."
+                  : view.demo.mode === "auto"
+                    ? "On: trades go to your demo account by themselves. They are not approved and may lose."
+                    : view.demo.mode === "approve"
+                      ? "On: each trade waits 2 minutes for your OK, then goes to your demo account."
+                      : "On, but in Suggest mode signals are only shown. Choose Approve or Auto in Settings."}
+          </span>
+        </div>
+      )}
       {view.running.length === 0 && <p className="small">None is running.</p>}
       {view.running.map((j) => (
         <div key={j.key} className="stack-s jobrow">
@@ -49,7 +71,7 @@ export function AutopilotCard() {
               Stop
             </button>
           </div>
-          <span className="small muted">{j.approved ? "Approved by the validation lab. " : "Practice only: not approved yet. "}{j.last}</span>
+          <span className="small muted">{j.approved ? "Approved by the validation lab. " : demo ? "Demo account only: not approved yet. " : "Practice only: not approved yet. "}{j.last}</span>
         </div>
       ))}
       <label>

@@ -39,7 +39,7 @@ from app.domain.validation import stops_error
 
 from .correlation import Correlations, Exposure, combined_risk, correlated_group
 from .costs import CostModel, breakeven_win_rate, round_trip_costs
-from .ledger import RiskLedger
+from .ledger import PRACTICE, RiskLedger
 
 EXOTIC = {
     "KES",
@@ -214,6 +214,10 @@ class RiskManager:
     # ---------------------------------------------------------------- the decision
 
     def evaluate(self, req: TradeRequest, ctx: MarketContext) -> RiskDecision:
+        with self.ledger.book(ctx.account.account_id):
+            return self._evaluate(req, ctx)
+
+    def _evaluate(self, req: TradeRequest, ctx: MarketContext) -> RiskDecision:
         s = self.settings
         acct, spec, q = ctx.account, ctx.spec, ctx.quote
         self.ledger.roll(ctx.now, acct.equity)
@@ -496,8 +500,11 @@ class RiskManager:
             breakeven_win_rate=be,
         )
 
-    def record_opened(self, now: datetime) -> None:
-        self.ledger.on_trade_opened(now)
+    def record_opened(self, now: datetime, *, account_id: str = PRACTICE) -> None:
+        with self.ledger.book(account_id):
+            self.ledger.on_trade_opened(now)
 
-    def record_closed(self, net_pnl: Decimal, now: datetime, r_multiple: Decimal | None = None) -> bool:
-        return self.ledger.on_trade_closed(net_pnl, now, r_multiple)
+    def record_closed(self, net_pnl: Decimal, now: datetime, r_multiple: Decimal | None = None, *,
+                      account_id: str = PRACTICE) -> bool:  # fmt: skip
+        with self.ledger.book(account_id):
+            return self.ledger.on_trade_closed(net_pnl, now, r_multiple)

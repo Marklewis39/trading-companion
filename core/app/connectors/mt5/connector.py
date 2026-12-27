@@ -409,6 +409,8 @@ class Mt5Connector:
         a = await self._call("account_info")
         if a is None:
             raise ConnectionLost(f"lost the {self.product} account connection")
+        self.is_real = int(a.trade_mode) == m.ACCOUNT_TRADE_MODE_REAL
+        self.is_demo = int(a.trade_mode) == m.ACCOUNT_TRADE_MODE_DEMO
         term = await self._call("terminal_info")
         div = self.money_divisor
         return AccountState(

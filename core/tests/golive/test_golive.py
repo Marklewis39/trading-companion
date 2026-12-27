@@ -25,6 +25,7 @@ from app.journal.trades import TradeRecord
 from app.lab.registry import Approval, ApprovalStatus, LabRegistry
 from app.risk import RiskLedger, RiskManager, TradeRequest
 from app.strategies import REGISTRY, Strategy
+from app.strategies.status import StatusStore
 from tests.connectors.fake_mt5 import FakeMt5
 from tests.connectors.test_mt5_connector import make as mt5
 from tests.execution.test_execution import QUOTE_TIME, Clock, broker, buy_eur, engine
@@ -131,6 +132,62 @@ async def test_fast_candles_stay_in_the_practice_account_until_allowed(tmp_path:
     assert not h1.paper
     allowed = True
     assert not (await w.engine.submit(req, timeframe=Timeframe.M15)).paper
+
+
+async def test_the_demo_switch_reaches_demo_accounts_and_never_real_money(tmp_path: Path) -> None:
+    w = World(tmp_path)
+    e = w.engine
+    await w.live.connect()
+    await e.paper.connect()
+    e.strategy_status = StatusStore(managed=["mine"])
+    e.fast_trading_ok = lambda: False
+    w.perms.set_account_mode(AutonomyLevel.APPROVE, NOW)
+    req = TradeRequest(
+        symbol="EURUSD",
+        side=Side.BUY,
+        stop=Decimal("1.0750"),
+        target=Decimal("1.0900"),
+        strategy_id="mine",
+        lots=Decimal("0.02"),
+    )
+    assert (await e.submit(req, timeframe=Timeframe.M15)).paper, "off by default"
+    e.demo_strategies = lambda: True
+    waiting = await e.submit(req, timeframe=Timeframe.M15)
+    assert not waiting.paper and waiting.demo_only and waiting.state is OrderState.AWAITING_APPROVAL
+
+    w.live.is_real, w.live.is_demo = True, False  # type: ignore[attr-defined]  # another login in the terminal
+    late = await e.approve(waiting.client_order_id)
+    assert late.state is OrderState.REJECTED and "demo account only" in late.reasons[0], late.reasons
+    assert (await e.submit(req, timeframe=Timeframe.M15)).paper
+    assert await w.live.positions() == []
+
+    w.live.is_real, w.live.is_demo = False, True  # type: ignore[attr-defined]
+    done = await e.approve((await e.submit(req, timeframe=Timeframe.M15)).client_order_id)
+    assert done.state is OrderState.FILLED and len(await w.live.positions()) == 1, done.reasons
+    w.live.is_demo = False  # type: ignore[attr-defined]  # a contest account is no demo account either
+    assert (await e.submit(req, timeframe=Timeframe.M15)).paper
+
+
+def test_practice_and_the_connected_account_are_counted_apart(tmp_path: Path) -> None:
+    """Going from 10,000 in practice to a demo account with 500 must not look like a 95% loss."""
+    path = tmp_path / "ledger.sqlite"
+    led = RiskLedger(path, per_account=True)
+    with led.book("paper"):
+        led.roll(NOW, Decimal(10_000))
+        led.on_trade_closed(Decimal(-50), NOW)
+    with led.book("HFM-Demo:1"):
+        led.roll(NOW, Decimal(500))
+        assert led.drawdown_pct(Decimal(500)) == 0 and led.state.losses_today == 0
+        led.set_kill_switch(True)  # the kill switch and the limits are the same for both
+        led.halt("test")
+    with led.book("paper"):
+        assert led.state.kill_switch and not led.state.halted
+        assert led.state.losses_today == 1 and led.state.peak_equity == 10_000
+        led.set_kill_switch(False)
+    led = RiskLedger(path, per_account=True)
+    assert led.state.losses_today == 1
+    with led.book("HFM-Demo:1"):
+        assert led.state.halted and led.state.peak_equity == 500 and not led.state.kill_switch
 
 
 def test_fast_trading_needs_experience_and_30_days() -> None:
@@ -532,6 +589,14 @@ async def test_unapproved_strategies_stay_in_practice_even_in_auto(pilot: Autopi
     job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
     (o,) = await pilot.step(job)
     assert o.paper and any("not approved" in w for w in o.warnings)
+    assert pilot.view()["demo"] == {"on": False, "available": False, "mode": "auto"}
+    e.orders.clear()
+    pilot.seen.clear()
+    live.is_demo = True  # type: ignore[attr-defined]
+    e.risk.news = None  # no calendar in this test
+    e.demo_strategies = lambda: True
+    (o,) = await pilot.step(job)
+    assert not o.paper and o.demo_only and o.state is OrderState.FILLED, o.reasons
 
 
 async def test_jobs_are_checked_kept_and_removed(pilot: Autopilot) -> None:

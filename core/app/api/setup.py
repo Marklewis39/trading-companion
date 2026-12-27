@@ -62,6 +62,7 @@ class Onboarding(MutableDomainModel):
     mt5_terminal: str | None = Field(default=None, max_length=400)
     trading_plan: dict[str, Any] = Field(default_factory=dict)  # the user's own rules (T12); {} = none
     completed_at: datetime | None = None
+    demo_strategies: bool = False  # strategies that are not approved may trade a connected DEMO account
 
     def paper_days_left(self, now: datetime) -> int:
         """Beginners: days of paper practice left before real money (0 for other levels or once done)."""

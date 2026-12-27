@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -22,6 +25,7 @@ from app.domain.risk import RiskSettings
 
 NY = ZoneInfo("America/New_York")
 RISK_INCREASE_DELAY = timedelta(hours=24)
+PRACTICE = "paper"  # account id of the app's own practice account
 
 # fields where a HIGHER value means MORE risk allowed; for every other numeric field lower = more risk
 _HIGHER_IS_LOOSER = {
@@ -90,17 +94,36 @@ _SHARED = (
 class RiskLedger:
     """``scope`` names the platform whose counters these are (T06). Limits and the kill switch are shared by all of
     them, but equity, losses and the drawdown are counted per account: changing from a large account to a small one
-    must not look like a loss."""
+    must not look like a loss. ``per_account`` does the same for the practice account and the connected account,
+    which are used side by side: ``scope`` is then the practice account's."""
 
-    def __init__(self, path: Path | str = ":memory:", scope: str = "state") -> None:
-        self.scope = scope
+    def __init__(
+        self, path: Path | str = ":memory:", scope: str = "state", *, per_account: bool = False
+    ) -> None:
+        self.scope = self.home = scope
+        self.per_account = per_account
+        self.lock = threading.RLock()  # plans are worked out on another thread
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.execute("create table if not exists ledger (k text primary key, body text not null)")
-        self.state = self._load(scope) or LedgerState()
+        self.state = self._open(scope)
+
+    def _open(self, scope: str) -> LedgerState:
+        state = self._load(scope) or LedgerState()
         if scope != "state":
             main = self._load("state") or LedgerState()
             for name in _SHARED:
-                setattr(self.state, name, getattr(main, name))
+                setattr(state, name, getattr(main, name))
+        return state
+
+    @contextmanager
+    def book(self, account_id: str) -> Iterator[None]:
+        """Count for this account until another one is named."""
+        with self.lock:
+            scope = self.home if account_id == PRACTICE else f"{self.home}|{account_id}"
+            if self.per_account and scope != self.scope:
+                self.save()
+                self.scope, self.state = scope, self._open(scope)
+            yield
 
     def _load(self, scope: str) -> LedgerState | None:
         row = self.db.execute("select body from ledger where k = ?", (scope,)).fetchone()

@@ -709,6 +709,7 @@ export interface AlertsView {
 }
 
 export interface AutopilotView {
+  demo?: { on: boolean; available: boolean; mode: string }; // may strategies that are not approved trade the demo account?
   running: { key: string; strategy: string; name: string; symbol: string; timeframe: string; approved: boolean; last: string }[];
   choices: { id: string; name: string; timeframes: string[]; markets: string[] }[];
 }

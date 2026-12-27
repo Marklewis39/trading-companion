@@ -10,6 +10,7 @@ import pytest
 
 from app.api import golive_routes
 from app.api.glue import PlanService
+from app.api.setup import SetupStore
 from app.domain import AutonomyLevel
 from app.planner.planner import Planner
 from tests.api.test_api import ORDER, Ctx, make
@@ -41,9 +42,10 @@ def test_the_list_is_readable_but_the_browser_extension_changes_nothing(api: Ctx
         api.get("/v1/alerts", token=ext),
         api.post("/v1/alerts/test", {}, token=ext),
         api.post("/v1/autopilot", job, token=ext),
+        api.post("/v1/autopilot:demo", {"on": True}, token=ext),
         api.post("/v1/trading:resume", {}, token=ext),
     ]
-    assert [r.status_code for r in refused] == [403] * 6
+    assert [r.status_code for r in refused] == [403] * 7
 
 
 def test_limits_broker_test_and_kill_switch_tick_their_items(api: Ctx) -> None:
@@ -65,6 +67,19 @@ def test_limits_broker_test_and_kill_switch_tick_their_items(api: Ctx) -> None:
     assert api.post(f"/v1/approvals/{coid}:approve").json()["state"] == "filled"
     api.post("/v1/killswitch", {"close_positions": True})
     assert items(api.get("/v1/golive").json())["kill_switch"]
+
+
+def test_the_demo_switch_needs_a_demo_account(api: Ctx, tmp_path: Path) -> None:
+    api.core.setup = SetupStore(tmp_path / "setup.db")
+    e = api.core.engine
+    assert not e.demo_strategies()
+    e.live.is_demo = False  # type: ignore[union-attr]
+    r = api.post("/v1/autopilot:demo", {"on": True})
+    assert r.status_code == 409 and "demo account" in r.json()["error"]["message"] and not e.demo_strategies()
+    e.live.is_demo = True  # type: ignore[union-attr]
+    assert api.post("/v1/autopilot:demo", {"on": True}).json()["demo"]["on"] and e.demo_strategies()
+    assert SetupStore(tmp_path / "setup.db").state.demo_strategies, "kept after a restart"
+    assert not api.post("/v1/autopilot:demo", {"on": False}).json()["demo"]["on"] and not e.demo_strategies()
 
 
 def test_trading_can_be_switched_on_again_after_the_kill_switch(api: Ctx) -> None:

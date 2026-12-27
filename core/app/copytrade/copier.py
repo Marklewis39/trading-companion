@@ -40,6 +40,7 @@ from app.execution import ExecutionEngine, OrderState
 from app.execution.management import Action
 from app.risk import TradeRequest
 from app.risk.guardrails import stop_change_error
+from app.risk.ledger import PRACTICE
 
 log = logging.getLogger("app.copier")
 RETRY = timedelta(seconds=30)
@@ -507,12 +508,14 @@ class Copier:
         req = TradeRequest(symbol=spec.symbol, side=p.side, stop=stop, target=p.take_profit, origin=c.strategy_id,
                            strategy_id=c.strategy_id)  # fmt: skip
         equity = (await self.engine.paper.account()).equity
+        with self.engine.risk.ledger.book(PRACTICE):
+            fraction = self.engine.risk.risk_fraction(req)
         try:
             lots, note = copy_lots(
                 s, src_lots=p.lots, src_spec=src_spec, src_equity=snap.account.equity,
                 src_ccy=snap.account.currency, dst_spec=spec, allocated=c.money + c.result, ccy=c.currency,
                 entry=entry, stop=stop, own_stop=p.stop_loss is not None, fx=self.engine.risk.fx,
-                limit=equity * self.engine.risk.risk_fraction(req) * Decimal("0.98"),  # room for the next tick
+                limit=equity * fraction * Decimal("0.98"),  # room for the next tick
             )  # fmt: skip
         except (ValueError, KeyError) as e:
             raise NotCopied("there is no exchange rate for this market yet") from e

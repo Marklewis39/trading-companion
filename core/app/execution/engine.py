@@ -37,6 +37,7 @@ from app.domain import (
 from app.domain.sizing import money_at_risk
 from app.journal.trades import SignalRecord, TradeJournal, trade_from_deals
 from app.risk import MarketContext, RiskManager, TradeRequest
+from app.risk.ledger import PRACTICE
 from app.strategies.status import StatusStore
 
 from .audit import pre_send_audit
@@ -103,6 +104,8 @@ class ExecutionEngine:
     )
     # T23: may this user trade 1 to 15 minute candles outside the practice account? None = no such rule (backtests)
     fast_trading_ok: Callable[[], bool] | None = None
+    # may strategies that are not approved yet trade the connected account while it is a demo account?
+    demo_strategies: Callable[[], bool] = lambda: False
     live_account: str = "live"  # whose orders and positions ``store`` keeps
     _tracked: dict[str, dict[str, Position]] = field(default_factory=lambda: {"live": {}, "paper": {}})
     _at_approval: dict[str, set[str]] = field(default_factory=dict)
@@ -169,6 +172,12 @@ class ExecutionEngine:
             raise KeyError(f"unknown symbol {symbol}")
         return self._specs[symbol]
 
+    def _is_demo(self) -> bool:
+        return getattr(self.live, "is_demo", False) is True
+
+    def account_id(self, paper: bool) -> str:
+        return PRACTICE if paper else self.live_account
+
     def _start_small(self) -> Decimal | None:
         """The first trades with real money risk at most 0.25% each, whatever the settings allow (T26)."""
         if not getattr(self.live, "is_real", False):
@@ -205,12 +214,14 @@ class ExecutionEngine:
         gate = self.strategy_status
         held_back = (mode is not AutonomyLevel.PAPER and gate is not None and gate.governs(req.strategy_id)
                      and not gate.live_allowed(str(req.strategy_id), req.symbol))  # fmt: skip
-        if held_back:
+        demo_ok = self.demo_strategies() and self._is_demo()
+        if held_back and not demo_ok:
             mode = AutonomyLevel.PAPER  # not approved by the validation lab: paper only
         too_fast = (mode is not AutonomyLevel.PAPER and req.strategy_id is not None and timeframe in FAST
                     and self.fast_trading_ok is not None and not self.fast_trading_ok())  # fmt: skip
-        if too_fast:
+        if too_fast and not demo_ok:
             mode = AutonomyLevel.PAPER
+        demo_only = demo_ok and (held_back or too_fast)
         paper = mode is AutonomyLevel.PAPER
         conn = self._conn(paper)
         ctx = await self._context(conn, req.symbol)
@@ -222,13 +233,13 @@ class ExecutionEngine:
         ref = ctx.quote.ask if req.side is Side.BUY else ctx.quote.bid
         order = ManagedOrder(intent=intent, mode=mode, paper=paper, created_at=now, strategy_id=req.strategy_id,
                              p_win=req.p_win, p_win_by=req.p_win_by, p_target=req.p_target,
-                             wide_stop_ok=req.wide_stop_ok,
+                             wide_stop_ok=req.wide_stop_ok, demo_only=demo_only,
                              planned_entry=planned_entry or ref, atr=req.atr, timeframe=timeframe,
                              signal_bar_close=signal_bar_close, tradable_from=tradable_from, approved_lots=decision.lots or None,
                              warnings=[*decision.warnings, *([f"Strategy {req.strategy_id} is not approved by the "
-                                       "validation lab yet: paper trade only"] if held_back else []),
+                                       f"validation lab yet: {'demo account' if demo_only else 'paper trade'} only"] if held_back else []),
                                        *(["Trading on 1 to 15 minute candles is for experienced users after 30 days of "
-                                          "paper trading: paper trade only"] if too_fast else [])])  # fmt: skip
+                                          f"paper trading: {'demo account' if demo_only else 'paper trade'} only"] if too_fast else [])])  # fmt: skip
         self.orders[order.client_order_id] = order
         self._log("order_created", order, mode=mode.value, origin=intent.origin)
         stop = self.stop_file()
@@ -382,6 +393,13 @@ class ExecutionEngine:
             return
         conn = self._conn(order.paper)
         ctx = await self._context(conn, order.intent.symbol)
+        if (
+            order.demo_only and not self._is_demo()
+        ):  # another account may be logged in since the order was made
+            order.reasons = ["This strategy is not approved: it may trade a demo account only"]
+            order.move(OrderState.REJECTED, self.clock(), order.reasons[0])
+            self._log("order_rejected", order, reasons=order.reasons)
+            return
         problems = pre_send_audit(
             order, ctx.spec, ctx.quote, ctx.account, ctx.positions, self.clock(),
             settings=self.risk.settings, correlations=self.risk.correlations,
@@ -474,7 +492,7 @@ class ExecutionEngine:
 
     async def _after_fill(self, conn: Connector, order: ManagedOrder) -> None:
         """Make sure the platform holds the stop; close the position if it can't (no naked trades)."""
-        self.risk.record_opened(self.clock())
+        self.risk.record_opened(self.clock(), account_id=self.account_id(order.paper))
         self._log("order_filled", order, position_id=order.position_id, price=str(order.fill_price))
         if order.position_id is None or order.state is not OrderState.FILLED:
             return
@@ -580,7 +598,7 @@ class ExecutionEngine:
                 if deals:
                     net = sum((d.net for d in deals), Decimal(0))
                     rep.closed.append(pid)
-                    self.risk.record_closed(net, now)
+                    self.risk.record_closed(net, now, account_id=self.account_id(paper))
                     self._log(
                         "position_closed_by_platform",
                         None,
@@ -659,7 +677,7 @@ class ExecutionEngine:
         i = o.intent
         o.position_id, o.fill_price = e.position_id, e.price
         o.move(OrderState.FILLED, self.clock(), "the pending order was filled and closed again")
-        self.risk.record_opened(self.clock())
+        self.risk.record_opened(self.clock(), account_id=self.account_id(o.paper))
         self._log("order_filled", o, position_id=o.position_id, price=str(e.price))
         self._tracked["paper" if o.paper else "live"][e.position_id] = Position(
             id=e.position_id, symbol=i.symbol, side=i.side, lots=e.lots or i.lots, open_price=e.price, open_time=e.time,

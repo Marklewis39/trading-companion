@@ -87,6 +87,7 @@ class ManagedOrder(MutableDomainModel):
     created_at: datetime
     strategy_id: str | None = None
     planned_entry: Decimal | None = None  # price when the idea was made
+    demo_only: bool = False  # not approved: may be sent to a demo account, never to real money
     wide_stop_ok: bool = False  # the strategy declares stops wider than 5 x ATR
     p_win: float | None = None  # T27: what the probability model said when the order was made
     p_win_by: str | None = None

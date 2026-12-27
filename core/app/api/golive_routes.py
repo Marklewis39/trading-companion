@@ -47,6 +47,10 @@ class JobBody(BaseModel):
     timeframe: Timeframe
 
 
+class DemoBody(BaseModel):
+    on: bool
+
+
 def attach(core: "CoreServices", data_dir: Path, shared: Path | None = None) -> None:
     """Plug the checklist, phone alerts and the strategy runner into the core."""
     home = shared or data_dir
@@ -61,6 +65,7 @@ def attach(core: "CoreServices", data_dir: Path, shared: Path | None = None) -> 
         core.setup is not None
         and core.setup.state.fast_trading_ok(core.engine.permissions.state.paper_started, core.clock())
     )
+    core.engine.demo_strategies = lambda: core.setup is not None and core.setup.state.demo_strategies
     core.autopilot = Autopilot(plans, data_dir / "autopilot.json")
 
 
@@ -175,6 +180,19 @@ def add_routes(api: FastAPI, core: "CoreServices", need: Callable[[S], Any]) -> 
             raise HTTPException(409, str(e)) from None
         core.audit.append(AuditType.SETTING_CHANGED, "autopilot_added", {"by": p.name, "job": job.key})
         return pilot().view()
+
+    @api.post("/v1/autopilot:demo")
+    async def demo_strategies(body: DemoBody, p: Any = settings) -> dict[str, Any]:
+        """Let strategies that are not approved yet trade the connected DEMO account. Real money is never touched."""
+        view = pilot().view
+        if core.setup is None:
+            raise HTTPException(501, "Not available in this mode")
+        if body.on and not view()["demo"]["available"]:
+            raise HTTPException(409, "No demo account is connected. This works on a demo account only.")
+        core.setup.state.demo_strategies = body.on
+        core.setup.save()
+        core.audit.append(AuditType.SETTING_CHANGED, "demo_strategies", {"by": p.name, "on": body.on})
+        return view()
 
     @api.post("/v1/autopilot:remove")
     async def remove_job(body: JobBody, p: Any = settings) -> dict[str, Any]:

@@ -873,12 +873,18 @@ def create_app(
         """Switch trading on again after the kill switch, or after a drawdown pause the user has reviewed.
         Daily and weekly loss limits are never lifted here: they end by themselves."""
         ledger = core.engine.risk.ledger
-        if ledger.state.halted:
+        for venue in ("paper", "live") if core.engine.live is not None else ("paper",):
+            account_id = core.engine.account_id(venue == "paper")
+            with ledger.book(account_id):
+                halted, reason = ledger.state.halted, ledger.state.halt_reason
+            if not halted:
+                continue
             if not body.reviewed:
-                raise HTTPException(409, f"Trading paused: {ledger.state.halt_reason}. Look at your results in the "
+                raise HTTPException(409, f"Trading paused: {reason}. Look at your results in the "
                                          "Journal first, then confirm that you reviewed them.")  # fmt: skip
-            acct = await core.connector(core.default_venue()).account()
-            ledger.resume_after_review(acct.equity)
+            acct = await core.connector(venue).account()
+            with ledger.book(account_id):
+                ledger.resume_after_review(acct.equity)
         ledger.set_kill_switch(False)
         core.audit.append(
             AuditType.SETTING_CHANGED, "trading_resumed", {"by": p.name, "reviewed": body.reviewed}

@@ -469,6 +469,19 @@
     "title": "CredentialKind",
     "type": "string"
    },
+   "DemoBody": {
+    "properties": {
+     "on": {
+      "title": "On",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "on"
+    ],
+    "title": "DemoBody",
+    "type": "object"
+   },
    "Direction": {
     "enum": [
      "auto",
@@ -2423,6 +2436,47 @@
      }
     },
     "summary": "Add Job"
+   }
+  },
+  "/v1/autopilot:demo": {
+   "post": {
+    "description": "Let strategies that are not approved yet trade the connected DEMO account. Real money is never touched.",
+    "operationId": "demo_strategies_v1_autopilot_demo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemoBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Demo Strategies V1 Autopilot Demo Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Demo Strategies"
    }
   },
   "/v1/autopilot:remove": {

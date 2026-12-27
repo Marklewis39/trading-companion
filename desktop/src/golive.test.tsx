@@ -97,6 +97,27 @@ describe("Strategies that run by themselves", () => {
   });
 });
 
+describe("Demo account switch", () => {
+  it("is off until ticked and says what is still missing", async () => {
+    const sent: unknown[] = [];
+    const at = (on: boolean, mode: string) => ({ running: [], choices: [], demo: { on, available: true, mode } });
+    mockFetch({ "/v1/autopilot:demo": (b: unknown) => (sent.push(b), at(true, "paper")), "/v1/autopilot": at(false, "paper") });
+    render(<AutopilotCard />);
+    const box = (await screen.findByLabelText(/trade my demo account/)) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    await screen.findByText(/still go to the practice account/);
+    expect(sent).toEqual([{ on: true }]);
+  });
+
+  it("is not offered without a demo account", async () => {
+    mockFetch({ "/v1/autopilot": { running: [], choices: [], demo: { on: false, available: false, mode: "paper" } } });
+    render(<AutopilotCard />);
+    await screen.findByText("None is running.");
+    expect(screen.queryByLabelText(/trade my demo account/)).toBeNull();
+  });
+});
+
 describe("Kill switch", () => {
   it("leads back to trading only after a review", async () => {
     const sent: unknown[] = [];

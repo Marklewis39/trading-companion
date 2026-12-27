@@ -109,7 +109,8 @@ async def build_live(
     await paper.connect()
     # one set of FX rates, fed by live quotes, for sizing USDCHF, EURGBP, ... in the account currency
     risk = RiskManager(
-        RiskLedger(data_dir / "ledger.sqlite", "state" if mt5 else str(source["home"])), fx=paper.rates
+        RiskLedger(data_dir / "ledger.sqlite", "state" if mt5 else str(source["home"]), per_account=True),
+        fx=paper.rates,
     )
     if isinstance(conn, ManualConnector):
         conn.fx = paper.rates

@@ -127,7 +127,10 @@ class Autopilot:
             rows.append({"key": j.key, "strategy": j.strategy, "name": REGISTRY[j.strategy].name, "symbol": j.symbol,
                          "timeframe": j.timeframe.value, "approved": approved,
                          "last": self.last.get(j.key, "Waiting for the next candle to close.")})  # fmt: skip
+        e = self.plans.engine
         return {"running": rows,
+                "demo": {"on": e.demo_strategies(), "available": getattr(e.live, "is_demo", False) is True,
+                         "mode": e.permissions.effective(None).value},
                 "choices": [{"id": c.id, "name": c.name, "timeframes": sorted(c.timeframes), "markets": sorted(c.asset_classes)}
                             for c in REGISTRY.values() if c.kind == "strategy"]}  # fmt: skip
 
