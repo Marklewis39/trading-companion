@@ -72,8 +72,11 @@ export function Row({ label, help, term, children }: { label: string; help?: str
 
 export function Dialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Once, when it opens: onClose is new on every render, so focusing below would take the keyboard from a text box at each letter.
   useEffect(() => {
-    ref.current?.focus();
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus();
+  }, []);
+  useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);

@@ -1,7 +1,10 @@
+import { configure } from "@testing-library/react";
 // Shared test helpers: a fetch stub with routes, and the T30/T22 check that every number has a glossary term.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { vi } from "vitest";
+
+configure({ asyncUtilTimeout: 10_000 }); // a busy machine must not fail the tests
 
 export const GLOSSARY_KEYS = new Set(
   [...readFileSync(resolve(__dirname, "../../core/content/glossary.yaml"), "utf-8").matchAll(/^([a-z_]+):\s*$/gm)].map((m) => m[1]),

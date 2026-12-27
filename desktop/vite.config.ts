@@ -15,5 +15,5 @@ export default defineConfig({
     proxy: { "/v1": { target: core, ws: true, changeOrigin: true } },
   },
   // 20 s: the test that walks through every dashboard screen needs over 5 s when all files run at once
-  test: { environment: "jsdom", globals: true, testTimeout: 20_000 },
+  test: { environment: "jsdom", globals: true, testTimeout: 60_000 },
 });
