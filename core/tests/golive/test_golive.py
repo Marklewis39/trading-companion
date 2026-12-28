@@ -599,6 +599,21 @@ async def test_unapproved_strategies_stay_in_practice_even_in_auto(pilot: Autopi
     assert not o.paper and o.demo_only and o.state is OrderState.FILLED, o.reasons
 
 
+async def test_a_market_the_broker_switched_off_is_refused(
+    pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    conn, _ = pilot.plans.conn()
+    specs = [s.model_copy(update={"tradable": False}) for s in await conn.list_symbols()]
+
+    async def listed() -> list[Any]:
+        return specs
+
+    monkeypatch.setattr(conn, "list_symbols", listed)
+    with pytest.raises(JobError, match="no new trades on XAUUSD"):
+        await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    assert not pilot.jobs
+
+
 async def test_jobs_are_checked_kept_and_removed(pilot: Autopilot) -> None:
     with pytest.raises(JobError, match="not made for"):
         await pilot.add("test_script", "EURUSD", Timeframe.M15)

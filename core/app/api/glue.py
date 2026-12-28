@@ -127,7 +127,17 @@ class PlanService:
         specs = await conn.list_symbols()
         names = [s.symbol for s in specs]
         if symbol in names:
+            spec = specs[names.index(symbol)]
+            if spec.tradable:
+                return symbol
+            # HFM lists EURUSD but only takes trades on EURUSD.Z
+            for s in specs:
+                if s.tradable and s.canonical == spec.canonical and s.asset_class is spec.asset_class:
+                    self._names[symbol] = s.symbol
+                    return s.symbol
             return symbol
+        specs = sorted(specs, key=lambda s: not s.tradable)  # stable: tradable names first
+        names = [s.symbol for s in specs]
         base = symbol.upper().replace("/", "")
         for n in names:
             if n.upper().replace("/", "").startswith(base):

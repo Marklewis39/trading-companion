@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace as NS
-from typing import Any
+from typing import Any, ClassVar
 
 import pytest
 from hypothesis import given
@@ -113,6 +113,29 @@ async def test_a_market_is_found_under_the_brokers_other_name() -> None:
     assert svc._names == {"US30": "USA30"}
     with pytest.raises(PlanError):
         await PlanService.resolve(svc, Broker(), "US500")  # type: ignore[arg-type]
+
+
+async def test_a_switched_off_name_gives_way_to_the_tradable_one() -> None:
+    """HFM lists EURUSD but takes trades only on EURUSD.Z."""
+    off = xauusd().model_copy(update={"symbol": "XAUUSD", "canonical": "XAUUSD", "tradable": False})
+    on = off.model_copy(update={"symbol": "XAUUSD.Z", "tradable": True})
+
+    class Broker:
+        shown: ClassVar[list[SymbolSpec]] = [off, on]
+
+        async def list_symbols(self) -> list[SymbolSpec]:
+            return self.shown
+
+    svc = NS(_names={})
+    for asked in ("XAUUSD", "XAUUSD.Z", "XAU/USD", "GOLD"):
+        assert await PlanService.resolve(svc, Broker(), asked) == "XAUUSD.Z"  # type: ignore[arg-type]
+    Broker.shown = [off]  # the tradable one is hidden in Market Watch: still found, so its chart opens
+    assert await PlanService.resolve(svc, Broker(), "XAUUSD") == "XAUUSD"  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(("mode", "ok"), [(0, False), (1, True), (2, True), (3, False), (4, True)])
+def test_spec_says_whether_the_broker_takes_new_trades(mode: int, ok: bool) -> None:
+    assert m.symbol_spec(eurusd_info(trade_mode=mode), account_ccy="USD").tradable is ok
 
 
 def test_eurusd_spec_from_symbol_info() -> None:

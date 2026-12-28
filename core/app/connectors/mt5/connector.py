@@ -217,6 +217,13 @@ class Mt5Connector:
 
         return await asyncio.get_running_loop().run_in_executor(self._executor, invoke)
 
+    async def _rows(self, fn: str, *args: Any, **kwargs: Any) -> Any:
+        """MT5 answers an empty tuple for "none" and None for "could not look". None must never read as "none"."""
+        rows = await self._call(fn, *args, **kwargs)
+        if rows is None:
+            raise ConnectionLost(f"{self.product} did not answer ({fn})")
+        return rows
+
     def _server_time(self, utc: datetime) -> datetime:
         """UTC → the server-time value MT5 expects, clamped to MT5's 1970–2037 range (32-bit time)."""
         clamped = min(max(utc, _MT5_MIN), _MT5_MAX)
@@ -429,7 +436,7 @@ class Mt5Connector:
 
     async def positions(self) -> list[Position]:
         out = []
-        for p in await self._call("positions_get") or ():
+        for p in await self._rows("positions_get"):
             spec = await self.spec(str(p.symbol))
             coid = self._tags.get(str(getattr(p, "comment", "")), "")
             out.append(m.position_from(p, self.clock, spec.digits, self.money_divisor, coid))
@@ -437,7 +444,7 @@ class Mt5Connector:
 
     async def orders(self) -> list[Order]:
         out = []
-        for o in await self._call("orders_get") or ():
+        for o in await self._rows("orders_get"):
             spec = await self.spec(str(o.symbol))
             order = m.order_from(
                 o, self.clock, spec.digits, self._tags.get(str(getattr(o, "comment", "")), "")
@@ -447,13 +454,13 @@ class Mt5Connector:
         return out
 
     async def history(self, start: datetime, end: datetime) -> list[Deal]:
-        raw = await self._call(
+        raw = await self._rows(
             "history_deals_get",
             self._server_time(start - timedelta(days=1)),
             self._server_time(end + timedelta(days=1)),
         )
         out = []
-        for d in raw or ():
+        for d in raw:
             digits = (await self.spec(str(d.symbol))).digits if d.symbol else 2
             deal = m.deal_from(d, self.clock, digits, self.money_divisor)
             if deal is not None and start <= deal.time <= end:
@@ -670,19 +677,19 @@ class Mt5Connector:
 
     async def _find_by_tag(self, tag: str, coid: str, symbol: str) -> OrderAck | None:
         """After a timeout: did the order reach the broker? Look for our comment tag."""
-        for p in await self._call("positions_get", symbol=symbol) or ():
+        for p in await self._rows("positions_get", symbol=symbol):
             if m.tag_matches(str(p.comment), tag):
                 return OrderAck(client_order_id=coid, status=OrderStatus.FILLED, position_id=str(p.ticket))
-        for o in await self._call("orders_get", symbol=symbol) or ():
+        for o in await self._rows("orders_get", symbol=symbol):
             if m.tag_matches(str(o.comment), tag):
                 return OrderAck(client_order_id=coid, status=OrderStatus.WORKING, order_id=str(o.ticket))
         now = self._now()
-        deals = await self._call(
+        deals = await self._rows(
             "history_deals_get",
             self._server_time(now - timedelta(days=1)),
             self._server_time(now + timedelta(days=1)),
         )
-        for d in deals or ():
+        for d in deals:
             if m.tag_matches(str(d.comment), tag) and int(d.entry) == m.DEAL_ENTRY_IN:
                 return OrderAck(
                     client_order_id=coid, status=OrderStatus.FILLED, position_id=str(d.position_id)

@@ -102,6 +102,9 @@ class Autopilot:
         conn, _ = self.plans.conn()
         name = await self.plans.resolve(conn, symbol)
         spec = next(s for s in await conn.list_symbols() if s.symbol == name)
+        if not spec.tradable:
+            raise JobError(f"Your broker takes no new trades on {name}. It may have another name for this market: "
+                           "show that one in MetaTrader's Market Watch, then add it here.")  # fmt: skip
         if not cls().applies(spec.asset_class.value, tf.value):
             raise JobError(f"{cls.name} was not made for {symbol} on {tf.value}.")
         job = Job(strategy, symbol, tf)

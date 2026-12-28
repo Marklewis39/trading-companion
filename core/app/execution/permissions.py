@@ -107,6 +107,8 @@ class PermissionStore:
                     self.auto_lock_reason(now) + f'. To override, type exactly: "{OVERRIDE_PHRASE}"'
                 )
             self.state.auto_override_at = now
+        if level is AutonomyLevel.AUTO:
+            self.state.auto_paused = ""  # chosen again by the user, after the warning
         if level is AutonomyLevel.PAPER:
             self.start_paper(now)
         self.state.account = level

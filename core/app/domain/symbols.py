@@ -108,6 +108,7 @@ class SymbolSpec(DomainModel):
     trading_hours: TradingHours = TradingHours.FX_WEEK
     funding_interval_hours: int | None = Field(default=None, description="Perpetuals only")
     max_leverage: Decimal | None = None
+    tradable: bool = Field(default=True, description="False when the broker takes no new trades on it")
     pip_size_override: Decimal | None = None
     min_notional: Decimal | None = Field(default=None, ge=0, description="Smallest order value (quote ccy)")
     maker_fee: Decimal | None = Field(default=None, description="Fraction of notional, e.g. 0.001")

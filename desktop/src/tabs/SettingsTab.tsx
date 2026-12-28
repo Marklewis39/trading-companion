@@ -140,7 +140,14 @@ export function SettingsTab({ onChanged }: { onChanged: () => void }) {
 
       <section className="card stack-s" aria-label="What the bot may do">
         <h2>What the bot may do</h2>
-        {perms?.state.auto_paused && <div className="note note-warn">Auto is paused: the app and the platform disagreed about open trades. Check your trades first.</div>}
+        {perms?.state.auto_paused && (
+          <div className="note note-warn stack-s">
+            <p>Auto is paused: the app and the platform disagreed about open trades. Check your trades first.</p>
+            <button className="btn" onClick={() => (perms.auto_unlocked ? void setMode("auto") : setAutoAsk(true))}>
+              I checked them: resume Auto
+            </button>
+          </div>
+        )}
         {perms?.confirm_again && (
           <div className="note note-warn stack-s">
             <p>A raised risk limit is now in force. The bot only practises until you confirm real-money trading again.</p>

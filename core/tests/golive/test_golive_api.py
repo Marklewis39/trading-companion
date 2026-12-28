@@ -91,7 +91,10 @@ def test_trading_can_be_switched_on_again_after_the_kill_switch(api: Ctx) -> Non
     ledger.halt("the account is 12% below its peak")
     r = api.post("/v1/trading:resume", {})
     assert r.status_code == 409 and "12%" in r.json()["error"]["message"] and ledger.state.halted
+    perms = api.core.engine.permissions
+    perms.pause_auto("check")
     assert api.post("/v1/trading:resume", {"reviewed": True}).status_code == 200 and not ledger.state.halted
+    assert not perms.state.auto_paused
     assert ledger.state.peak_equity > Decimal(0)
 
 

@@ -311,6 +311,8 @@ def symbol_spec(
         swap_short=Decimal(repr(float(getattr(info, "swap_short", 0.0)))) * swap_factor,
         swap_triple_weekday=(int(getattr(info, "swap_rollover3days", 3)) - 1) % 7,  # MQL: 0 = Sunday
         trading_hours=TradingHours.ALWAYS if asset is AssetClass.CRYPTO_CFD else TradingHours.FX_WEEK,
+        tradable=int(getattr(info, "trade_mode", 4))
+        not in (SYMBOL_TRADE_MODE_DISABLED, SYMBOL_TRADE_MODE_CLOSEONLY),
     )
 
 

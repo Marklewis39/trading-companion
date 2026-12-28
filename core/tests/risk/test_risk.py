@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from app.connectors.errors import ConnectionLost
 from app.connectors.paper import PaperBroker, PaperConfig
 from app.domain import (
     AccountState,
@@ -498,6 +499,23 @@ async def test_kill_switch_closes_everything_on_paper_within_two_seconds() -> No
     m = RiskManager(led)
     d = m.evaluate(req("XAUUSD.m", Side.BUY, "2392.00", "2412.00"), ctx(xauusd(), "2399.80", "2400.00"))
     assert RejectCode.KILL_SWITCH in codes(d)
+
+
+async def test_kill_switch_says_so_when_the_platform_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    b = PaperBroker([eurusd()], PaperConfig())
+    b.feed_bar("EURUSD", flat_bar(TUE, "1.08000"))
+    await b.connect()
+    assert (await b.place(OrderIntent(symbol="EURUSD", side=Side.BUY, lots=Decimal("0.1")))).ok
+
+    async def no_answer() -> Any:
+        raise ConnectionLost("did not answer")
+
+    monkeypatch.setattr(b, "orders", no_answer)
+    led = RiskLedger()
+    report = await kill_switch(b, led)
+    assert led.state.kill_switch and set(report.failed) == {"orders"} and len(report.closed) == 1
+    monkeypatch.setattr(b, "positions", no_answer)
+    assert set((await kill_switch(b, led)).failed) == {"orders", "positions"}
 
 
 @pytest.mark.parametrize("bad", [Decimal("0.03"), Decimal("0.021")])

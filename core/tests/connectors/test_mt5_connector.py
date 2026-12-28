@@ -290,3 +290,16 @@ async def test_track_record_pairs_deals_and_separates_deposits(
     assert tr.net == pytest.approx(-6.0) and [f.amount for f in h.flows] == [5_000.0]
     assert h.start_balance == pytest.approx(10_000 - 5_000 + 6.0)
     assert any("1 trade(s) were left out" in n for n in h.notes) and len(fake.requests) == sent
+
+
+async def test_no_answer_is_never_read_as_no_trades(
+    fake_conn: tuple[FakeMt5, Mt5Connector], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake, c = fake_conn
+    assert (await c.place(buy())).ok
+    for fn in ("positions_get", "orders_get", "history_deals_get"):
+        monkeypatch.setattr(fake, fn, lambda *a, **k: None)  # what MT5 returns when it could not look
+    now = c._now()
+    for ask in (c.positions(), c.orders(), c.history(now - timedelta(days=1), now)):
+        with pytest.raises(ConnectionLost, match="did not answer"):
+            await ask

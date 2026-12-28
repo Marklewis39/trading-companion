@@ -590,8 +590,10 @@ class ExecutionEngine:
             since = min(
                 [now - timedelta(days=7), *(tracked[pid].open_time - timedelta(minutes=1) for pid in gone)]
             )
-            with contextlib.suppress(ConnectorError):
+            try:
                 history = await conn.history(since, now + timedelta(minutes=1))
+            except ConnectorError:
+                gone = []  # the deals could not be read: these stay tracked and are looked up again next time
             for pid in gone:
                 deals = [d for d in history if d.position_id == pid]
                 old = tracked.pop(pid)

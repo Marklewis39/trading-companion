@@ -8,6 +8,7 @@ import time
 from dataclasses import dataclass, field
 
 from app.connectors.base import Connector
+from app.connectors.errors import ConnectorError
 from app.domain import OrderStatus
 
 from .ledger import RiskLedger
@@ -54,9 +55,16 @@ async def kill_switch(connector: Connector, ledger: RiskLedger, *, close_positio
         except Exception as e:
             report.failed[position_id] = str(e)
 
-    jobs = [cancel(o.id) for o in await connector.orders()]
+    jobs = []
+    try:
+        jobs += [cancel(o.id) for o in await connector.orders()]
+    except ConnectorError as e:  # still close the trades
+        report.failed["orders"] = str(e)
     if close_positions:
-        jobs += [close(p.id) for p in await connector.positions()]
+        try:
+            jobs += [close(p.id) for p in await connector.positions()]
+        except ConnectorError as e:
+            report.failed["positions"] = str(e)
     try:
         await asyncio.wait_for(asyncio.gather(*jobs), timeout)
     except TimeoutError:

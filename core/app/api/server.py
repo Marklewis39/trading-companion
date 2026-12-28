@@ -886,6 +886,8 @@ def create_app(
             with ledger.book(account_id):
                 ledger.resume_after_review(acct.equity)
         ledger.set_kill_switch(False)
+        if body.reviewed:
+            core.engine.permissions.resume_auto()
         core.audit.append(
             AuditType.SETTING_CHANGED, "trading_resumed", {"by": p.name, "reviewed": body.reviewed}
         )

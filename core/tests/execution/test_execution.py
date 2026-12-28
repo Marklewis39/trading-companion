@@ -243,6 +243,38 @@ async def test_unexplained_mismatch_pauses_auto(tmp_path: Path) -> None:
     assert e.permissions.effective(None) is AutonomyLevel.APPROVE
 
 
+class DeafBroker(PaperBroker):
+    """Shows the open trades, but cannot read the closing deals for a while."""
+
+    deaf = True
+
+    async def history(self, start: datetime, end: datetime) -> list[Any]:
+        if self.deaf:
+            raise ConnectionLost("no answer")
+        return await super().history(start, end)
+
+
+async def test_unread_deals_are_asked_again_and_do_not_pause_auto(tmp_path: Path) -> None:
+    live = DeafBroker([eurusd()], PaperConfig(default_spread_points={"EURUSD": 10}))
+    live.feed_bar("EURUSD", flat_bar(TUE, "1.08000"))
+    e = await engine(tmp_path, AutonomyLevel.AUTO, live=live)
+    o = await e.submit(buy_eur())
+    live.feed_bar("EURUSD", flat_bar(TUE + timedelta(minutes=1), "1.07700"))  # through the stop
+    rep = await e.reconcile()
+    assert not rep.mismatches and not rep.closed and not e.permissions.state.auto_paused
+    live.deaf = False
+    assert (await e.reconcile()).closed == [o.position_id]
+
+
+def test_choosing_auto_again_ends_the_pause(tmp_path: Path) -> None:
+    p = PermissionStore("a", tmp_path / "p.sqlite")
+    p.set_account_mode(AutonomyLevel.AUTO, TUE, typed_phrase=OVERRIDE_PHRASE)
+    p.pause_auto("check")
+    assert p.effective(None) is AutonomyLevel.APPROVE
+    p.set_account_mode(AutonomyLevel.AUTO, TUE, typed_phrase=OVERRIDE_PHRASE)
+    assert p.effective(None) is AutonomyLevel.AUTO
+
+
 # ---------------------------------------------------------------- no naked trades, no doubles
 
 
