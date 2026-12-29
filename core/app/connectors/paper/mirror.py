@@ -67,6 +67,12 @@ class LivePaperBroker(PaperBroker):
     async def get_bars(self, symbol: str, timeframe: Timeframe, start: datetime, end: datetime) -> list[Bar]:
         return await self.live.get_bars(symbol, timeframe, start, end)
 
+    @property
+    def bar_grace(self) -> timedelta:
+        """The candles are the platform's own, so its waiting time counts."""
+        own: timedelta = getattr(self.live, "bar_grace", timedelta(seconds=3))
+        return own
+
     async def forming_bar(self, symbol: str, timeframe: Timeframe) -> Bar | None:
         get = getattr(self.live, "forming_bar", None)
         return await get(symbol, timeframe) if get is not None else None

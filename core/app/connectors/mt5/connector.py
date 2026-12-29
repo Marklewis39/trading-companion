@@ -105,6 +105,8 @@ class Mt5Connector:
     name = "mt5"
     product = "MetaTrader 5"  # the MT4 connector reuses this class (T04)
     trading_off = m.ALGO_TRADING_OFF
+    # the terminal builds candles from the ticks it shows, so one is final as soon as a later price is there
+    bar_grace = timedelta(milliseconds=100)
     _active: ClassVar[Mt5Connector | None] = None
 
     def __init__(

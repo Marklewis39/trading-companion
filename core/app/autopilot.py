@@ -9,8 +9,11 @@ account in every mode. Nothing runs until the user adds it, and a late start nev
 from __future__ import annotations
 
 import asyncio
+import ctypes
 import json
 import logging
+import sys
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -36,7 +39,9 @@ BARS = 1500
 MIN_BARS = 300
 HISTORY = 500  # enough for a strategy's own state (as ``runner.latest``)
 FRESH = timedelta(minutes=1)  # an older price means the market is shut or very quiet
-GRACE = timedelta(seconds=3)  # the candle's last ticks arrive first
+GRACE = timedelta(
+    seconds=3
+)  # the candle's last ticks arrive first; a connector may need less (``bar_grace``)
 OPEN = (
     OrderState.FILLED,
     OrderState.ACKED,
@@ -64,6 +69,12 @@ class JobError(ValueError):
 def late_after(tf: Timeframe) -> timedelta:
     """A signal is only good close to the candle's end: 5% of the candle, at least a minute."""
     return max(timedelta(minutes=1), tf.delta / 20)
+
+
+def stay_awake() -> None:
+    """Restart Windows' idle timer: a sleeping PC trades nothing. The screen may still turn off."""
+    if sys.platform == "win32":
+        ctypes.windll.kernel32.SetThreadExecutionState(1)  # ES_SYSTEM_REQUIRED
 
 
 def price(x: float, spec: SymbolSpec) -> Decimal:
@@ -143,8 +154,10 @@ class Autopilot:
         """Say why nothing runs, instead of "waiting for the next candle"."""
         self.last = {j.key: why for j in self.jobs}
 
-    async def run(self, interval: float = 2.0) -> None:
+    async def run(self, interval: float = 1.0) -> None:
         while True:
+            if self.jobs:
+                stay_awake()
             for job in list(self.jobs):
                 try:
                     await self.step(job)
@@ -158,21 +171,23 @@ class Autopilot:
     async def step(self, job: Job) -> list[ManagedOrder]:
         """Acts once per closed candle."""
         now = self.plans.clock()
+        t0 = time.perf_counter()
         tf = job.timeframe
         conn, _ = self.plans.conn()
+        grace = getattr(conn, "bar_grace", GRACE)
+        last = self.seen.get(job.key)
+        if last is not None and now < last + tf.delta + grace:
+            return []  # asked every second for every job: nothing may be read before this line
         symbol = await self.plans.resolve(conn, job.symbol)
         track = getattr(conn, "track", None)
         if track is not None:
             track(symbol)  # keep it priced, also when it is not on the watchlist
-        last = self.seen.get(job.key)
-        if last is not None and now < last + tf.delta + GRACE:
-            return []
         recent = [
             b
             for b in await conn.get_bars(symbol, tf, now - tf.delta * 6 - timedelta(days=4), now)
             if b.complete
         ]
-        if not recent or now < recent[-1].ts_close + GRACE:
+        if not recent or now < recent[-1].ts_close + grace:
             return []
         closed = recent[-1].ts_close
         if last == closed:
@@ -184,15 +199,19 @@ class Autopilot:
             )
             return []
         self.seen[job.key] = closed
-        if now - opened > late_after(tf):
+        late = now - opened > late_after(tf)
+        if late:
             self.last[job.key] = (
                 f"The candle of {closed:%d %b %H:%M} UTC closed before the bot was watching: not traded."
             )
-            return []
+            if last is not None:
+                return []  # else: think once without trading, so the first real signal does not wait for compiling
         spec = next(s for s in await conn.list_symbols() if s.symbol == symbol)
         bars = [b for b in await conn.get_bars(symbol, tf, now - tf.delta * BARS * 2 - timedelta(days=7), now)
                 if b.complete][-BARS:]  # fmt: skip
         if len(bars) < MIN_BARS:
+            if late:
+                return []
             self.last[job.key] = f"Not enough price history yet ({len(bars)} candles)."
             return []
         frame = bars_to_frame(bars)
@@ -210,8 +229,17 @@ class Autopilot:
                          higher={k: v for k, v in layers.items() if k is not tf}, swap=swap)  # fmt: skip
             return f, run_rules(REGISTRY[job.strategy](), f, start=f.n - HISTORY)
 
+        t1 = time.perf_counter()
         f, res = await asyncio.to_thread(think)
-        return await self._act(job, spec, f, res, closed, opened)
+        if late:
+            return []
+        t2 = time.perf_counter()
+        out = await self._act(job, spec, f, res, closed, opened)
+        if out:  # kept in the log: a slow order must be explainable afterwards
+            t3 = time.perf_counter()
+            log.warning("%s: order done %.1f s after the candle closed (waited %.1f, prices %.1f, strategy %.1f, order %.1f)",
+                        job.key, (now - closed).total_seconds() + t3 - t0, (now - closed).total_seconds(), t1 - t0, t2 - t1, t3 - t2)  # fmt: skip
+        return out
 
     async def _opened(self, conn: Any, symbol: str, closed: datetime, now: datetime) -> datetime | None:
         """When the market first traded after the candle closed; None while it has not. Indices and gold stop for an hour

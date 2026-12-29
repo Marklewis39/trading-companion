@@ -553,6 +553,80 @@ async def test_an_old_candle_is_never_traded(pilot: Autopilot, monkeypatch: pyte
     assert await pilot.step(job) == [] and "before the bot was watching" in pilot.last[job.key]
 
 
+async def test_an_mt5_candle_is_acted_on_at_the_first_price_after_it(
+    pilot: Autopilot, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from app.connectors.mt5 import Mt5Connector
+
+    job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    paper = pilot.plans.engine.paper
+    soon = datetime(2026, 12, 8, 10, 0, 0, 400_000, tzinfo=UTC)
+    for clocked in (pilot.plans, pilot.plans.engine):
+        monkeypatch.setattr(clocked, "clock", lambda: soon)
+    seen = {"at": soon - timedelta(seconds=1)}
+    quote = paper.quote
+
+    async def priced(symbol: str) -> Any:
+        return (await quote(symbol)).model_copy(update={"ts": seen["at"]})
+
+    monkeypatch.setattr(paper, "quote", priced)
+    monkeypatch.setattr(paper, "bar_grace", Mt5Connector.bar_grace, raising=False)
+    assert await pilot.step(job) == [], "the candle's last price is not a price after it"
+    seen["at"] = soon
+    monkeypatch.delattr(paper, "bar_grace")
+    assert await pilot.step(job) == [], "other platforms may still be writing the candle"
+    monkeypatch.setattr(paper, "bar_grace", Mt5Connector.bar_grace, raising=False)
+    (o,) = await pilot.step(job)
+    assert o.state is OrderState.FILLED, o.reasons
+    assert "order done" in caplog.text and "waited 0.4" in caplog.text
+
+
+async def test_the_first_candle_after_a_start_only_warms_up(
+    pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.api.devserver import touch_prices
+
+    thought = []
+
+    class Counts(Script):
+        def on_bar(self, ctx: Any) -> list[Any]:
+            thought.append(ctx.t)
+            return super().on_bar(ctx)
+
+    monkeypatch.setitem(REGISTRY, "test_script", Counts)
+    job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    late = datetime(2026, 12, 8, 10, 4, tzinfo=UTC)
+    pilot.plans.clock = lambda: late
+    conn, _ = pilot.plans.conn()
+    monkeypatch.setattr(pilot, "_opened", lambda _c, _s, closed, _n: asyncio.sleep(0, closed))
+    touch_prices(pilot.plans.engine.paper, late)  # type: ignore[arg-type]
+    assert await pilot.step(job) == [] and thought, "the rules ran once"
+    assert "before the bot was watching" in pilot.last[job.key] and await conn.positions() == []
+
+    async def never(*_: Any) -> Any:
+        raise AssertionError("nothing is read while the next candle is still open")
+
+    monkeypatch.setattr(pilot.plans, "resolve", never)
+    assert await pilot.step(job) == []
+
+
+async def test_the_pc_stays_awake_only_while_a_strategy_runs(
+    pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+    monkeypatch.setattr("app.autopilot.stay_awake", lambda: calls.append(1))
+
+    async def turn() -> None:
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(pilot.run(interval=60), 0.05)
+
+    await turn()
+    assert not calls
+    pilot.jobs = [Job("test_script", "XAUUSD", Timeframe.M15)]
+    await turn()
+    assert calls
+
+
 async def test_a_signal_at_the_daily_close_waits_for_the_market_to_open(
     pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
