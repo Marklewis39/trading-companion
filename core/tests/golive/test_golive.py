@@ -613,18 +613,17 @@ async def test_the_first_candle_after_a_start_only_warms_up(
 async def test_the_pc_stays_awake_only_while_a_strategy_runs(
     pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[int] = []
-    monkeypatch.setattr("app.autopilot.stay_awake", lambda: calls.append(1))
+    calls: list[bool] = []
+    monkeypatch.setattr("app.autopilot.stay_awake", calls.append)
 
     async def turn() -> None:
         with pytest.raises(TimeoutError):
             await asyncio.wait_for(pilot.run(interval=60), 0.05)
 
     await turn()
-    assert not calls
     pilot.jobs = [Job("test_script", "XAUUSD", Timeframe.M15)]
     await turn()
-    assert calls
+    assert calls == [False, True]
 
 
 async def test_a_signal_at_the_daily_close_waits_for_the_market_to_open(

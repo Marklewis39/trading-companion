@@ -71,10 +71,11 @@ def late_after(tf: Timeframe) -> timedelta:
     return max(timedelta(minutes=1), tf.delta / 20)
 
 
-def stay_awake() -> None:
-    """Restart Windows' idle timer: a sleeping PC trades nothing. The screen may still turn off."""
+def stay_awake(on: bool = True) -> None:
+    """Hold Windows awake: a sleeping PC trades nothing. The screen may still turn off."""
     if sys.platform == "win32":
-        ctypes.windll.kernel32.SetThreadExecutionState(1)  # ES_SYSTEM_REQUIRED
+        # ES_CONTINUOUS | ES_SYSTEM_REQUIRED: Windows 11 on battery slept through the one-off form
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if on else 0x80000000)
 
 
 def price(x: float, spec: SymbolSpec) -> Decimal:
@@ -156,8 +157,7 @@ class Autopilot:
 
     async def run(self, interval: float = 1.0) -> None:
         while True:
-            if self.jobs:
-                stay_awake()
+            stay_awake(bool(self.jobs))
             for job in list(self.jobs):
                 try:
                     await self.step(job)
