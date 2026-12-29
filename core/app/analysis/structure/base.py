@@ -24,6 +24,9 @@ class Bars:
     ts: pd.Series | None = None
     atr: Arr = field(init=False)  # ATR(14): sizes candles, gaps, tolerances
     atr_long: Arr = field(init=False)  # ATR(200): "equal" highs/lows tolerance
+    period_starts: dict[str, Any] = field(
+        default_factory=dict, repr=False
+    )  # day/week of every bar, once worked out
 
     def __post_init__(self) -> None:
         self.atr = fn.atr(self.h, self.l, self.c, 14)

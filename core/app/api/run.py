@@ -25,6 +25,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from app.bridges.mt5_panel import ChartPanel
 from app.config import default_data_dir, load_config
 from app.connectors.manual import ManualConnector
 from app.connectors.mt5.terminals import terminal_running
@@ -233,6 +234,8 @@ async def main(port: int, ui_origin: str | None, *, headless: bool = False) -> N
             core.autopilot.pause(f"Waiting: {source['error']}")
         else:
             extra = [*extra, core.autopilot.run]
+            if core.plans is not None and core.plans.overlay is not None:
+                extra = [*extra, ChartPanel(core.plans, core.autopilot, core.plans.overlay.login).run]
     if "error" in source and setup.state.platform == "mt5" and os.environ.get("TC_SHELL"):
         path = setup.state.mt5_terminal
         extra = [*extra, lambda: server_mode.restart_when_ready(lambda: connect_mt5(path), terminal_running)]

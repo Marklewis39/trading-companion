@@ -45,7 +45,9 @@ def prior_period_levels(b: Bars, t: int, period: str) -> tuple[float, float] | N
     """High and low of the period (day/week) before the one bar ``t`` is in."""
     if b.ts is None or t < 1:
         return None
-    keys = period_keys(b.ts.iloc[: t + 1], period, "ny_close").to_numpy()  # type: ignore[arg-type]
+    if period not in b.period_starts:
+        b.period_starts[period] = period_keys(b.ts, period, "ny_close").to_numpy()  # type: ignore[arg-type]
+    keys = b.period_starts[period][: t + 1]
     prev = np.flatnonzero(keys < keys[t])
     if prev.size == 0:
         return None

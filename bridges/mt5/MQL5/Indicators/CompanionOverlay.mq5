@@ -2,17 +2,21 @@
 //| CompanionOverlay.mq5                                             |
 //| Draws the Trading Companion's plan on your own MT5 chart (T29):  |
 //| entry / stop / target lines with money values, S/R zones, the    |
-//| next news event and a verdict label.                             |
+//| next news event and a verdict label. Also shows a text panel     |
+//| that explains the chart: market state, trade idea, strategies    |
+//| with their test results, and what the bot is doing here.         |
 //|                                                                  |
 //| An INDICATOR, not an Expert Advisor: it cannot trade.            |
-//| No DLLs, no web requests: it only reads one file from            |
-//|   Common\Files\companion\<login>_<chart symbol>.json             |
-//| written by the core. All objects start with "CMP_" and are       |
+//| No DLLs, no web requests: only files in Common\Files\companion   |
+//|   <login>_<chart symbol>.json      the plan, from the app        |
+//|   ask_<login>_<symbol>_<tf>.txt    "explain this chart", from us |
+//|   panel_<login>_<symbol>_<tf>.txt  the panel's text, from the app|
+//| All objects start with "CMP_" and are       |
 //| removed when the indicator is removed.                           |
 //+------------------------------------------------------------------+
 #property copyright   "Trading Companion (personal use)"
-#property version     "1.00"
-#property description "Draws the companion app's trade plan on this chart. Cannot place trades."
+#property version     "2.00"
+#property description "Explains this chart and draws the companion app's trade plan. Cannot place trades."
 #property indicator_chart_window
 #property indicator_plots 0
 
@@ -22,10 +26,19 @@ input color InpStopColor   = clrTomato;      // Stop-loss line
 input color InpTargetColor = clrMediumSeaGreen; // Target line
 input color InpZoneColor   = C'60,70,100';   // Support / resistance zones
 input color InpEventColor  = clrGoldenrod;   // Next news event
+input bool  InpPanel       = true;           // Show the panel that explains this chart
+input int   InpPanelX      = 8;              // Panel: distance from the left
+input int   InpPanelY      = 90;             // Panel: distance from the top
+input int   InpPanelFont   = 9;              // Panel: text size
 
 #define PFX "CMP_"
+#define PNL "CMPP_"   // panel objects: kept when the plan is redrawn
+#define STALE 45      // seconds without news from the app before the panel says so
 
 string   g_file = "";
+string   g_ask = "", g_panel = "", g_shown = "";
+bool     g_open = true;
+uint     g_asked = 0;
 datetime g_lastModified = 0;
 long     g_lastSize = -1;
 
@@ -33,7 +46,14 @@ long     g_lastSize = -1;
 int OnInit()
   {
    g_file = StringFormat("companion\\%I64d_%s.json", AccountInfoInteger(ACCOUNT_LOGIN), SafeName(_Symbol));
+   string chart = StringFormat("%I64d_%s_%s.txt", AccountInfoInteger(ACCOUNT_LOGIN), SafeName(_Symbol), TfName());
+   g_ask = "companion\\ask_" + chart;
+   g_panel = "companion\\panel_" + chart;
+   g_shown = "";
+   g_asked = 0;
    EventSetTimer(MathMax(1, InpPollSeconds));
+   if(InpPanel)
+      Panel();
    Refresh(true);
    return(INIT_SUCCEEDED);
   }
@@ -41,6 +61,9 @@ int OnInit()
 void OnDeinit(const int reason)
   {
    EventKillTimer();
+   if(InpPanel)
+      FileDelete(g_ask, FILE_COMMON);   // the app stops reading this chart
+   ObjectsDeleteAll(0, PNL);
    ObjectsDeleteAll(0, PFX);
    ChartRedraw();
   }
@@ -53,6 +76,120 @@ int OnCalculate(const int rates_total, const int prev_calculated, const int begi
 void OnTimer()
   {
    Refresh(false);
+   if(InpPanel)
+      Panel();
+  }
+
+void OnChartEvent(const int id, const long &lparam, const double &dparam, const string &sparam)
+  {
+   if(id != CHARTEVENT_OBJECT_CLICK || sparam != PNL + "BUTTON")
+      return;
+   g_open = !g_open;
+   g_shown = "";
+   Panel();
+  }
+
+//+------------------------------------------------------------------+
+//| The panel that explains this chart                               |
+//+------------------------------------------------------------------+
+string TfName()
+  {
+   return(StringSubstr(EnumToString(_Period), 7));   // PERIOD_M15 -> M15
+  }
+
+void Ask()
+  {
+   if(g_asked != 0 && GetTickCount() - g_asked < 5000)
+      return;
+   int h = FileOpen(g_ask, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON | FILE_SHARE_READ, 0, CP_UTF8);
+   if(h == INVALID_HANDLE)
+      return;
+   FileWriteString(h, _Symbol + "|" + TfName());
+   FileClose(h);
+   g_asked = GetTickCount();
+  }
+
+void Panel()
+  {
+   if(g_open)
+      Ask();
+   string rows[];
+   long at = 0;
+   if(FileIsExist(g_panel, FILE_COMMON))
+     {
+      int h = FileOpen(g_panel, FILE_READ | FILE_TXT | FILE_ANSI | FILE_COMMON | FILE_SHARE_READ | FILE_SHARE_WRITE, 0, CP_UTF8);
+      if(h == INVALID_HANDLE)
+         return;                     // being replaced right now: try again next second
+      if(!FileIsEnding(h))
+         at = StringToInteger(FileReadString(h));
+      while(!FileIsEnding(h))
+        {
+         string row = FileReadString(h);
+         if(StringFind(row, "|") > 0)
+           {
+            int n = ArraySize(rows);
+            ArrayResize(rows, n + 1);
+            rows[n] = row;
+           }
+        }
+      FileClose(h);
+     }
+   if((long)TimeGMT() - at > STALE || ArraySize(rows) == 0)
+     {
+      ArrayResize(rows, 2);
+      rows[0] = "w|Waiting for the Trading Companion app.";
+      rows[1] = "m|Open the app if it is closed. It answers within a minute.";
+     }
+   string all = g_open ? "" : "closed";
+   for(int i = 0; g_open && i < ArraySize(rows); i++)
+      all += rows[i] + "\n";
+   if(all == g_shown)
+      return;
+   g_shown = all;
+   ObjectsDeleteAll(0, PNL);
+   int step = InpPanelFont * 2;
+   int width = InpPanelFont * 42;
+   if(g_open)
+     {
+      string back = PNL + "BACK";
+      ObjectCreate(0, back, OBJ_RECTANGLE_LABEL, 0, 0, 0);
+      ObjectSetInteger(0, back, OBJPROP_XDISTANCE, InpPanelX);
+      ObjectSetInteger(0, back, OBJPROP_YDISTANCE, InpPanelY);
+      ObjectSetInteger(0, back, OBJPROP_XSIZE, width);
+      ObjectSetInteger(0, back, OBJPROP_YSIZE, 34 + step * ArraySize(rows));
+      ObjectSetInteger(0, back, OBJPROP_BGCOLOR, C'22,27,38');
+      ObjectSetInteger(0, back, OBJPROP_BORDER_TYPE, BORDER_FLAT);
+      ObjectSetInteger(0, back, OBJPROP_COLOR, C'60,70,100');
+      ObjectSetInteger(0, back, OBJPROP_SELECTABLE, false);
+      for(int i = 0; i < ArraySize(rows); i++)
+        {
+         string tone = StringSubstr(rows[i], 0, 1);
+         color c = tone == "h" ? C'120,170,255' : (tone == "g" ? clrMediumSeaGreen : (tone == "w" ? clrGoldenrod :
+                   (tone == "m" ? C'140,148,165' : C'225,229,238')));
+         string n = PNL + "L" + IntegerToString(i);
+         ObjectCreate(0, n, OBJ_LABEL, 0, 0, 0);
+         ObjectSetInteger(0, n, OBJPROP_XDISTANCE, InpPanelX + 10);
+         ObjectSetInteger(0, n, OBJPROP_YDISTANCE, InpPanelY + 28 + step * i);
+         ObjectSetInteger(0, n, OBJPROP_FONTSIZE, InpPanelFont);
+         ObjectSetString(0, n, OBJPROP_FONT, tone == "h" ? "Segoe UI Semibold" : "Segoe UI");
+         ObjectSetInteger(0, n, OBJPROP_COLOR, c);
+         ObjectSetString(0, n, OBJPROP_TEXT, StringSubstr(rows[i], 2));
+         ObjectSetInteger(0, n, OBJPROP_SELECTABLE, false);
+        }
+     }
+   string b = PNL + "BUTTON";
+   ObjectCreate(0, b, OBJ_BUTTON, 0, 0, 0);
+   ObjectSetInteger(0, b, OBJPROP_XDISTANCE, InpPanelX + 4);
+   ObjectSetInteger(0, b, OBJPROP_YDISTANCE, InpPanelY + 4);
+   ObjectSetInteger(0, b, OBJPROP_XSIZE, 190);
+   ObjectSetInteger(0, b, OBJPROP_YSIZE, 20);
+   ObjectSetInteger(0, b, OBJPROP_FONTSIZE, 8);
+   ObjectSetInteger(0, b, OBJPROP_BGCOLOR, C'45,55,80');
+   ObjectSetInteger(0, b, OBJPROP_COLOR, clrWhite);
+   ObjectSetString(0, b, OBJPROP_TEXT, g_open ? "Trading Companion: hide" : "Trading Companion: show");
+   ObjectSetInteger(0, b, OBJPROP_STATE, false);
+   ObjectSetInteger(0, b, OBJPROP_SELECTABLE, false);
+   ChartRedraw();
   }
 
 //+------------------------------------------------------------------+

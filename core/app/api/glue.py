@@ -15,7 +15,7 @@ from typing import Any
 
 from app.analysis.chart_reading import Analysis, analyze
 from app.analysis.chart_reading import Settings as ChartSettings
-from app.analysis.mtf import STACKS, MTFContext, stack_for
+from app.analysis.mtf import STACKS, Layer, MTFContext, stack_for
 from app.analysis.mtf import build as build_mtf
 from app.bridges.overlay import OverlayWriter, payload
 from app.coach.recovery import LOOKBACK_DAYS, Recovery, recovery
@@ -85,6 +85,16 @@ def bar_id(now: datetime, tf: Timeframe) -> int:
     """Which candle we are in. Cached analysis is dropped when this changes, so a candle that has just closed is
     read within seconds. Two seconds' grace lets the candle's last ticks arrive first."""
     return int(now.timestamp() - 2) // tf.seconds
+
+
+def regime_names(x: Layer) -> list[str]:
+    """What a strategy's ``suitable_regimes`` may call this layer: "trend_up" is also a "trend"."""
+    names = [
+        x.label,
+        *(["trend"] if x.label.startswith("trend_") else []),
+        *(["volatile_trend"] * x.volatile_trend),
+    ]
+    return [] if x.label == "no_data" else names
 
 
 @dataclass
@@ -300,6 +310,7 @@ class PlanService:
         rd = await asyncio.to_thread(self.read, spec, tf, frame, layers, events)
         return {"symbol": symbol, "timeframe": tf.value, "market": rd.mtf.summary(), "tradeable": rd.mtf.tradeable,
                 "levels": rd.mtf.levels_text(), "chart": rd.chart.summary(),
+                "regimes": {x.timeframe.value: regime_names(x) for x in rd.mtf.layers},
                 "strategies": self._news_skips(symbol, self.strategy_view(rd.signals, rd.rec, rd.range))}  # fmt: skip
 
     async def replay_skipped(self) -> int:
