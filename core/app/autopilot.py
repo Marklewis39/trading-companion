@@ -204,8 +204,8 @@ class Autopilot:
             self.last[job.key] = (
                 f"The candle of {closed:%d %b %H:%M} UTC closed before the bot was watching: not traded."
             )
-            if last is not None:
-                return []  # else: think once without trading, so the first real signal does not wait for compiling
+            if last is not None and not self._mine(job, symbol):
+                return []  # else: a trade may have missed its exit, or the first real signal would wait for compiling
         spec = next(s for s in await conn.list_symbols() if s.symbol == symbol)
         bars = [b for b in await conn.get_bars(symbol, tf, now - tf.delta * BARS * 2 - timedelta(days=7), now)
                 if b.complete][-BARS:]  # fmt: skip
@@ -231,10 +231,8 @@ class Autopilot:
 
         t1 = time.perf_counter()
         f, res = await asyncio.to_thread(think)
-        if late:
-            return []
         t2 = time.perf_counter()
-        out = await self._act(job, spec, f, res, closed, opened)
+        out = await self._act(job, spec, f, res, closed, opened, late=late)
         if out:  # kept in the log: a slow order must be explainable afterwards
             t3 = time.perf_counter()
             log.warning("%s: order done %.1f s after the candle closed (waited %.1f, prices %.1f, strategy %.1f, order %.1f)",
@@ -263,24 +261,32 @@ class Autopilot:
                 and o.intent.symbol == symbol and o.timeframe is job.timeframe and o.state in OPEN]  # fmt: skip
 
     async def _act(
-        self, job: Job, spec: SymbolSpec, f: Features, res: RunResult, closed: datetime, opened: datetime
-    ) -> list[ManagedOrder]:
-        """Exits first, then waiting orders that ran out, then one new entry: the order the backtest uses."""
+        self, job: Job, spec: SymbolSpec, f: Features, res: RunResult, closed: datetime, opened: datetime,
+        *, late: bool = False,
+    ) -> list[ManagedOrder]:  # fmt: skip
+        """Exits first, then waiting orders that ran out, then one new entry: the order the backtest uses.
+        Exits also count when they came while the app was off; an entry is never taken late."""
         engine = self.plans.engine
         fresh = [s for s in res.signals if s.at == f.n - 1]
         expired = {t.signal.time for t in res.trades if t.reason == "expired"}
+        ended = {t.signal.time for t in res.trades if t.reason == "exit signal"} - {None}
+        leave = any(s.kind == "exit" for s in fresh)
         done = []
         for o in self._mine(job, spec.symbol):
-            if any(s.kind == "exit" for s in fresh) and o.state is OrderState.FILLED and o.position_id:
+            if (leave or o.signal_bar_close in ended) and o.state is OrderState.FILLED and o.position_id:
                 if await engine.apply(Action("close", o.position_id, reason="strategy exit"), paper=o.paper):
                     done.append("closed a trade: the strategy's exit rule fired")
             elif (
                 o.state is OrderState.ACKED
-                and (o.signal_bar_close in expired or any(s.kind == "exit" for s in fresh))
+                and (leave or o.signal_bar_close in expired | ended)
                 and await engine.cancel_pending(o.client_order_id, "the strategy's waiting order ran out")
             ):
                 done.append("took back a waiting order")
         out: list[ManagedOrder] = []
+        if late:
+            if done:
+                self.last[job.key] = f"{closed:%d %b %H:%M} UTC: " + "; ".join(done)
+            return out
         for s in [s for s in fresh if s.kind == "entry"][:1]:
             if self._mine(job, spec.symbol):
                 done.append("a signal came, but this strategy still has a trade here")

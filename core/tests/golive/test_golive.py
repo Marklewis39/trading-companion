@@ -532,6 +532,49 @@ async def test_a_strategy_trades_once_per_candle_and_closes_on_its_exit(pilot: A
     assert await e.paper.positions() == [] and "exit rule" in pilot.last[job.key]
 
 
+@pytest.mark.parametrize("asleep", [False, True])
+async def test_an_exit_missed_while_the_app_was_off_is_made_up(
+    pilot: Autopilot, monkeypatch: pytest.MonkeyPatch, asleep: bool
+) -> None:
+    from app.api.devserver import touch_prices
+    from app.strategies.base import Rationale
+
+    job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    e = pilot.plans.engine
+    (o,) = await pilot.step(job)
+    ten = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
+
+    class Missed(Script):  # in at 09:30, out at 09:45; then a new signal at 10:00
+        def on_bar(self, ctx: Any) -> list[Any]:
+            back = ctx.f.n - 1 - ctx.t
+            if back == 1 and ctx.trade is not None:
+                return [self.exit(ctx, Rationale())]
+            a = ctx.atr
+            stop, target = ctx.close - 50 * a, ctx.close + 50 * a
+            entry = self.entry(ctx, 1, stop=stop, targets=[target], why=Rationale(), confidence=0.9)
+            return [entry] if back in (0, 2) else []
+
+    monkeypatch.setitem(REGISTRY, "test_script", Missed)
+    late = ten + timedelta(minutes=4)
+    for clocked in (pilot.plans, e):
+        monkeypatch.setattr(clocked, "clock", lambda: late)
+    monkeypatch.setattr(pilot, "_opened", lambda _c, _s, closed, _n: asyncio.sleep(0, closed))
+    touch_prices(e.paper, late)  # type: ignore[arg-type]
+
+    def again() -> None:
+        pilot.seen.clear()
+        if asleep:  # the app ran on, but the PC slept through the candles
+            pilot.seen[job.key] = ten - timedelta(minutes=30)
+
+    again()
+    assert await pilot.step(job) == []
+    assert len(await e.paper.positions()) == 1, "a trade whose own exit has not come stays open"
+    o.signal_bar_close = ten - timedelta(minutes=30)
+    again()
+    assert await pilot.step(job) == [], "a late signal is still never traded"
+    assert await e.paper.positions() == [] and "exit rule" in pilot.last[job.key]
+
+
 async def test_an_old_candle_is_never_traded(pilot: Autopilot, monkeypatch: pytest.MonkeyPatch) -> None:
     from app.api.devserver import touch_prices
 
