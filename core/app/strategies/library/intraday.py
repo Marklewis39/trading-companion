@@ -73,6 +73,10 @@ class OpeningRangeBreakout(Strategy):
             st["traded"] = day
         return found
 
+    def close_by(self, signalled: datetime) -> datetime | None:
+        tz = ZoneInfo(self.p["tz"])
+        return datetime.combine(signalled.astimezone(tz).date(), _hm(self.p["close"]), tz)
+
     def breakout(self, ctx: StrategyContext, hi: float, lo: float) -> list[Signal]:
         c = ctx.close
         side = 1 if c > hi else (-1 if c < lo else 0)

@@ -6,7 +6,7 @@ drift, needs consensus EPS data) and N5 (headline sentiment, forward-test only o
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -53,6 +53,10 @@ class _NewsBase(Strategy):
 
     def _session_end(self, ctx: StrategyContext) -> bool:
         return ctx.trade is not None and ctx.time.astimezone(NY).hour >= 16
+
+    def close_by(self, signalled: datetime) -> datetime | None:
+        at = signalled.astimezone(NY)
+        return max(at, at.replace(hour=16, minute=0, second=0, microsecond=0))
 
     def _candidates(self, ctx: StrategyContext, window: timedelta) -> list[tuple[EconomicEvent, int]]:
         out = []

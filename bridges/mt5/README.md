@@ -1,6 +1,6 @@
 # MT5 bridge (MQL5)
 
-Code that runs inside MetaTrader 5. Nothing here can trade.
+Code that runs inside MetaTrader 5. Nothing here can open a trade; only `TradeGuard` can close one.
 
 ## `MQL5/Scripts/TC_CalendarExport.mq5`: news calendar export (T08)
 Copies MT5's free built-in economic calendar (with forecasts from May 2017) into a file the app reads.
@@ -35,3 +35,18 @@ more than 2 minutes old). Removing the indicator removes everything it drew (all
 It reads `%APPDATA%\MetaQuotes\Terminal\Common\Files\companion\<account login>_<chart symbol>.json`,
 written by the core at most once a second. The file name uses your broker's own symbol name (e.g. `XAUUSD.m`)
 and your login, so suffixes and several terminals on one PC work without any mapping.
+
+## `MQL5/Experts/TradeGuard.mq5`: closes the bot's trades on time if the app is down
+An **Expert Advisor** that can only close. Some strategies end their trades by the clock (the opening-range and
+late-day ones at 16:00 New York). If the app has not closed such a trade two minutes after its time, the guard does.
+
+It closes a trade only on a **demo account**, only with the app's own number (magic), and only when the app listed
+that exact position in `Common\Files\companion\guard_<account login>.txt`. The file stays when the app closes.
+
+1. Copy `TradeGuard.mq5` into `MQL5\Experts` and compile it (F7).
+2. In the **Navigator** -> **Expert Advisors**, drag **TradeGuard** onto **one** chart, any symbol. On the **Common**
+   tab tick **Allow Algo Trading** -> **OK**. The **Algo Trading** button in the toolbar must be on too.
+3. The bottom left of the chart shows `Trade guard: on, ...`. Red text says what is blocking it.
+
+It needs MT5 open, the PC awake and the internet working. Exits that depend on prices (daily strategies) are not
+covered: those trades keep their stop at the broker.

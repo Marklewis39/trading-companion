@@ -185,6 +185,11 @@ class Strategy:
     ) -> list[Signal]:  # ctx: StrategyContext (typed loosely to avoid an import cycle)
         raise NotImplementedError
 
+    def close_by(self, signalled: datetime) -> datetime | None:
+        """When a trade from this signal is over by the clock; None when only prices end it. Must match ``on_bar``: the
+        MT5 trade guard closes at this time if the app could not."""
+        return None
+
     # helpers -------------------------------------------------------------
 
     def entry(self, ctx: Any, side: int, *, stop: float | None, targets: list[float] | None = None,

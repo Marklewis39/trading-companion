@@ -274,6 +274,7 @@ def test_s6_opening_range_breakout_once_a_day_and_out_before_the_close() -> None
     assert e.side == "buy" and e.stop == 99 and e.time == datetime(2026, 1, 13, 15, 15, tzinfo=UTC)
     (x,) = [s for s in res.signals if s.kind == "exit"]
     assert x.time == datetime(2026, 1, 13, 21, 0, tzinfo=UTC)
+    assert e.time and OpeningRangeBreakout().close_by(e.time) == x.time, "the MT5 trade guard relies on it"
 
 
 @pytest.mark.parametrize("sign", [1, -1])
@@ -467,6 +468,9 @@ def test_n1_follows_a_big_surprise_after_the_first_15_minutes() -> None:
     f = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD", events=[nfp(2.0, rel)])
     (e,) = entries(run(PostReleaseContinuation(), f))
     assert e.side == "sell" and e.time == rel + 2 * Timeframe.M15.delta and e.stop == 1.1010
+    assert PostReleaseContinuation().close_by(e.time) == datetime(2026, 1, 9, 21, 0, tzinfo=UTC)
+    evening = datetime(2026, 1, 9, 23, 0, tzinfo=UTC)
+    assert PostReleaseContinuation().close_by(evening) == evening, "after the session end it leaves at once"
     small = feats(rows, Timeframe.M15, start=start, digits=5, symbol="EURUSD", events=[nfp(0.4, rel)])
     assert not entries(run(PostReleaseContinuation(), small))
 
@@ -649,3 +653,4 @@ def test_s14_trades_the_last_half_hour_with_the_days_move(move: float, side: str
     assert [(s.kind, s.time) for s in last] == [("entry", day + timedelta(hours=20, minutes=30)),
                                                 ("exit", day + timedelta(hours=21))]  # fmt: skip
     assert last[0].side == side
+    assert last[0].time and LateDayMomentum().close_by(last[0].time) == last[1].time

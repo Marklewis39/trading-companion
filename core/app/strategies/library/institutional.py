@@ -113,6 +113,10 @@ class LateDayMomentum(Strategy):
     def warmup(self) -> int:
         return 100
 
+    def close_by(self, signalled: datetime) -> datetime | None:
+        tz = ZoneInfo(self.p["tz"])
+        return datetime.combine(signalled.astimezone(tz).date(), _hm(self.p["close"]), tz)
+
     def on_bar(self, ctx: StrategyContext) -> list[Signal]:
         end = ctx.time.astimezone(ZoneInfo(self.p["tz"]))
         close = datetime.combine(end.date(), _hm(self.p["close"]), end.tzinfo)
