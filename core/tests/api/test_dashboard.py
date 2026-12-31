@@ -7,7 +7,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.api.dashboard import pip_size, surprise_text, ticket
+from app.api.dashboard import pip_size, rank, surprise_text, ticket
+from app.bridges.mt5_panel import Test as SavedTest
 from app.domain import AssetClass, Side, SymbolSpec
 from app.news.events import EconomicEvent, Impact
 
@@ -124,6 +125,42 @@ def test_ideas_have_a_ticket_and_are_cached(panel: P) -> None:
         if i["ticket"]["ok"]:
             assert len(i["ticket"]["lines"]) == 5 and i["ticket"]["risk_pct"] <= 0.0051
     assert panel.get("/v1/ideas")["cached"] is True
+
+
+def test_best_trade_now_ranks_and_says_what_speaks_against_each() -> None:
+    def row(id_: str, costs: str, skipped: str | None = None) -> dict[str, object]:
+        return {"id": id_, "symbol": "EURUSD.m", "timeframe": "H1", "skipped": skipped,
+                "ticket": {"ok": True, "costs": costs, "risk": "10.00"}}  # fmt: skip
+
+    tests = [SavedTest("good", "EURUSD", "H1", 100, 0.5, 0.1), SavedTest("bad", "EURUSD", "H1", 100, 0.4, -0.1),
+             SavedTest("news", "EURUSD", "H1", 100, 0.5, 0.3)]  # fmt: skip
+    small = row("good", "0") | {"ticket": {"ok": False, "problem": "too small"}}
+    rows = [
+        row("bad", "2.00"),
+        row("untested", "0.50"),
+        small,
+        row("news", "0.50", "Skipped: CPI"),
+        row("good", "0.50"),
+    ]
+    r = rank(rows, tests)
+    assert r[0]["id"] == "good" and r[0]["against"] == [] and r[0]["cost_share"] == 0.05
+    assert "100 trades" in r[0]["test"]
+    assert r[1]["id"] == "news" and r[1]["against"] == ["Skipped: CPI"]
+    assert {len(x["against"]) for x in r[1:4]} == {1}
+    assert r[-1]["id"] == "bad" and len(r[-1]["against"]) == 2 and "20%" in r[-1]["against"][0]
+    assert rank([], tests) == []
+
+
+def test_best_trade_now_is_advice_only(panel: P) -> None:
+    before = len(panel.get("/v1/orders")), len(panel.get("/v1/positions"))
+    r = panel.c.get("/v1/ideas/best", headers=panel.h)  # the test clock stands at a quarter hour
+    assert r.status_code == 409 and "Try again at" in r.json()["error"]["message"]
+    now = panel.core.plans.clock() + timedelta(minutes=1)
+    panel.core.plans.clock = lambda: now
+    r = panel.get("/v1/ideas/best")
+    assert (r["idea"] is None) == (r["setups"] == 0)
+    assert r["good"] is (r["idea"] is not None and r["idea"]["against"] == [])
+    assert (len(panel.get("/v1/orders")), len(panel.get("/v1/positions"))) == before
 
 
 def test_tighten_stop_partial_close_and_notes(panel: P) -> None:

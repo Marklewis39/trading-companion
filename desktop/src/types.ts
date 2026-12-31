@@ -583,6 +583,17 @@ export interface IdeasData {
   warning?: string | null; // "News calendar unavailable — check for events yourself."
 }
 
+// "Best trade now": advice only. `against` is empty when nothing speaks against the idea.
+export type BestIdea = Idea & { against: string[]; cost_share: number | null; test: string | null };
+
+export interface BestData {
+  good: boolean;
+  idea: BestIdea | null;
+  setups: number;
+  markets: number;
+  warning: string | null;
+}
+
 export interface JournalTrade {
   position_id: string;
   symbol: string;

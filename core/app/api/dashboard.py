@@ -15,10 +15,12 @@ import numpy as np
 
 from app.analysis.indicators.functions import ema
 from app.analysis.mtf import STACKS, stack_for
+from app.bridges.mt5_panel import Test, saved_tests
 from app.connectors.errors import ConnectorError, MarketClosed
 from app.data.frames import bars_to_frame
 from app.domain import Side, Timeframe
 from app.domain.sizing import lots_for_risk, margin_required, value_per_price_unit
+from app.domain.symbols import canonical_symbol
 from app.news.events import EconomicEvent
 from app.news.risk import window_for
 from app.risk.costs import round_trip_costs
@@ -28,6 +30,13 @@ if TYPE_CHECKING:
 
 IDEAS_TTL = 120.0  # seconds: a scan of the whole watchlist is costly; ideas change at bar closes anyway
 CHART_MAX = 1000
+# no H4: it needs weekly history, and MT5 answers nobody (the strategies included) for seconds while it loads that
+BEST_TIMEFRAMES = (Timeframe.D1, Timeframe.H1)
+BEST_START = (
+    20,
+    780,
+)  # seconds after a quarter hour: a scan started then ends before the strategies' next check
+MAX_COST_SHARE = 0.15  # costs above this share of the money at risk make a trade a poor choice
 
 
 def _f(x: Decimal | float | None, digits: int = 2) -> str | None:
@@ -361,3 +370,45 @@ async def ideas(svc: PlanService, cache: IdeaCache, tf: Timeframe = Timeframe.H1
         cache.rows, cache.key, cache.at = rows, key, time.monotonic()
         return {"ideas": rows, "markets": len(svc.watchlist), "cached": False,
                 "as_of": datetime.now(UTC).isoformat(), "warning": svc.calendar_warning()}  # fmt: skip
+
+
+def rank(rows: list[dict[str, Any]], tests: list[Test]) -> list[dict[str, Any]]:
+    """Ideas from least to most problematic, each with its saved test, its cost and what speaks against it."""
+    known = {(t.strategy, t.symbol, t.timeframe): t for t in tests}
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        t = known.get((r["id"], canonical_symbol(r["symbol"]), r["timeframe"]))
+        tk = r["ticket"]
+        cost = float(tk["costs"]) / float(tk["risk"]) if tk["ok"] and float(tk["risk"]) > 0 else None
+        against = [x for x in (r.get("skipped"), tk.get("problem")) if x]
+        if cost is not None and cost > MAX_COST_SHARE:
+            against.append(f"Costs are too high: they take {cost:.0%} of the money at risk.")
+        if t is None:
+            against.append("This strategy has no saved test on this market and timeframe.")
+        elif not t.good:
+            against.append(f"Its past test is not good enough: {t.text()}.")
+        out.append(r | {"against": against, "cost_share": cost, "test": t.text() if t else None,
+                        "_key": (len(against), -(t.each if t else 0.0), 1.0 if cost is None else cost)})  # fmt: skip
+    out.sort(key=lambda r: r.pop("_key"))
+    return out
+
+
+async def best(svc: PlanService, caches: dict[Timeframe, IdeaCache]) -> dict[str, Any]:
+    """Advice only: the least bad setup right now over the watched markets, and whether it is good enough to trade."""
+    from app.api.glue import PlanError
+
+    now = svc.clock()
+    into = now.timestamp() % 900
+    if not BEST_START[0] <= into <= BEST_START[1]:
+        ready = now + timedelta(seconds=(BEST_START[0] - into) % 900)
+        raise PlanError(
+            f"The bot's own strategies check the market around each quarter hour. Try again at {ready.astimezone():%H:%M:%S}."
+        )
+    rows: list[dict[str, Any]] = []
+    for tf in BEST_TIMEFRAMES:
+        rows += (await ideas(svc, caches[tf], tf))["ideas"]
+    tests = await asyncio.to_thread(saved_tests, svc.engine.data_dir / "backtests")
+    ranked = rank(rows, tests)
+    top = ranked[0] if ranked else None
+    return {"good": top is not None and not top["against"], "idea": top, "setups": len(ranked),
+            "markets": len(svc.watchlist), "warning": svc.calendar_warning()}  # fmt: skip

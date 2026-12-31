@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { candleAt, ChartView, replayTimeframe } from "./dashboard/ChartView";
 import { Dashboard, SCREENS } from "./dashboard/Dashboard";
 import { Home } from "./dashboard/Home";
-import { IdeaCard } from "./dashboard/Ideas";
+import { BestNow, IdeaCard } from "./dashboard/Ideas";
 import { Journal } from "./dashboard/Journal";
 import { Markets } from "./dashboard/Markets";
 import { LearnProvider } from "./learn";
@@ -74,6 +74,34 @@ const ROUTES = {
 
 beforeEach(() => (sessionStorage.setItem("tc.token", "t"), localStorage.clear(), vi.stubGlobal("WebSocket", FakeWS)));
 afterEach(() => (cleanup(), vi.unstubAllGlobals()));
+
+describe("best trade now", () => {
+  const against = "Costs are too high: they take 20% of the money at risk.";
+  const show = async (body: object) => {
+    mockFetch({ "/v1/ideas/best": { setups: 3, markets: 5, warning: null, ...body } });
+    render(<BestNow onSimulate={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Best trade now" }));
+  };
+
+  it("says no trade and why when the least bad setup is not good enough", async () => {
+    await show({ good: false, idea: { ...IDEA, against: [against], cost_share: 0.2, test: null } });
+    expect(await screen.findByText("No trade now")).toBeTruthy();
+    expect(screen.getByText(against)).toBeTruthy();
+    expect(screen.getByRole("article", { name: "buy EURUSD.m idea" })).toBeTruthy();
+  });
+
+  it("shows the test and cost of a good setup", async () => {
+    await show({ good: true, idea: { ...IDEA, against: [], cost_share: 0.07, test: "120 trades, 45% won, +0.10R each after costs" } });
+    expect(await screen.findByText("Best setup now")).toBeTruthy();
+    expect(screen.getByText(/120 trades, 45% won/)).toBeTruthy();
+    expect(screen.getByText("Costs take 7% of the money at risk.")).toBeTruthy();
+  });
+
+  it("says so when there is no setup at all", async () => {
+    await show({ good: false, idea: null, setups: 0 });
+    expect(await screen.findByText(/No strategy has a fresh setup on your 5 markets/)).toBeTruthy();
+  });
+});
 
 describe("dashboard", () => {
   it("has the kill switch one click away on every screen", async () => {

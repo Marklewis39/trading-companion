@@ -1,10 +1,10 @@
 // T22 Ideas: what the tested strategy library sees now, each with the trade ticket breakdown.
-import { EyeOff, FlaskConical, RefreshCw } from "lucide-react";
+import { EyeOff, FlaskConical, RefreshCw, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api";
 import { Empty, ErrorNote } from "../components/bits";
 import { marketName } from "../learn";
-import type { Idea, IdeasData } from "../types";
+import type { BestData, Idea, IdeasData } from "../types";
 import { EvidenceBadge, ProbabilityBand, TicketLines } from "./parts";
 
 const SKIP_KEY = "tc.skipped-ideas";
@@ -48,6 +48,56 @@ export function IdeaCard({ idea, onSimulate, onSkip }: { idea: Idea; onSimulate:
   );
 }
 
+export function BestNow({ onSimulate }: { onSimulate: (i: Idea) => void }) {
+  const [best, setBest] = useState<BestData | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const find = () => {
+    setBusy(true);
+    setError(null);
+    setBest(null);
+    api<BestData>("/v1/ideas/best")
+      .then(setBest, (e) => setError(e instanceof ApiError ? e.message : "Could not check the markets"))
+      .finally(() => setBusy(false));
+  };
+  const idea = best?.idea;
+  return (
+    <section className="card stack-s" aria-label="Best trade now">
+      <div className="watch-top">
+        <p className="muted small">Compares fresh setups on the 1-hour and daily charts. Advice only: it never places a trade.</p>
+        <button className="btn btn-primary" onClick={find} disabled={busy}>
+          <Search size={18} aria-hidden /> {busy ? "Checking…" : "Best trade now"}
+        </button>
+      </div>
+      <div className="stack-s" aria-live="polite">
+        {busy && <p className="muted small">Checking every market you follow. This can take a minute or two.</p>}
+        {best && !idea && <p className="note">No trade now. No strategy has a fresh setup on your {best.markets} markets.</p>}
+        {best && idea && (
+          <>
+            <p className={best.good ? "note" : "note note-warn"}>
+              <strong>{best.good ? "Best setup now" : "No trade now"}</strong>
+              {best.good ? ` out of ${best.setups} found. ` : `. The least bad of ${best.setups} setups found is below, for information. `}
+              In our two-year test, picking trades in a similar way lost less than guessing but still lost money.
+            </p>
+            {best.warning && <p className="note note-warn">{best.warning}</p>}
+            {idea.against.length > 0 && (
+              <ul className="reasons" aria-label="Why not">
+                {idea.against.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            )}
+            {idea.test && <p className="muted small">Past test: {idea.test}.</p>}
+            {idea.cost_share !== null && <p className="muted small">Costs take {Math.round(idea.cost_share * 100)}% of the money at risk.</p>}
+          </>
+        )}
+      </div>
+      {error && <ErrorNote text={error} />}
+      {idea && <IdeaCard idea={idea} onSimulate={onSimulate} onSkip={() => setBest(null)} />}
+    </section>
+  );
+}
+
 export function Ideas({ onSimulate }: { onSimulate: (i: Idea) => void }) {
   const [data, setData] = useState<IdeasData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +127,7 @@ export function Ideas({ onSimulate }: { onSimulate: (i: Idea) => void }) {
           <RefreshCw size={16} aria-hidden /> Refresh
         </button>
       </div>
+      <BestNow onSimulate={onSimulate} />
       {data.warning && <p className="note note-warn" role="status">{data.warning}</p>}
       {live.length === 0 ? (
         <Empty>

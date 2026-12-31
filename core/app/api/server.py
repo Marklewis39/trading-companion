@@ -18,6 +18,7 @@ import json
 import logging
 import socket
 import sys
+from collections import defaultdict
 from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -625,11 +626,19 @@ def create_app(
         except PlanError as e:
             raise HTTPException(422, str(e)) from e
 
-    ideas_cache = dashboard.IdeaCache()
+    idea_caches: defaultdict[Timeframe, dashboard.IdeaCache] = defaultdict(dashboard.IdeaCache)
 
     @api.get("/v1/ideas")
     async def ideas(_: Read, timeframe: Timeframe = Timeframe.H1) -> dict[str, Any]:
-        return await dashboard.ideas(need_plans(), ideas_cache, timeframe)
+        return await dashboard.ideas(need_plans(), idea_caches[timeframe], timeframe)
+
+    @api.get("/v1/ideas/best")
+    async def best_idea(_: Read) -> dict[str, Any]:
+        """The least bad setup right now, with what speaks against it. Advice only: places nothing."""
+        try:
+            return await dashboard.best(need_plans(), idea_caches)
+        except PlanError as e:
+            raise HTTPException(409, str(e)) from e
 
     # -------------------------------------------------- news (T08 parts B–E)
 

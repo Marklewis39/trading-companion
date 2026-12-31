@@ -3542,6 +3542,27 @@
     "summary": "Ideas"
    }
   },
+  "/v1/ideas/best": {
+   "get": {
+    "description": "The least bad setup right now, with what speaks against it. Advice only: places nothing.",
+    "operationId": "best_idea_v1_ideas_best_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Best Idea V1 Ideas Best Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Best Idea"
+   }
+  },
   "/v1/journal": {
    "get": {
     "operationId": "journal_v1_journal_get",
