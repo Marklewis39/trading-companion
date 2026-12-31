@@ -669,6 +669,25 @@ async def test_the_pc_stays_awake_only_while_a_strategy_runs(
     assert calls == [False, True]
 
 
+async def test_every_check_of_a_strategy_is_in_the_log_once(
+    pilot: Autopilot, caplog: pytest.LogCaptureFixture
+) -> None:
+    job = await pilot.add("test_script", "XAUUSD", Timeframe.M15)
+    Script.say = "nothing"
+
+    async def look() -> None:
+        while caplog.text.count("no signal") == 0:
+            await asyncio.sleep(0.01)
+        await asyncio.sleep(0.2)  # several more rounds on the same candle
+
+    running = asyncio.create_task(pilot.run(interval=0.01))
+    try:
+        await asyncio.wait_for(look(), 60)
+    finally:
+        running.cancel()
+    assert caplog.text.count(f"{job.key}: 08 Dec 10:00 UTC: no signal.") == 1
+
+
 async def test_a_signal_at_the_daily_close_waits_for_the_market_to_open(
     pilot: Autopilot, monkeypatch: pytest.MonkeyPatch
 ) -> None:

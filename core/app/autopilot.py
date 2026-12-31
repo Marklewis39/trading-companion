@@ -159,8 +159,11 @@ class Autopilot:
         while True:
             stay_awake(bool(self.jobs))
             for job in list(self.jobs):
+                before = self.last.get(job.key)
                 try:
                     await self.step(job)
+                    if self.last.get(job.key) != before:  # also "no signal": the night must be readable
+                        log.warning("%s: %s", job.key, self.last[job.key])
                 except asyncio.CancelledError:
                     raise
                 except Exception as e:  # one broken market must not stop the others
