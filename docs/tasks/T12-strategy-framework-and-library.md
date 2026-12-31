@@ -124,6 +124,8 @@ A no-code screen where the user's plan has exactly four sections — **Entry cri
   (`library/intraday.py`, card `s6b_orb_gap.md`). In a first test it did not clearly beat luck. S6 itself is unchanged.
 - **Added 2026-12-23:** S15, a buy-only crypto trend rule (`library/trend.py`, card `s15_crypto_trend.md`), from the study
   [Areas not covered](../studies/uncovered-areas.md). Not validated by the lab; paper only.
+- **Added 2026-12-30:** S16, a weak-close bounce for stock indices (`library/reversion.py`, card `s16_weak_close.md`).
+  It broke even after costs in the bot's own backtest; paper only.
 - **Added 2026-12-20:** S13 multi-speed trend and S14 late-day momentum (`library/institutional.py`), from the study
   [How institutions trade](../studies/how-institutions-trade.md). Both failed validation and stay on paper.
 - **Naming note:** `app.strategies.Signal` is the library's rich signal. `app.domain.Signal` stays the small

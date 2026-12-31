@@ -1,10 +1,10 @@
-"""Mean-reversion strategies: Connors RSI(2) (S4) and Bollinger reversion in ranges (S5)."""
+"""Mean-reversion strategies: Connors RSI(2) (S4), Bollinger reversion in ranges (S5) and weak closes (S16)."""
 
 from __future__ import annotations
 
 import math
 
-from app.strategies.base import Param, Rationale, Signal, Strategy
+from app.strategies.base import ANY_REGIME, Param, Rationale, Signal, Strategy
 from app.strategies.context import StrategyContext
 
 
@@ -62,6 +62,50 @@ class ConnorsRsi2(Strategy):
         conf = 0.5 + (0.1 if rsi2 < lvl / 2 or rsi2 > 100 - lvl / 2 else 0.0)
         return [self.entry(ctx, side, stop=stop, why=why, confidence=conf,
                            exit_plan="Exit on a close back beyond the 5-bar average, or at the stop.")]  # fmt: skip
+
+
+class WeakClose(Strategy):
+    """S16: own an index only while it keeps closing near the low of its day (internal bar strength)."""
+
+    id = "s16_weak_close"
+    name = "Weak-close bounce"
+    description = ("For stock indices: buys when the day closes in the lowest fifth of its range, because such days are "
+                   "often followed by a bounce. Sells after the first day that closes higher in its range. The stop is "
+                   "2 ATR away.")  # fmt: skip
+    evidence_grade = "experimental"  # published, but costs took all of it in our own test
+    family = "reversion"
+    asset_classes = frozenset({"index"})
+    timeframes = frozenset({"D1"})
+    suitable_regimes = ANY_REGIME  # it was tested in every market state
+    expectation = ("Wins about 60% of the time with small gains, usually within a day or two. A falling market can "
+                   "gap below the stop. In our own test costs took all of the profit, so it stays on paper.")  # fmt: skip
+    params = (
+        Param(
+            "close_below", 0.2, 0.05, 0.4, help="Buy when the close is in this lowest part of the day's range"
+        ),
+        Param("stop_atr", 2.0, 1.0, 5.0, help="Protective stop in ATR"),
+    )
+
+    def warmup(self) -> int:
+        return 20
+
+    def on_bar(self, ctx: StrategyContext) -> list[Signal]:
+        lo, rng = float(ctx.l[-1]), float(ctx.h[-1] - ctx.l[-1])
+        at = (ctx.close - lo) / rng if rng > 0 else 0.5
+        why = Rationale()
+        weak = why.check(
+            at < self.p["close_below"],
+            f"The day closed weak, {at:.0%} of the way up from its low to its high",
+        )
+        if ctx.trade is not None:
+            if weak:
+                return []
+            why.note(f"The day closed {at:.0%} of the way up its range: the weakness is over")
+            return [self.exit(ctx, why)]
+        if not weak or not ctx.atr > 0:
+            return []
+        return [self.entry(ctx, 1, stop=ctx.close - self.p["stop_atr"] * ctx.atr, why=why, confidence=0.5,
+                           exit_plan="Exit after the first day that closes higher in its range, or at the stop.")]  # fmt: skip
 
 
 class BollingerReversion(Strategy):

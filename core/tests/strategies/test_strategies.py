@@ -35,7 +35,7 @@ from app.strategies.library.institutional import LateDayMomentum, MultiSpeedTren
 from app.strategies.library.intraday import OpeningRangeBreakout, OpeningRangeGap
 from app.strategies.library.news import PostReleaseContinuation, PostReleaseFade, PreFomcDrift
 from app.strategies.library.price_action import BreakoutRetest, CandleAtLevel, PullbackContinuation
-from app.strategies.library.reversion import BollingerReversion, ConnorsRsi2
+from app.strategies.library.reversion import BollingerReversion, ConnorsRsi2, WeakClose
 from app.strategies.library.smc import FiveBoxPlan, IctSetup
 from app.strategies.library.trend import (
     CarryTilt,
@@ -246,6 +246,17 @@ def test_s4_connors_buys_a_two_day_dip_above_the_200_day_and_sells_above_the_5_d
     d = down[-1][3]
     down += [(d, d + 0.1, d - 2.2, d - 2.0), (d - 2.0, d - 1.9, d - 4.3, d - 4.0)]
     assert not entries(run(ConnorsRsi2(), feats(down, asset_class="index"), gate_regime=False))
+
+
+def test_s16_owns_an_index_only_while_it_closes_near_the_low_of_the_day() -> None:
+    weak, middle = (100, 101, 99, 99.1), (100, 101, 99, 100)
+    no_range = (100.0, 100.0, 100.0, 100.0)
+    rows = [*[middle] * 30, weak, weak, middle, no_range, middle]
+    res = run(WeakClose(), feats(rows, asset_class="index", symbol="US100"))
+    assert [(s.kind, s.at) for s in res.signals] == [("entry", 30), ("exit", 32)]
+    (e,) = entries(res)
+    assert e.side == "buy" and e.stop is not None and 3.5 < e.entry - e.stop < 4.5  # 2 ATR of about 2
+    assert not WeakClose().applies("fx", "D1") and not WeakClose().applies("index", "H1")
 
 
 def test_s5_bollinger_buys_the_close_back_inside_and_targets_the_middle_band() -> None:
