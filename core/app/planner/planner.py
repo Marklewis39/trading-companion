@@ -312,7 +312,7 @@ class Planner:
                         f"Roughly a coin flip after costs: {res.p_target:.0%} chance of the target vs {be:.0%} needed"
                     )
                 if not validated:
-                    reasons.append("No tested strategy backs this direction, so there is no proven edge")
+                    reasons.append("No approved strategy backs this direction, so there is no proven edge")
                 if 2 < f.realism <= 3:
                     reasons.append(
                         f"Needs an unusually large move ({f.realism:.1f}x the usual for this time)"
@@ -327,6 +327,7 @@ class Planner:
             self.options.optimise
             if self.options.optimise is not None
             else verdict in (Verdict.WARN, Verdict.BLOCKED)
+            and ctx.strategy is None  # its levels are the strategy's: other ones would not be applied
         )
         if want_opt:
             suggestions = self.optimise(req, ctx)
@@ -394,7 +395,12 @@ class Planner:
             "costs": f"Spread, commission, slippage and overnight fees for the round trip: about {f.costs:.2f} {ccy}.",
             "lots": f"{f.lots} lots is the largest size that keeps the loss at the stop within your risk limit (always rounded down).",
             "stop": f"Stop at {f.stop}: {f.stop_basis}. Price must not reach it if your idea is right.",
-            "target": f"Target at {f.target}: the price that pays the profit you asked for, after costs.",
+            "target": f"Target at {f.target}: "
+            + (
+                "the setup's own target, not the profit you typed."
+                if req.target is not None
+                else "the price that pays the profit you asked for, after costs."
+            ),
             "margin": f"Margin {f.margin:.2f} {ccy}: money the broker holds while the trade is open. It is not a cost.",
             "realism": f"The target needs a move {f.realism:.1f}x the usual move over your time limit. "
             "Above 2 is unusual; above 3 is very unlikely.",

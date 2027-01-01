@@ -100,6 +100,22 @@ describe("plan tab", () => {
     expect(calls[1].body).toMatchObject({ max_risk: "2.50" });
   });
 
+  it("names the strategy it picked, or says no trade", async () => {
+    const picked = { id: "s6_orb", name: "Opening range breakout", why: ["Closed above the opening range"], test: "Past test: 210 trades. Not proven to make money.", proven: false };
+    mockFetch({ "/v1/planner/run": { ...PLAN, strategies: { ...PLAN.strategies, picked } } });
+    const first = render(<PlanTab form={DEFAULT_FORM} setForm={() => {}} onSent={() => {}} />);
+    expect(screen.getByRole("option", { name: "Analyse and pick the best strategy" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /simulate/i }));
+    const box = await screen.findByLabelText("Strategy picked");
+    for (const t of ["Strategy: Opening range breakout", "Closed above the opening range", "Not proven to make money."]) expect(box.textContent).toContain(t);
+    first.unmount();
+    mockFetch({ "/v1/planner/run": { ...PLAN, side: null, sim: null, direction_reason: "No good trade now" } });
+    render(<PlanTab form={DEFAULT_FORM} setForm={() => {}} onSent={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /simulate/i }));
+    expect(await screen.findByText(/NO TRADE/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /paper-trade/i })).toBeNull();
+  });
+
   it("simulates, shows odds and money, applies a suggestion, paper-trades", async () => {
     const calls = mockFetch({ "/v1/planner/run": PLAN, "/v1/planner/p1:send": { state: "filled", reasons: [], paper: true } });
     let form = DEFAULT_FORM;

@@ -155,9 +155,9 @@ export function PlanTab({ form, setForm, onSent, autoRun, simulateOnly = false }
             </div>
           </label>
           <label>
-            Direction <Help text="Let the bot decide from the trend, or choose yourself." />
+            Direction <Help text="The bot checks every strategy that fits this market and time limit, picks the best setup and uses its direction, stop and target. Or choose yourself." />
             <select value={form.direction} onChange={set("direction")}>
-              <option value="auto">Let the bot decide</option>
+              <option value="auto">Analyse and pick the best strategy</option>
               <option value="buy">Buy (price goes up)</option>
               <option value="sell">Sell (price goes down)</option>
             </select>
@@ -175,12 +175,24 @@ export function PlanTab({ form, setForm, onSent, autoRun, simulateOnly = false }
           <div className="result-head">
             <div>
               <div className="big">
-                {plan.side ? plan.side.toUpperCase() : "—"} {plan.symbol}
+                {plan.side ? plan.side.toUpperCase() : "NO TRADE"} {plan.symbol}
               </div>
               <div className="muted small">{plan.direction_reason}</div>
             </div>
             <VerdictBadge verdict={plan.verdict} />
           </div>
+
+          {plan.strategies?.picked && (
+            <div className={`note stack-s small${plan.strategies.picked.proven ? "" : " note-warn"}`} aria-label="Strategy picked">
+              <strong>Strategy: {plan.strategies.picked.name}</strong>
+              <ul className="reasons">
+                {plan.strategies.picked.why.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+              <span>{plan.strategies.picked.test}</span>
+            </div>
+          )}
 
           {plan.recovery && (
             <div className="note stack-s small">

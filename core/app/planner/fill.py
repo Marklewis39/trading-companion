@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from app.analysis.indicators.functions import atr as atr_fn
-from app.analysis.indicators.functions import ema, fractal_swings
+from app.analysis.indicators.functions import fractal_swings
 from app.domain import (
     HARD_MAX_RISK_PER_TRADE,
     AccountState,
@@ -45,12 +45,12 @@ def timeframe_for(limit: timedelta) -> Timeframe:
 
 @dataclass
 class StrategyHint:
-    """An approved strategy's active signal on this symbol (T12/T14). Only validated ones may give 'Go'."""
+    """The strategy whose signal decides the direction (T12/T14). Only validated ones may give 'Go'."""
 
     strategy_id: str
     side: Side
     validated: bool
-    p_win: float | None = None
+    name: str = ""
 
 
 @dataclass
@@ -60,9 +60,11 @@ class PlanContext:
     account: AccountState
     bars: pd.DataFrame  # execution timeframe, oldest first, closed bars only (T07 frame)
     now: datetime
-    higher_bars: pd.DataFrame | None = None  # H4/D1 for the trend bias
     events: list[EconomicEvent] = field(default_factory=list)  # already filtered to this symbol
     strategy: StrategyHint | None = None
+    no_setup: str = (
+        "No edge: direction is a coin flip"  # said when the direction is automatic and no strategy has one
+    )
     funding_rate: Decimal | None = None  # perps, per funding interval
     fx: FxConverter | None = None
     costs: CostModel = field(default_factory=CostModel)
@@ -102,19 +104,6 @@ class FilledPlan:
 
 def _arr(df: pd.DataFrame, col: str) -> F64:
     return np.asarray(df[col].to_numpy(dtype="float64"))
-
-
-def trend_bias(df: pd.DataFrame | None) -> Side | None:
-    """Higher-timeframe trend: close > EMA50 > EMA200 → buy; close < EMA50 < EMA200 → sell; else no bias."""
-    if df is None or len(df) < 210:
-        return None
-    c = _arr(df, "close")
-    e50, e200 = ema(c, 50)[-1], ema(c, 200)[-1]
-    if c[-1] > e50 > e200:
-        return Side.BUY
-    if c[-1] < e50 < e200:
-        return Side.SELL
-    return None
 
 
 def open_bar_times(spec: SymbolSpec, now: datetime, limit: timedelta, tf: Timeframe) -> pd.DatetimeIndex:
@@ -159,14 +148,10 @@ def fill(
         side, why = Side.SELL, "You chose sell"
     elif ctx.strategy is not None:
         side = ctx.strategy.side
-        why = f"Strategy '{ctx.strategy.strategy_id}' has an active {side.value} signal"
+        why = f"Best setup now: {ctx.strategy.name or ctx.strategy.strategy_id} says {side.value}"
     else:
-        side = trend_bias(ctx.higher_bars)
-        why = (
-            f"The higher-timeframe trend points {'up' if side is Side.BUY else 'down'} (price vs its 50 and 200 averages)"
-            if side
-            else "No edge: direction is a coin flip. Choose buy or sell yourself"
-        )
+        side = None
+        why = f"{ctx.no_setup}. To plan one anyway, choose buy or sell yourself"
     if side is Side.SELL and not spec.can_short:
         problems.append("You can't sell what you don't own on a spot exchange")
 

@@ -15,8 +15,9 @@ from typing import Any
 
 from app.analysis.chart_reading import Analysis, analyze
 from app.analysis.chart_reading import Settings as ChartSettings
-from app.analysis.mtf import STACKS, Layer, MTFContext, stack_for
+from app.analysis.mtf import STACKS, TF_WORDS, Layer, MTFContext, stack_for
 from app.analysis.mtf import build as build_mtf
+from app.bridges.mt5_panel import Test, saved_tests
 from app.bridges.overlay import OverlayWriter, payload
 from app.coach.recovery import LOOKBACK_DAYS, Recovery, recovery
 from app.connectors.base import Connector
@@ -32,7 +33,16 @@ from app.copytrade.sizing import CopySettings
 from app.copytrade.store import TraderStore
 from app.data.frames import bars_to_frame
 from app.data.live import SpreadTracker
-from app.domain import AutonomyLevel, Side, SymbolSpec, Timeframe, TradePlanRequest, canonical_symbol
+from app.domain import (
+    AutonomyLevel,
+    Direction,
+    Quote,
+    Side,
+    SymbolSpec,
+    Timeframe,
+    TradePlanRequest,
+    canonical_symbol,
+)
 from app.domain.risk import HARD_MAX_RISK_PER_TRADE
 from app.domain.sizing import price_pnl
 from app.execution import ExecutionEngine, ManagedOrder, OrderState
@@ -42,7 +52,7 @@ from app.lab.registry import LabRegistry
 from app.news.calendar import Calendar
 from app.news.events import EconomicEvent, Impact
 from app.news.monitor import NewsMonitor
-from app.planner.fill import PlanContext, timeframe_for
+from app.planner.fill import PlanContext, StrategyHint, timeframe_for
 from app.planner.goal import TradeSource, UserGoal, plan_goal
 from app.planner.planner import Planner, TradePlan, Verdict, confirmation_text, stale_reason
 from app.predict.metalabel import MetaModel, train
@@ -85,6 +95,37 @@ def bar_id(now: datetime, tf: Timeframe) -> int:
     """Which candle we are in. Cached analysis is dropped when this changes, so a candle that has just closed is
     read within seconds. Two seconds' grace lets the candle's last ticks arrive first."""
     return int(now.timestamp() - 2) // tf.seconds
+
+
+def pick(view: dict[str, Any], quote: Quote, tests: list[Test], symbol: str, tf: Timeframe) -> tuple[dict[str, Any] | None, str]:  # fmt: skip
+    """The best setup that can be entered now: a good saved test first, then its average result, then how well the
+    setup fits its rules. Without one: why not."""
+    if view["verdict"] == "no_trade":
+        return None, f"No good trade now: {view['reason'].rstrip('.')}"
+    known = {t.strategy: t for t in tests if t.symbol == canonical_symbol(symbol) and t.timeframe == tf.value}
+    found: list[tuple[tuple[bool, float, float], dict[str, Any]]] = []
+    against = ""
+    for s in view["signals"]:
+        sign, price = (1, float(quote.ask)) if s["side"] == "buy" else (-1, float(quote.bid))
+        target = s["targets"][0] if s["targets"] else None
+        why = s["skipped"]
+        if not why and s["side"] != view["side"]:
+            why = "other strategies point the other way"
+        if not why and (s["stop"] is None or s["order_type"] != "market"):
+            why = "its entry price has not been reached"
+        if not why and (
+            (price - s["stop"]) * sign <= 0 or (target is not None and (target - price) * sign <= 0)
+        ):
+            why = "the price has already passed its stop or target"
+        if why:
+            against = against or f"{s['name']} says {s['side']}, but it was not picked ({why.rstrip('.')})"
+            continue
+        t = known.get(s["id"])
+        found.append(((t is not None and t.good, t.each if t else 0.0, s["confidence"]), s | {"test": t}))
+    if not found:
+        none = f"no strategy has a setup on {TF_WORDS[tf]} candles, which fit your time limit"
+        return None, f"No good trade now: {against or none}"
+    return max(found, key=lambda x: x[0])[1], ""
 
 
 def regime_names(x: Layer) -> list[str]:
@@ -688,18 +729,34 @@ class PlanService:
             raise PlanError(f"Not enough price history for {symbol} yet ({len(bars)} bars)")
         higher = await conn.get_bars(symbol, Timeframe.D1, now - timedelta(days=TREND_BARS * 2), now)
         events = self.calendar.for_symbol(symbol, now, now + req.time_limit) if self.calendar else []
-        ctx = PlanContext(spec=spec, quote=quote, account=account, bars=bars_to_frame(bars), now=now,
-                          higher_bars=bars_to_frame(higher) if higher else None, events=events, fx=self.engine.risk.fx)  # fmt: skip
+        ctx = PlanContext(spec=spec, quote=quote, account=account, bars=bars_to_frame(bars), now=now, events=events, fx=self.engine.risk.fx)  # fmt: skip
         stack = stack_for(tf)
-        have = {tf: ctx.bars} | ({Timeframe.D1: ctx.higher_bars} if ctx.higher_bars is not None else {})
+        have = {tf: ctx.bars} | ({Timeframe.D1: bars_to_frame(higher)} if higher else {})
         layers = await self.frames(conn, symbol, STACKS[stack], now, have)
 
         past = self.calendar.for_symbol(symbol, now - timedelta(days=2), now) if self.calendar else []
 
-        def work() -> tuple[TradePlan, MarketRead]:
-            return self.planner.plan(req, ctx), self.read(spec, tf, ctx.bars, layers, [*past, *events])
-
-        plan, rd = await asyncio.to_thread(work)  # CPU-heavy: keep the API responsive
+        # CPU-heavy: keep the API responsive
+        rd = await asyncio.to_thread(self.read, spec, tf, ctx.bars, layers, [*past, *events])
+        view = self._news_skips(symbol, self.strategy_view(rd.signals, rd.rec, rd.range))
+        if req.direction is Direction.AUTO:
+            tests = await asyncio.to_thread(saved_tests, self.engine.data_dir / "backtests")
+            best, ctx.no_setup = pick(view, quote, tests, symbol, tf)
+            if best is not None:
+                t, store = best["test"], self.engine.strategy_status
+                proven = (
+                    t is not None and t.good and store is not None and store.live_allowed(best["id"], symbol)
+                )
+                ctx.strategy = StrategyHint(best["id"], Side(best["side"]), proven, best["name"])
+                levels = {"stop": Decimal(repr(best["stop"])),
+                          "target": Decimal(repr(best["targets"][0])) if best["targets"] else None}  # fmt: skip
+                req = req.model_copy(update={k: v for k, v in levels.items() if getattr(req, k) is None})
+                record = (
+                    f"Past test: {t.text()}." if t else "It has no saved test on this market and candle size."
+                )
+                view["picked"] = {"id": best["id"], "name": best["name"], "why": best["rationale"], "proven": proven,
+                                  "test": record + ("" if proven else " Not proven to make money.")}  # fmt: skip
+        plan = await asyncio.to_thread(self.planner.plan, req, ctx)
         chart, mtf = rd.chart, rd.mtf
         warn = list(plan.warnings)
         if rd.rec.verdict == "trade" and plan.intent is not None and rd.rec.side != plan.intent.side.value:
@@ -708,7 +765,7 @@ class PlanService:
         if cal_warn and cal_warn not in warn:
             warn.append(cal_warn)
         plan = plan.model_copy(update={"chart": [*mtf.levels_text(), *chart.summary()], "market": mtf.summary(),
-                                       "strategies": self._news_skips(symbol, self.strategy_view(rd.signals, rd.rec, rd.range)),
+                                       "strategies": view,
                                        "warnings": warn})  # fmt: skip
         self.plans[plan.id] = plan
         self._plan_paper[plan.id] = is_paper
@@ -742,7 +799,8 @@ class PlanService:
         side = plan.side.value if plan.side is not None else None
         ideas = [s for s in (plan.strategies or {}).get("signals", [])
                  if s.get("side") == side and s.get("p_win") and not s.get("skipped")]  # fmt: skip
-        best = max(ideas, key=lambda s: s.get("confidence", 0), default=None)
+        picked = (plan.strategies or {}).get("picked", {}).get("id")
+        best = max(ideas, key=lambda s: (s["id"] == picked, s.get("confidence", 0)), default=None)
         return (float(best["p_win"]["point"]), str(best["id"])) if best else (None, None)
 
     async def send(self, plan_id: str, *, paper: bool, confirmed: bool) -> ManagedOrder:

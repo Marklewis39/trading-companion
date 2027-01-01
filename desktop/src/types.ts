@@ -206,6 +206,7 @@ export interface StrategyView {
   reason: string;
   signals: StrategySignal[];
   range?: PriceRange | null; // T27: expected range for the next 5 bars, never a direction
+  picked?: { id: string; name: string; why: string[]; test: string; proven: boolean }; // automatic direction: the strategy it came from
 }
 
 export interface StrategyInfo {

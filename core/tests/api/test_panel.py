@@ -16,9 +16,11 @@ from starlette.testclient import TestClient
 
 from app.api.auth import Auth
 from app.api.devserver import build, touch_prices
+from app.api.glue import pick
 from app.api.server import create_app
+from app.bridges.mt5_panel import Test
 from app.bridges.overlay import OverlayWriter
-from app.domain import AutonomyLevel
+from app.domain import AutonomyLevel, Quote, Timeframe, canonical_symbol
 from app.execution import OVERRIDE_PHRASE
 
 
@@ -49,7 +51,13 @@ def panel(tmp_path: Path) -> Iterator[P]:
 
 
 TUESDAY = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
-GOLD = {"symbol": "XAUUSD", "capital": "5000", "target_profit": "40", "time_limit": "PT8H"}
+GOLD = {
+    "symbol": "XAUUSD",
+    "capital": "5000",
+    "target_profit": "40",
+    "time_limit": "PT8H",
+    "direction": "buy",
+}
 
 
 def test_plan_on_live_data_writes_the_overlay_and_paper_trades(panel: P) -> None:
@@ -280,3 +288,65 @@ def test_learn_mode_from_the_panel(panel: P) -> None:
     coach = panel.get("/v1/learn/coach")
     assert coach["focus"].startswith("Next week") and "text" in coach
     assert isinstance(panel.get("/v1/journal/debriefs"), list)
+
+
+def idea(
+    sid: str, side: str = "buy", stop: float | None = 90.0, target: float = 120.0, **kw: Any
+) -> dict[str, Any]:
+    return {"id": sid, "name": sid.upper(), "side": side, "stop": stop, "targets": [target], "order_type": "market",
+            "confidence": 0.5, "skipped": None, "rationale": ["because"]} | kw  # fmt: skip
+
+
+def test_pick_takes_the_best_tested_setup_that_can_still_be_entered() -> None:
+    q = Quote(symbol="USA500", bid=Decimal(100), ask=Decimal(101), ts=TUESDAY)
+
+    sym = canonical_symbol("USA500")
+
+    def choose(*signals: dict[str, Any], verdict: str = "trade") -> tuple[str | None, str]:
+        tests = [Test("good", sym, "M15", 200, 0.5, 0.1), Test("bad", sym, "M15", 200, 0.3, -0.2),
+                 Test("other_tf", sym, "D1", 200, 0.5, 0.9)]  # fmt: skip
+        view = {"verdict": verdict, "side": "buy", "reason": "Strategies disagree.", "signals": list(signals)}
+        best, why = pick(view, q, tests, "USA500", Timeframe.M15)
+        return (best["id"] if best else None), why
+
+    assert choose(idea("bad", confidence=0.9), idea("other_tf", confidence=0.8), idea("good"))[0] == "good"
+    assert choose(idea("bad", confidence=0.9), idea("untested"))[0] == "untested"
+    for late in (
+        {"stop": 101.5},
+        {"target": 100.5},
+        {"stop": None},
+        {"order_type": "stop"},
+        {"side": "sell"},
+    ):
+        assert choose(idea("good", **late))[0] is None  # type: ignore[arg-type]
+    got, why = choose(idea("good", skipped="Skipped: US CPI in 20 min"))
+    assert got is None and "GOOD says buy" in why and "US CPI" in why
+    assert "15-minute" in choose()[1]
+    assert choose(idea("good"), verdict="no_trade") == (None, "No good trade now: Strategies disagree")
+
+
+@pytest.mark.parametrize("has_setup", [True, False])
+def test_automatic_direction_names_the_strategy_or_says_no_trade(
+    panel: P, monkeypatch: pytest.MonkeyPatch, has_setup: bool
+) -> None:
+    plans = panel.core.plans
+    assert plans is not None
+    entry = float(panel.post("/v1/planner/run", GOLD).json()["entry"])
+    signals = (
+        [idea("s1_turtle", "sell", entry + 8, entry - 20, status="paper", p_win=None)] if has_setup else []
+    )
+    view = {"verdict": "trade" if has_setup else "none", "side": "sell" if has_setup else None, "reason": "r"}
+    monkeypatch.setattr(plans, "strategy_view", lambda *_: view | {"signals": signals, "range": None})
+    monkeypatch.setattr(plans, "news_block", lambda *_: None)
+    plan = panel.post("/v1/planner/run", GOLD | {"direction": "auto"}).json()
+    if has_setup:
+        assert plan["side"] == "sell" and "S1_TURTLE says sell" in plan["direction_reason"]
+        assert float(plan["stop"]) == pytest.approx(entry + 8, abs=0.02)
+        assert float(plan["target"]) == pytest.approx(entry - 20, abs=0.02)
+        picked = plan["strategies"]["picked"]
+        assert picked["why"] == ["because"] and not picked["proven"] and "Not proven" in picked["test"]
+        assert plan["verdict"] != "go"
+    else:
+        assert plan["side"] is None and plan["reasons"][0].startswith("No good trade now")
+        assert "picked" not in plan["strategies"]
+        assert panel.post(f"/v1/planner/{plan['id']}:send", {"paper": True}).status_code == 409

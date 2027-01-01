@@ -117,7 +117,7 @@ The architecture below stays multi-platform, so widening the scope later means a
 ```
 
 **Steps:**
-1. The user enters the market, the capital for the trade, the profit wanted and the time limit. Direction is optional ("let the bot decide").
+1. The user enters the market, the capital for the trade, the profit wanted and the time limit. Direction is optional: without one the planner takes the best strategy setup right now and names it, or says there is no good trade.
 2. The planner uses live broker data (price, spread, contract spec, volatility forecast, news calendar, current analysis and signals) to **fill in direction, entry, stop, target, lot size and margin**. The plan must stay inside the risk manager's limits.
 3. It runs a **Monte Carlo simulation** of price paths over the time limit and adds the base rate of similar historical setups.
 4. It returns odds, the expected result after costs, and a **verdict**:
