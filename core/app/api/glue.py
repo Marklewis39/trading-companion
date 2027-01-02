@@ -714,11 +714,10 @@ class PlanService:
         conn, is_paper = self.conn(paper)
         symbol = await self.resolve(conn, req.symbol)
         req = req.model_copy(update={"symbol": symbol})
-        if isinstance(
-            conn, LivePaperBroker
-        ):  # paper account on real MT5 prices: make sure this one is priced
-            conn.track(symbol)
-            await conn.refresh()
+        practice = self.engine.paper  # its quotes also give the currency rates that size trades at the broker
+        if isinstance(practice, LivePaperBroker) and (conn is practice or symbol not in practice.tracked):
+            practice.track(symbol)
+            await practice.refresh()
         spec = next(s for s in await conn.list_symbols() if s.symbol == symbol)
         now = self.clock()
         tf = timeframe_for(req.time_limit)

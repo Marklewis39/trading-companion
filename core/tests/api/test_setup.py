@@ -302,6 +302,36 @@ def test_a_market_quoted_in_another_currency_can_be_planned(
     assert plan["symbol"] == "USDJPY.m" and plan["currency"] == "USD"
 
 
+@pytest.mark.parametrize("asked_by", ["plan", "autopilot"])
+async def test_a_broker_trade_off_the_watchlist_gets_its_currency_rate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, asked_by: str
+) -> None:
+    """Outside Paper mode the plan is for the broker, but the rates come from the practice account: it must price USDJPY too."""
+    from app.api import devserver
+    from app.autopilot import Job
+    from app.domain import AutonomyLevel, Timeframe, TradePlanRequest
+    from tests.factories import usdjpy
+
+    extra = (usdjpy(symbol="USDJPY.m"), 150.0, 0.006, 15)
+    monkeypatch.setattr(devserver, "demo_symbols", lambda: [*demo_symbols(), extra])
+    core, _ = devserver.build(tmp_path, at=TUESDAY)
+    e = core.engine
+    await e.paper.connect()
+    touch_prices(e.paper, TUESDAY)
+    practice = LivePaperBroker(e.paper, await e.paper.list_symbols())
+    await practice.connect()
+    e.live, e.paper, e.risk.fx = e.paper, practice, practice.rates
+    e.permissions.set_account_mode(AutonomyLevel.APPROVE, TUESDAY)
+    assert core.plans is not None and core.autopilot is not None
+    if asked_by == "plan":
+        req = TradePlanRequest(symbol="USDJPY.m", capital=Decimal(5000), target_profit=Decimal(40), time_limit=timedelta(hours=8))  # fmt: skip
+        assert (await core.plans.plan(req))["venue"] != "paper"
+    else:
+        await core.autopilot.step(Job("s2_tsmom", "USDJPY.m", Timeframe.D1))
+        await practice.refresh()  # the price loop does this every moment
+    assert practice.rates.convert(Decimal(15000), "JPY", "USD") > 0
+
+
 def test_live_paper_keeps_fx_pairs_priced_for_crosses_and_open_positions() -> None:
     """EURGBP money is in GBP, so GBPUSD must be priced too, also for a position reloaded after a restart."""
     from tests.factories import eurusd

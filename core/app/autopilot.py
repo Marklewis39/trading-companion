@@ -182,9 +182,10 @@ class Autopilot:
         if last is not None and now < last + tf.delta + grace:
             return []  # asked every second for every job: nothing may be read before this line
         symbol = await self.plans.resolve(conn, job.symbol)
-        track = getattr(conn, "track", None)
+        track = getattr(self.plans.engine.paper, "track", None)
         if track is not None:
-            track(symbol)  # keep it priced, also when it is not on the watchlist
+            # also when it is not on the watchlist, and for trades at the broker: these quotes give their currency rates
+            track(symbol)
         recent = [
             b
             for b in await conn.get_bars(symbol, tf, now - tf.delta * 6 - timedelta(days=4), now)
