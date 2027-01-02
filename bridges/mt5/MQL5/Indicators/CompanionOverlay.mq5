@@ -4,19 +4,22 @@
 //| entry / stop / target lines with money values, S/R zones, the    |
 //| next news event and a verdict label. Also shows a text panel     |
 //| that explains the chart: market state, trade idea, strategies    |
-//| with their test results, and what the bot is doing here.         |
+//| with their test results, and what the bot is doing here. Its     |
+//| buttons ask the app to plan a trade and to place that plan.      |
 //|                                                                  |
-//| An INDICATOR, not an Expert Advisor: it cannot trade.            |
+//| An INDICATOR, not an Expert Advisor: it cannot trade itself. The |
+//| app places the order, after its risk checks, on demo only.       |
 //| No DLLs, no web requests: only files in Common\Files\companion   |
 //|   <login>_<chart symbol>.json      the plan, from the app        |
 //|   ask_<login>_<symbol>_<tf>.txt    "explain this chart", from us |
 //|   panel_<login>_<symbol>_<tf>.txt  the panel's text, from the app|
+//|   do_<login>_<symbol>_<tf>.txt     a button press, from us       |
 //| All objects start with "CMP_" and are       |
 //| removed when the indicator is removed.                           |
 //+------------------------------------------------------------------+
 #property copyright   "Trading Companion (personal use)"
-#property version     "2.00"
-#property description "Explains this chart and draws the companion app's trade plan. Cannot place trades."
+#property version     "3.01"
+#property description "Explains this chart and plans trades with the companion app. The app places them, on a demo account only."
 #property indicator_chart_window
 #property indicator_plots 0
 
@@ -27,6 +30,8 @@ input color InpTargetColor = clrMediumSeaGreen; // Target line
 input color InpZoneColor   = C'60,70,100';   // Support / resistance zones
 input color InpEventColor  = clrGoldenrod;   // Next news event
 input bool  InpPanel       = true;           // Show the panel that explains this chart
+input double InpCapital    = 1000;           // Trade plan: money for this trade
+input double InpProfit     = 20;             // Trade plan: profit wanted
 input int   InpPanelX      = 8;              // Panel: distance from the left
 input int   InpPanelY      = 90;             // Panel: distance from the top
 input int   InpPanelFont   = 9;              // Panel: text size
@@ -34,10 +39,15 @@ input int   InpPanelFont   = 9;              // Panel: text size
 #define PFX "CMP_"
 #define PNL "CMPP_"   // panel objects: kept when the plan is redrawn
 #define STALE 45      // seconds without news from the app before the panel says so
+#define CONFIRM 5000  // milliseconds to press "Place trade" a second time
 
 string   g_file = "";
-string   g_ask = "", g_panel = "", g_shown = "";
+string   g_ask = "", g_panel = "", g_do = "", g_shown = "";
+string   g_plan = "";        // id of the plan on the panel; "-" when it can't be placed; "" without a plan
+string   g_sure = "";        // the plan whose "Place trade" was pressed once
+uint     g_sureAt = 0;
 bool     g_open = true;
+int      g_page = 0;         // part of the text on show when the chart is too short for all of it
 uint     g_asked = 0;
 datetime g_lastModified = 0;
 long     g_lastSize = -1;
@@ -49,6 +59,9 @@ int OnInit()
    string chart = StringFormat("%I64d_%s_%s.txt", AccountInfoInteger(ACCOUNT_LOGIN), SafeName(_Symbol), TfName());
    g_ask = "companion\\ask_" + chart;
    g_panel = "companion\\panel_" + chart;
+   g_do = "companion\\do_" + chart;
+   g_plan = "";
+   g_sure = "";
    g_shown = "";
    g_asked = 0;
    EventSetTimer(MathMax(1, InpPollSeconds));
@@ -62,7 +75,10 @@ void OnDeinit(const int reason)
   {
    EventKillTimer();
    if(InpPanel)
+     {
       FileDelete(g_ask, FILE_COMMON);   // the app stops reading this chart
+      FileDelete(g_do, FILE_COMMON);
+     }
    ObjectsDeleteAll(0, PNL);
    ObjectsDeleteAll(0, PFX);
    ChartRedraw();
@@ -82,11 +98,66 @@ void OnTimer()
 
 void OnChartEvent(const int id, const long &lparam, const double &dparam, const string &sparam)
   {
-   if(id != CHARTEVENT_OBJECT_CLICK || sparam != PNL + "BUTTON")
+   if(id != CHARTEVENT_OBJECT_CLICK || StringFind(sparam, PNL + "B") != 0 || sparam == PNL + "BACK")
       return;
-   g_open = !g_open;
+   string what = StringSubstr(sparam, StringLen(PNL));
+   if(what == "BMORE")
+      g_page++;
+   else
+      g_page = 0;
+   if(what == "BUTTON")
+      g_open = !g_open;
+   else
+      if(what == "BPLACE" && g_sure != g_plan)
+        {
+         g_sure = g_plan;            // the second press within 5 seconds sends it
+         g_sureAt = GetTickCount();
+        }
+      else
+        {
+         if(what == "BPLACE")
+            Press("place");
+         if(what == "BAUTO")
+            Press("auto");
+         if(what == "BBUY")
+            Press("buy");
+         if(what == "BSELL")
+            Press("sell");
+         if(what == "BCLOSE")
+            Press("close");
+         if(what != "BMORE")
+            g_sure = "";
+        }
    g_shown = "";
    Panel();
+  }
+
+//+------------------------------------------------------------------+
+//| Buttons: a small file tells the app what was pressed             |
+//+------------------------------------------------------------------+
+void Press(const string what)
+  {
+   int h = FileOpen(g_do, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON, 0, CP_UTF8);
+   if(h == INVALID_HANDLE)
+      return;
+   FileWriteString(h, what + "|" + (what == "place" ? g_plan : "") + "|" + DoubleToString(InpCapital, 2) + "|" + DoubleToString(InpProfit, 2));
+   FileClose(h);
+  }
+
+void Button(const string name, int x, int y, int w, const string text, color back)
+  {
+   string b = PNL + name;
+   ObjectCreate(0, b, OBJ_BUTTON, 0, 0, 0);
+   ObjectSetInteger(0, b, OBJPROP_XDISTANCE, x);
+   ObjectSetInteger(0, b, OBJPROP_YDISTANCE, y);
+   ObjectSetInteger(0, b, OBJPROP_XSIZE, w);
+   ObjectSetInteger(0, b, OBJPROP_YSIZE, 20);
+   ObjectSetInteger(0, b, OBJPROP_FONTSIZE, 8);
+   ObjectSetInteger(0, b, OBJPROP_BGCOLOR, back);
+   ObjectSetInteger(0, b, OBJPROP_COLOR, clrWhite);
+   ObjectSetString(0, b, OBJPROP_TEXT, text);
+   ObjectSetInteger(0, b, OBJPROP_STATE, false);
+   ObjectSetInteger(0, b, OBJPROP_SELECTABLE, false);
   }
 
 //+------------------------------------------------------------------+
@@ -113,7 +184,7 @@ void Panel()
   {
    if(g_open)
       Ask();
-   string rows[];
+   string rows[], plan = "";
    long at = 0;
    if(FileIsExist(g_panel, FILE_COMMON))
      {
@@ -125,7 +196,10 @@ void Panel()
       while(!FileIsEnding(h))
         {
          string row = FileReadString(h);
-         if(StringFind(row, "|") > 0)
+         if(StringFind(row, "p|") == 0)
+            plan = StringSubstr(row, 2);
+         else
+            if(StringFind(row, "|") > 0)
            {
             int n = ArraySize(rows);
             ArrayResize(rows, n + 1);
@@ -134,34 +208,48 @@ void Panel()
         }
       FileClose(h);
      }
-   if((long)TimeGMT() - at > STALE || ArraySize(rows) == 0)
+   bool live = (long)TimeGMT() - at <= STALE && ArraySize(rows) > 0;
+   g_plan = live ? plan : "";
+   if(g_sure != "" && (g_sure != g_plan || GetTickCount() - g_sureAt > CONFIRM))
+      g_sure = "";
+   if(!live)
      {
       ArrayResize(rows, 2);
       rows[0] = "w|Waiting for the Trading Companion app.";
       rows[1] = "m|Open the app if it is closed. It answers within a minute.";
      }
-   string all = g_open ? "" : "closed";
+   double px = InpPanelFont * TerminalInfoInteger(TERMINAL_SCREEN_DPI) / 72.0;   // text size in pixels on this screen
+   int step = MathMax(InpPanelFont * 2, (int)(px * 1.35));
+   int width = MathMax(InpPanelFont * 42, (int)(px * 33));
+   int top = 28 + (live ? 26 : 0) + (g_plan != "" ? 26 : 0);   // below the rows of buttons
+   int total = ArraySize(rows), high = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS, 0);
+   int panelY = InpPanelY;
+   if(panelY + top + 6 + step * total > high)
+      panelY = MathMin(InpPanelY, 22);   // short chart: start just under its title
+   int fit = MathMin(total, MathMax(1, (high - panelY - top - 6) / step));
+   int pages = (total + fit - 1) / fit;
+   g_page %= pages;
+   int first = g_page * fit, shown = MathMin(fit, total - first);
+   string all = StringFormat("%d/%d/%d/", panelY, fit, g_page) + (g_open ? (live ? "live" : "") + g_plan + "/" + g_sure : "closed");
    for(int i = 0; g_open && i < ArraySize(rows); i++)
       all += rows[i] + "\n";
    if(all == g_shown)
       return;
    g_shown = all;
    ObjectsDeleteAll(0, PNL);
-   int step = InpPanelFont * 2;
-   int width = InpPanelFont * 42;
    if(g_open)
      {
       string back = PNL + "BACK";
       ObjectCreate(0, back, OBJ_RECTANGLE_LABEL, 0, 0, 0);
       ObjectSetInteger(0, back, OBJPROP_XDISTANCE, InpPanelX);
-      ObjectSetInteger(0, back, OBJPROP_YDISTANCE, InpPanelY);
+      ObjectSetInteger(0, back, OBJPROP_YDISTANCE, panelY);
       ObjectSetInteger(0, back, OBJPROP_XSIZE, width);
-      ObjectSetInteger(0, back, OBJPROP_YSIZE, 34 + step * ArraySize(rows));
+      ObjectSetInteger(0, back, OBJPROP_YSIZE, top + 6 + step * shown);
       ObjectSetInteger(0, back, OBJPROP_BGCOLOR, C'22,27,38');
       ObjectSetInteger(0, back, OBJPROP_BORDER_TYPE, BORDER_FLAT);
       ObjectSetInteger(0, back, OBJPROP_COLOR, C'60,70,100');
       ObjectSetInteger(0, back, OBJPROP_SELECTABLE, false);
-      for(int i = 0; i < ArraySize(rows); i++)
+      for(int i = first; i < first + shown; i++)
         {
          string tone = StringSubstr(rows[i], 0, 1);
          color c = tone == "h" ? C'120,170,255' : (tone == "g" ? clrMediumSeaGreen : (tone == "w" ? clrGoldenrod :
@@ -169,7 +257,7 @@ void Panel()
          string n = PNL + "L" + IntegerToString(i);
          ObjectCreate(0, n, OBJ_LABEL, 0, 0, 0);
          ObjectSetInteger(0, n, OBJPROP_XDISTANCE, InpPanelX + 10);
-         ObjectSetInteger(0, n, OBJPROP_YDISTANCE, InpPanelY + 28 + step * i);
+         ObjectSetInteger(0, n, OBJPROP_YDISTANCE, panelY + top + step * (i - first));
          ObjectSetInteger(0, n, OBJPROP_FONTSIZE, InpPanelFont);
          ObjectSetString(0, n, OBJPROP_FONT, tone == "h" ? "Segoe UI Semibold" : "Segoe UI");
          ObjectSetInteger(0, n, OBJPROP_COLOR, c);
@@ -177,18 +265,22 @@ void Panel()
          ObjectSetInteger(0, n, OBJPROP_SELECTABLE, false);
         }
      }
-   string b = PNL + "BUTTON";
-   ObjectCreate(0, b, OBJ_BUTTON, 0, 0, 0);
-   ObjectSetInteger(0, b, OBJPROP_XDISTANCE, InpPanelX + 4);
-   ObjectSetInteger(0, b, OBJPROP_YDISTANCE, InpPanelY + 4);
-   ObjectSetInteger(0, b, OBJPROP_XSIZE, 190);
-   ObjectSetInteger(0, b, OBJPROP_YSIZE, 20);
-   ObjectSetInteger(0, b, OBJPROP_FONTSIZE, 8);
-   ObjectSetInteger(0, b, OBJPROP_BGCOLOR, C'45,55,80');
-   ObjectSetInteger(0, b, OBJPROP_COLOR, clrWhite);
-   ObjectSetString(0, b, OBJPROP_TEXT, g_open ? "Trading Companion: hide" : "Trading Companion: show");
-   ObjectSetInteger(0, b, OBJPROP_STATE, false);
-   ObjectSetInteger(0, b, OBJPROP_SELECTABLE, false);
+   int x = InpPanelX + 4, y = panelY + 4;
+   Button("BUTTON", x, y, 190, g_open ? "Trading Companion: hide" : "Trading Companion: show", C'45,55,80');
+   if(g_open && pages > 1)
+      Button("BMORE", x + 194, y, width - 202, StringFormat("More (%d of %d)", g_page + 1, pages), C'45,55,80');
+   if(g_open && live)
+     {
+      int w = (width - 16) / 3;
+      Button("BAUTO", x, y + 26, w, "Best strategy", C'40,80,140');
+      Button("BBUY", x + w + 4, y + 26, w, "Plan a buy", C'45,55,80');
+      Button("BSELL", x + 2 * (w + 4), y + 26, w, "Plan a sell", C'45,55,80');
+      if(g_plan != "")
+         Button("BCLOSE", x, y + 52, w, "Close plan", C'45,55,80');
+      if(g_plan != "" && g_plan != "-")
+         Button("BPLACE", x + w + 4, y + 52, 2 * w + 4, g_sure == g_plan ? "Press again to place it" : "Place this trade",
+                g_sure == g_plan ? C'170,60,40' : C'35,110,70');
+     }
    ChartRedraw();
   }
 

@@ -143,7 +143,7 @@ The architecture below stays multi-platform, so widening the scope later means a
   - adjustable opacity;
   - collapses to a **56-px mini bar** showing status, next event and open-trade P&L;
   - expands to the full dashboard only when the user asks.
-- **On-chart overlay inside MT5:** a small MQL5 indicator (`bridges/mt5/CompanionOverlay.mq5`) draws the planned entry, stop and target lines, the key S/R zones and the "next news" marker **on the user's own MT5 chart**. It reads a JSON file that the core writes to MT5's `Common\Files` folder. The user keeps the platform's full chart, and the bot's plan is drawn on it.
+- **On-chart overlay inside MT5:** a small MQL5 indicator (`bridges/mt5/CompanionOverlay.mq5`) draws the planned entry, stop and target lines, the key S/R zones and the "next news" marker **on the user's own MT5 chart**. It reads a JSON file that the core writes to MT5's `Common\Files` folder. The user keeps the platform's full chart, and the bot's plan is drawn on it. Its panel explains the chart and has buttons that ask the core to plan a trade and to place that plan; the core places it after its risk checks, never on a real-money account.
 - **Permissions** (§6) say what the companion may do: read data, analyse, suggest, place with confirmation, or trade automatically within limits.
 
 ---

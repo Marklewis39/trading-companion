@@ -350,3 +350,36 @@ def test_automatic_direction_names_the_strategy_or_says_no_trade(
         assert plan["side"] is None and plan["reasons"][0].startswith("No good trade now")
         assert "picked" not in plan["strategies"]
         assert panel.post(f"/v1/planner/{plan['id']}:send", {"paper": True}).status_code == 409
+
+
+async def test_the_mt5_buttons_plan_and_place_through_the_real_planner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from app.bridges import mt5_panel
+
+    monkeypatch.setattr(mt5_panel, "QUIET", (0, 900))  # the test clock stands on a quarter hour
+    core, _ = build(tmp_path, at=TUESDAY)
+    await core.engine.paper.connect()
+    touch_prices(core.engine.paper, TUESDAY)
+    pilot = SimpleNamespace(view=lambda: {"running": [], "demo": {"mode": "paper"}})
+    chart = mt5_panel.ChartPanel(core.plans, pilot, "7", folder=tmp_path / "companion")  # type: ignore[arg-type]
+    chart.folder.mkdir(exist_ok=True)
+    (chart.folder / "ask_7_XAUUSD.m_M15.txt").write_text("XAUUSD.m|M15")
+
+    async def press(what: str) -> str:
+        (chart.folder / "do_7_XAUUSD.m_M15.txt").write_text(what)
+        assert await chart.act()
+        await chart.step()
+        return (chart.folder / "panel_7_XAUUSD.m_M15.txt").read_text(encoding="utf-8")
+
+    said = await press("auto||5000.00|40.00")
+    assert "TRADE PLAN (M15 candles" in said and ("NO TRADE" in said or "STRATEGY:" in said)
+    said = await press("buy||5000.00|40.00")
+    assert "h|TRADE PLAN" in said and "Verdict: " in said and "practice trades" in said
+    plan_id = said.rsplit("p|", 1)[1].strip()
+    if plan_id == "-":
+        pytest.skip("demo prices produced a blocked plan")
+    assert "Trade opened (practice): BUY" in await press(f"place|{plan_id}|5000.00|40.00")
+    assert len(await core.engine.paper.positions()) == 1
